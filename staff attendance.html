@@ -7714,27 +7714,14 @@ if(staffRemarkList.length > 0){
     });
 
     /*
-       Work Details-এর নিচে জায়গা না থাকলে
-       Remarks নতুন পেজ থেকে শুরু হবে।
+       সব মাসে Remarks একইভাবে আলাদা পেজ থেকে শুরু হবে।
+       এতে কখনো Work Details-এর নিচে কিছু card এবং
+       পরের পেজে বাকি card ভাগ হয়ে যাবে না।
     */
-    let remarksY = (doc.lastAutoTable?.finalY || 29) + 7;
+    doc.addPage();
+    addHeader();
 
-    const firstCardHeight = cardPadding + nameHeight +
-        (remarkCards[0].lines.length * lineHeight) + cardPadding;
-
-    const secondFirstCard = remarkCards[1];
-    const secondFirstHeight = secondFirstCard
-        ? cardPadding + nameHeight +
-            (secondFirstCard.lines.length * lineHeight) + cardPadding
-        : 0;
-
-    const firstRowHeight = Math.max(firstCardHeight, secondFirstHeight);
-
-    if(remarksY + 5 + firstRowHeight > bottomLimit){
-        doc.addPage();
-        addHeader();
-        remarksY = 30;
-    }
+    let remarksY = 30;
 
     doc.setFont("helvetica","bold");
     doc.setFontSize(9);
@@ -7766,13 +7753,12 @@ if(staffRemarkList.length > 0){
             doc.addPage();
             addHeader();
 
-            remarksY = 30;
-
             doc.setFont("helvetica","bold");
             doc.setFontSize(9);
-            doc.text("REMARKS (CONTINUED)", pageWidth / 2, 24, {
+            doc.text("REMARKS (CONTINUED)", pageWidth / 2, 30, {
                 align:"center"
             });
+            remarksY = 35;
         }
 
         function drawRemarkCard(card, x, height){
