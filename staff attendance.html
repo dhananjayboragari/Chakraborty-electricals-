@@ -7616,15 +7616,10 @@ async function downloadDayWisePDF(){
 
   /* =========================
    REMARKS SECTION
-   COMPACT + SIDE BY SIDE
+   SEPARATE STAFF CARDS + AUTO PAGE BREAK
 ========================= */
 
 const staffRemarksMap = {};
-
-
-/* =========================
-   COLLECT MONTHLY REMARKS
-========================= */
 
 attendance.forEach(record => {
 
@@ -7637,399 +7632,209 @@ attendance.forEach(record => {
         return;
     }
 
+    const employee = employees.find(
+        e => e.id === record.employeeId
+    );
 
-    const employee =
-        employees.find(
-            e => e.id === record.employeeId
-        );
-
-
-    if(!employee){
-        return;
-    }
-
+    if(!employee) return;
 
     if(!staffRemarksMap[record.employeeId]){
-
         staffRemarksMap[record.employeeId] = {
-
-            name:
-                employee.name ||
-                record.employeeId,
-
+            name: employee.name || record.employeeId,
             remarks: []
-
         };
-
     }
 
-
-    staffRemarksMap[
-        record.employeeId
-    ].remarks.push({
-
+    staffRemarksMap[record.employeeId].remarks.push({
         date: record.date,
-
-        remark:
-            String(
-                record.remarks
-            ).trim()
-
+        remark: String(record.remarks).trim()
     });
-
 });
 
-
-/* =========================
-   SORT REMARKS
-========================= */
-
-Object.values(
-    staffRemarksMap
-).forEach(staff => {
-
-    staff.remarks.sort(
-        (a,b) =>
-            a.date.localeCompare(b.date)
-    );
-
+Object.values(staffRemarksMap).forEach(staff => {
+    staff.remarks.sort((a,b) => a.date.localeCompare(b.date));
 });
 
-
-/* =========================
-   STAFF ORDER
-========================= */
-
-const staffRemarkList =
-    employees
-    .filter(
-        e =>
-            staffRemarksMap[e.id]
-    )
-    .map(
-        e =>
-            staffRemarksMap[e.id]
-    );
-
-
-/* =========================
-   REMARKS
-========================= */
+const staffRemarkList = employees
+    .filter(e => staffRemarksMap[e.id])
+    .map(e => staffRemarksMap[e.id]);
 
 if(staffRemarkList.length > 0){
 
-    const pageWidth =
-        doc.internal.pageSize.getWidth();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
 
-    const pageHeight =
-        doc.internal.pageSize.getHeight();
-
-
-    /*
-       দুইটা card পাশাপাশি
-    */
-
+    const leftX = 7;
     const gap = 4;
+    const cardWidth = (pageWidth - 14 - gap) / 2;
+    const rightX = leftX + cardWidth + gap;
 
-    const cardX1 = 7;
-
-    const cardWidth =
-        (pageWidth - 14 - gap) / 2;
-
-    const cardX2 =
-        cardX1 +
-        cardWidth +
-        gap;
-
+    const bottomLimit = pageHeight - 14;
+    const lineHeight = 3.4;
+    const cardPadding = 3;
+    const nameHeight = 6;
 
     /*
-       Work Details-এর নিচ থেকে শুরু
+       প্রতিটি কর্মচারীর Remarks আলাদা card।
+       অনেক বেশি Remarks থাকলে একই কর্মচারীর
+       card প্রয়োজন অনুযায়ী Continued হবে।
     */
+    const remarkCards = [];
 
-    let remarksY =
-        (doc.lastAutoTable?.finalY || 29) + 5;
+    staffRemarkList.forEach(staff => {
 
+        const allLines = [];
 
-    /* =========================
-       REMARKS TITLE
-    ========================= */
+        staff.remarks.forEach(item => {
 
-    doc.setFont(
-        "helvetica",
-        "bold"
-    );
+            const parts = item.date.split("-");
 
-    doc.setFontSize(8.5);
+            const formattedDate = parts.length === 3
+                ? `${parts[2]}-${parts[1]}-${parts[0]}`
+                : item.date;
 
-    doc.text(
-        "REMARKS",
-        pageWidth / 2,
-        remarksY,
-        {
-            align:"center"
-        }
-    );
+            const wrapped = doc.splitTextToSize(
+                `${formattedDate} — ${item.remark}`,
+                cardWidth - 2 * cardPadding - 1
+            );
 
+            wrapped.forEach(line => allLines.push(line));
+        });
 
-    remarksY += 4;
+        const maxLinesPerCard = 42;
 
+        for(let p = 0; p < allLines.length; p += maxLinesPerCard){
 
-    /* =========================
-       CARD ROW
-    ========================= */
-
-    for(
-        let i = 0;
-        i < staffRemarkList.length;
-        i += 2
-    ){
-
-        const staff1 =
-            staffRemarkList[i];
-
-        const staff2 =
-            staffRemarkList[i + 1];
-
-
-        function makeRemarkLines(staff){
-
-            if(!staff)
-                return [];
-
-
-            const lines = [];
-
-
-            staff.remarks.forEach(item => {
-
-                const parts =
-                    item.date.split("-");
-
-
-                const formattedDate =
-                    parts.length === 3
-                    ? `${parts[2]}-${parts[1]}-${parts[0]}`
-                    : item.date;
-
-
-                const text =
-                    `${formattedDate} — ${item.remark}`;
-
-
-                const wrapped =
-                    doc.splitTextToSize(
-                        text,
-                        cardWidth - 6
-                    );
-
-
-                wrapped.forEach(
-                    line =>
-                        lines.push(line)
-                );
-
+            remarkCards.push({
+                name: staff.name,
+                continued: p > 0,
+                lines: allLines.slice(p, p + maxLinesPerCard)
             });
-
-
-            return lines;
-
         }
+    });
 
+    /*
+       Work Details-এর নিচে জায়গা না থাকলে
+       Remarks নতুন পেজ থেকে শুরু হবে।
+    */
+    let remarksY = (doc.lastAutoTable?.finalY || 29) + 7;
 
-        const lines1 =
-            makeRemarkLines(staff1);
+    const firstCardHeight = cardPadding + nameHeight +
+        (remarkCards[0].lines.length * lineHeight) + cardPadding;
 
-        const lines2 =
-            makeRemarkLines(staff2);
+    const secondFirstCard = remarkCards[1];
+    const secondFirstHeight = secondFirstCard
+        ? cardPadding + nameHeight +
+            (secondFirstCard.lines.length * lineHeight) + cardPadding
+        : 0;
 
+    const firstRowHeight = Math.max(firstCardHeight, secondFirstHeight);
 
-        const lineHeight = 3.2;
-
-        const nameHeight = 5;
-
-
-        const height1 =
-            staff1
-            ? 3 +
-              nameHeight +
-              1 +
-              (lines1.length * lineHeight) +
-              3
-            : 0;
-
-
-        const height2 =
-            staff2
-            ? 3 +
-              nameHeight +
-              1 +
-              (lines2.length * lineHeight) +
-              3
-            : 0;
-
-
-        const cardHeight =
-            Math.max(
-                height1,
-                height2
-            );
-
-
-        /*
-           Page 2 আটকানোর জন্য
-           ছোট জায়গায় compact রাখা
-        */
-
-        if(
-            remarksY + cardHeight >
-            pageHeight - 13
-        ){
-
-            /*
-               আর নতুন page নয়।
-               Font/card compact করা হয়েছে।
-            */
-
-            remarksY =
-                pageHeight -
-                cardHeight -
-                12;
-
-        }
-
-
-        /* =========================
-           LEFT CARD
-        ========================= */
-
-        if(staff1){
-
-            doc.setDrawColor(60);
-
-            doc.setLineWidth(0.3);
-
-            doc.rect(
-                cardX1,
-                remarksY,
-                cardWidth,
-                cardHeight
-            );
-
-
-            doc.setFont(
-                "helvetica",
-                "bold"
-            );
-
-            doc.setFontSize(6.8);
-
-            doc.text(
-                staff1.name,
-                cardX1 + 3,
-                remarksY + 4
-            );
-
-
-            doc.setFont(
-                "helvetica",
-                "normal"
-            );
-
-            doc.setFontSize(5.8);
-
-
-            let y1 =
-                remarksY +
-                9;
-
-
-            lines1.forEach(line => {
-
-                doc.text(
-                    line,
-                    cardX1 + 3,
-                    y1
-                );
-
-                y1 += lineHeight;
-
-            });
-
-        }
-
-
-        /* =========================
-           RIGHT CARD
-        ========================= */
-
-        if(staff2){
-
-            doc.setDrawColor(60);
-
-            doc.setLineWidth(0.3);
-
-            doc.rect(
-                cardX2,
-                remarksY,
-                cardWidth,
-                cardHeight
-            );
-
-
-            doc.setFont(
-                "helvetica",
-                "bold"
-            );
-
-            doc.setFontSize(6.8);
-
-            doc.text(
-                staff2.name,
-                cardX2 + 3,
-                remarksY + 4
-            );
-
-
-            doc.setFont(
-                "helvetica",
-                "normal"
-            );
-
-            doc.setFontSize(5.8);
-
-
-            let y2 =
-                remarksY +
-                9;
-
-
-            lines2.forEach(line => {
-
-                doc.text(
-                    line,
-                    cardX2 + 3,
-                    y2
-                );
-
-                y2 += lineHeight;
-
-            });
-
-        }
-
-
-        remarksY +=
-            cardHeight + 3;
-
+    if(remarksY + 5 + firstRowHeight > bottomLimit){
+        doc.addPage();
+        addHeader();
+        remarksY = 30;
     }
 
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(9);
+    doc.text("REMARKS", pageWidth / 2, remarksY, {align:"center"});
+
+    remarksY += 5;
+
+    /*
+       দুইটি আলাদা card পাশাপাশি।
+       কোনো row পেজের বাইরে গেলে নতুন পেজ হবে।
+    */
+    for(let i = 0; i < remarkCards.length; i += 2){
+
+        const card1 = remarkCards[i];
+        const card2 = remarkCards[i + 1];
+
+        const height1 = cardPadding + nameHeight +
+            (card1.lines.length * lineHeight) + cardPadding;
+
+        const height2 = card2
+            ? cardPadding + nameHeight +
+                (card2.lines.length * lineHeight) + cardPadding
+            : 0;
+
+        const rowHeight = Math.max(height1, height2);
+
+        if(remarksY + rowHeight > bottomLimit){
+
+            doc.addPage();
+            addHeader();
+
+            remarksY = 30;
+
+            doc.setFont("helvetica","bold");
+            doc.setFontSize(9);
+            doc.text("REMARKS (CONTINUED)", pageWidth / 2, 24, {
+                align:"center"
+            });
+        }
+
+        function drawRemarkCard(card, x, height){
+
+            if(!card) return;
+
+            doc.setDrawColor(70);
+            doc.setLineWidth(0.3);
+            doc.rect(x, remarksY, cardWidth, height);
+
+            doc.setFont("helvetica","bold");
+            doc.setFontSize(7.2);
+
+            const heading = card.name +
+                (card.continued ? " (Continued)" : "");
+
+            const headingLines = doc.splitTextToSize(
+                heading,
+                cardWidth - 2 * cardPadding
+            );
+
+            doc.text(
+                headingLines,
+                x + cardPadding,
+                remarksY + 4
+            );
+
+            doc.setFont("helvetica","normal");
+            doc.setFontSize(6.2);
+
+            let textY = remarksY + 4 + nameHeight;
+
+            card.lines.forEach(line => {
+                doc.text(
+                    line,
+                    x + cardPadding,
+                    textY
+                );
+                textY += lineHeight;
+            });
+        }
+
+        drawRemarkCard(card1, leftX, rowHeight);
+        drawRemarkCard(card2, rightX, rowHeight);
+
+        remarksY += rowHeight + 3;
+    }
 }
 
     /* =========================
        FINAL FOOTER
     ========================= */
 
-    addFooter();
+    /*
+       সব পেজে Footer ও সঠিক Page Number
+    */
+    const totalPages = doc.internal.getNumberOfPages();
+
+    for(let page = 1; page <= totalPages; page++){
+        doc.setPage(page);
+        addFooter();
+    }
 
 
     /* =========================
