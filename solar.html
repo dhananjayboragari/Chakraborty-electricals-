@@ -1907,15 +1907,6 @@ onclick="saveInvoice()">
 </button>
 
 <button
-class="btn btn-primary no-print"
-onclick="previewInvoice()">
-
-▣ Preview & Print
-
-</button>
-
-
-<button
 class="btn btn-light"
 onclick="newInvoice()">
 
@@ -2105,6 +2096,45 @@ Clear
 Invoice History
 </h2>
 
+<div class="grid" style="margin:12px 0;align-items:end;">
+
+    <div class="col-4">
+        <label for="historySearchInput">Search Invoice</label>
+        <input id="historySearchInput" type="search" placeholder="Invoice No. / Customer Name / Phone Number">
+    </div>
+
+    <div class="col-3">
+        <label for="historyMonthFilter">Month</label>
+        <select id="historyMonthFilter">
+            <option value="">All Months</option>
+            <option value="01">January</option>
+            <option value="02">February</option>
+            <option value="03">March</option>
+            <option value="04">April</option>
+            <option value="05">May</option>
+            <option value="06">June</option>
+            <option value="07">July</option>
+            <option value="08">August</option>
+            <option value="09">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+        </select>
+    </div>
+
+    <div class="col-2">
+        <label for="historyYearFilter">Year</label>
+        <select id="historyYearFilter">
+            <option value="">All Years</option>
+        </select>
+    </div>
+
+    <div class="col-3 actions" style="gap:8px;">
+        <button class="btn btn-primary" type="button" onclick="applyHistoryFilters()">Search</button>
+        <button class="btn btn-light" type="button" onclick="resetHistoryFilters()">Reset</button>
+    </div>
+
+</div>
 
 <div class="actions">
 
@@ -5858,6 +5888,36 @@ box-sizing:border-box;
 
 
 
+function populateHistoryYearFilter(){
+    const yearSelect = document.getElementById("historyYearFilter");
+    if(!yearSelect) return;
+
+    const selectedYear = yearSelect.value;
+    const years = [...new Set(invoices
+        .map(inv => String(inv.date || "").slice(0, 4))
+        .filter(year => /^\d{4}$/.test(year)))]
+        .sort((a, b) => Number(b) - Number(a));
+
+    yearSelect.innerHTML = '<option value="">All Years</option>' +
+        years.map(year => `<option value="${year}">${year}</option>`).join("");
+
+    if(years.includes(selectedYear)) yearSelect.value = selectedYear;
+}
+
+function applyHistoryFilters(){
+    renderHistory();
+}
+
+function resetHistoryFilters(){
+    const search = document.getElementById("historySearchInput");
+    const month = document.getElementById("historyMonthFilter");
+    const year = document.getElementById("historyYearFilter");
+    if(search) search.value = "";
+    if(month) month.value = "";
+    if(year) year.value = "";
+    renderHistory();
+}
+
 function renderHistory(){
 
     const tb =
@@ -5865,6 +5925,7 @@ function renderHistory(){
             "historyTable"
         );
 
+    populateHistoryYearFilter();
 
     if(!invoices.length){
 
@@ -5888,8 +5949,33 @@ function renderHistory(){
     }
 
 
+    // Filter by the invoice creation date (invoice.date), then keep latest invoice number first.
+    const searchText = (document.getElementById("historySearchInput")?.value || "").trim().toLowerCase();
+    const selectedMonth = document.getElementById("historyMonthFilter")?.value || "";
+    const selectedYear = document.getElementById("historyYearFilter")?.value || "";
+
+    const filteredInvoices = invoices.filter(inv => {
+        const createdDate = String(inv.date || "");
+        const year = createdDate.slice(0, 4);
+        const month = createdDate.slice(5, 7);
+        const searchHaystack = [
+            inv.no,
+            inv.customer?.name,
+            inv.customer?.mobile
+        ].map(value => String(value || "").toLowerCase()).join(" ");
+
+        return (!searchText || searchHaystack.includes(searchText)) &&
+            (!selectedMonth || month === selectedMonth) &&
+            (!selectedYear || year === selectedYear);
+    });
+
+    if(!filteredInvoices.length){
+        tb.innerHTML = `<tr><td colspan="5" class="empty">No matching invoices found.</td></tr>`;
+        return;
+    }
+
     // Invoice History: show the highest/latest invoice number first
-    const sortedInvoices = [...invoices].sort((a, b) => {
+    const sortedInvoices = [...filteredInvoices].sort((a, b) => {
         const getParts = (inv) => {
             const no = String(inv.no || "");
             const match = no.match(/^SOL\/(\d{4}-\d{4})\/(\d+)$/i);
