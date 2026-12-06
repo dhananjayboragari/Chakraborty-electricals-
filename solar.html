@@ -2347,6 +2347,16 @@ style="margin-bottom:12px">
 
 <button
 class="btn btn-primary"
+id="previewEditBtn"
+onclick="editPreviewInvoice()"
+style="display:none">
+
+✏️ Edit Invoice
+
+</button>
+
+<button
+class="btn btn-primary"
 onclick="printPreview()">
 
 🖨 Print / Save PDF
@@ -2408,6 +2418,7 @@ let settings = {};
 
 let items = [];
   let editingInvoiceId = null;
+  let previewInvoiceId = null;
 
 
 
@@ -3623,9 +3634,11 @@ async function saveInvoice(){
 
   await loadAllFirebaseData();
 
+// Save হওয়া Invoice-এর Preview আগে খুলবে
 editingInvoiceId = null;
+viewSaved(invoiceData.no);
 
-// Update করার পর পুরো Create Invoice form reset হবে
+// Preview-এর পেছনে Create Invoice form নতুন করে প্রস্তুত হবে
 newInvoice();
 
 showToast("Invoice updated successfully");
@@ -3661,7 +3674,11 @@ return;
         });
 
         await loadAllFirebaseData();
-        
+
+        // Save হওয়া Invoice-এর Preview আগে খুলবে
+        viewSaved(invoiceData.no);
+
+        // Preview-এর পেছনে Create Invoice form নতুন করে প্রস্তুত হবে
         newInvoice();
 
         showToast("Invoice saved successfully");
@@ -3941,6 +3958,13 @@ function previewInvoice(){
     const f =
         getForm();
 
+    // Attach Edit action when this preview belongs to a saved invoice
+    const savedInvoice = invoices.find(x => x.no === f.no);
+    previewInvoiceId = savedInvoice ? savedInvoice.id : null;
+    const editBtn = document.getElementById("previewEditBtn");
+    if(editBtn){
+        editBtn.style.display = previewInvoiceId ? "inline-block" : "none";
+    }
 
     if(!f.items.length){
 
@@ -5864,9 +5888,24 @@ function renderHistory(){
     }
 
 
+    // Invoice History: show the highest/latest invoice number first
+    const sortedInvoices = [...invoices].sort((a, b) => {
+        const getParts = (inv) => {
+            const no = String(inv.no || "");
+            const match = no.match(/^SOL\/(\d{4}-\d{4})\/(\d+)$/i);
+            return {
+                fy: match ? match[1] : String(inv.fy || ""),
+                serial: Number(inv.serial) || (match ? Number(match[2]) : 0),
+                date: String(inv.date || "")
+            };
+        };
+        const A = getParts(a);
+        const B = getParts(b);
+        return B.fy.localeCompare(A.fy) || B.serial - A.serial || B.date.localeCompare(A.date);
+    });
+
     tb.innerHTML =
-        [...invoices]
-        .reverse()
+        sortedInvoices
         .map(
             x => `
 
@@ -5954,6 +5993,8 @@ function viewSaved(no){
 
     if(!x) return;
 
+    previewInvoiceId = x.id;
+    document.getElementById("previewEditBtn").style.display = "inline-block";
 
     document.getElementById(
         "previewContent"
@@ -5965,6 +6006,18 @@ function viewSaved(no){
         "previewModal"
     ).style.display = "flex";
 
+}
+
+
+function editPreviewInvoice(){
+    if(!previewInvoiceId){
+        showToast("This invoice is not saved yet");
+        return;
+    }
+
+    const id = previewInvoiceId;
+    closePreview();
+    editInvoice(id);
 }
 
 
