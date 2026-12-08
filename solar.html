@@ -1239,6 +1239,21 @@ th{
     text-align:center !important;
 }
   
+
+/* Payment Mode multi-select: aligned desktop/mobile layout */
+.payment-mode-multi{position:relative;width:100%;min-width:0}
+.payment-mode-dropdown{position:relative;width:100%}
+.payment-mode-summary{list-style:none;cursor:pointer;min-height:44px;width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#172033;font-size:14px;line-height:1.4;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.payment-mode-summary::-webkit-details-marker{display:none}
+.payment-mode-summary:hover{border-color:#647de8}
+.payment-mode-summary #paymentModeSelectedText{min-width:0;overflow-wrap:anywhere;text-align:left}
+.payment-mode-arrow{flex:0 0 auto;color:#475569;font-size:17px}
+.payment-mode-dropdown[open] .payment-mode-summary{border-color:#2563eb;border-radius:9px 9px 0 0}
+.payment-mode-options{position:absolute;z-index:150;top:calc(100% - 1px);left:0;right:0;max-height:250px;overflow-y:auto;background:#fff;border:1px solid #2563eb;border-radius:0 0 10px 10px;box-shadow:0 12px 26px rgba(15,23,42,.16);padding:7px}
+.payment-mode-options label{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 10px;margin:0;border-radius:7px;cursor:pointer;font-size:14px;line-height:1.3;color:#1e293b}
+.payment-mode-options label:hover{background:#eff6ff}
+.payment-mode-options input{width:17px;height:17px;margin:0;flex:0 0 17px;accent-color:#2563eb}
+@media(max-width:600px){.payment-mode-options{max-height:220px}.payment-mode-summary{font-size:14px;min-height:46px}}
 </style>
 <style>
 @media(max-width:600px){
@@ -1897,20 +1912,20 @@ Payment Mode
 </label>
 
 <input type="hidden" id="paymentMode" value="Bank Transfer">
-<div id="paymentModeMulti" style="position:relative;width:100%">
-  <details id="paymentModeDropdown" style="position:relative">
-    <summary id="paymentModeSummary" style="list-style:none;cursor:pointer;padding:10px 12px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;min-height:20px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="paymentModeSelectedText">Bank Transfer</span><span>▾</span>
+<div id="paymentModeMulti" class="payment-mode-multi">
+  <details id="paymentModeDropdown" class="payment-mode-dropdown">
+    <summary id="paymentModeSummary" class="payment-mode-summary">
+      <span id="paymentModeSelectedText">Bank Transfer</span><span class="payment-mode-arrow">▾</span>
     </summary>
-    <div style="position:absolute;z-index:50;top:calc(100% + 4px);left:0;right:0;max-height:240px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 22px #0002;padding:9px">
-      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Cash" onchange="updatePaymentModeSelection()"> Cash</label>
-      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="UPI" onchange="updatePaymentModeSelection()"> UPI</label>
-      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Bank Loan" onchange="updatePaymentModeSelection()"> Bank Loan</label>
-      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Bank Transfer" onchange="updatePaymentModeSelection()"> Bank Transfer</label>
-      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="NEFT" onchange="updatePaymentModeSelection()"> NEFT</label>
-      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="RTGS" onchange="updatePaymentModeSelection()"> RTGS</label>
-      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Cheque" onchange="updatePaymentModeSelection()"> Cheque</label>
-      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Other" onchange="updatePaymentModeSelection()"> Other</label>
+    <div class="payment-mode-options">
+      <label><input class="payment-mode-option" type="checkbox" value="Cash" onchange="updatePaymentModeSelection()"><span>Cash</span></label>
+      <label><input class="payment-mode-option" type="checkbox" value="UPI" onchange="updatePaymentModeSelection()"><span>UPI</span></label>
+      <label><input class="payment-mode-option" type="checkbox" value="Bank Loan" onchange="updatePaymentModeSelection()"><span>Bank Loan</span></label>
+      <label><input class="payment-mode-option" type="checkbox" value="Bank Transfer" onchange="updatePaymentModeSelection()"><span>Bank Transfer</span></label>
+      <label><input class="payment-mode-option" type="checkbox" value="NEFT" onchange="updatePaymentModeSelection()"><span>NEFT</span></label>
+      <label><input class="payment-mode-option" type="checkbox" value="RTGS" onchange="updatePaymentModeSelection()"><span>RTGS</span></label>
+      <label><input class="payment-mode-option" type="checkbox" value="Cheque" onchange="updatePaymentModeSelection()"><span>Cheque</span></label>
+      <label><input class="payment-mode-option" type="checkbox" value="Other" onchange="updatePaymentModeSelection()"><span>Other</span></label>
     </div>
   </details>
 </div>
@@ -2930,6 +2945,20 @@ function setManualBillTo(){
     document.getElementById("billToHint").textContent = "✍️ New / Manual Consumer selected — previous consumer data cleared. Enter the new Bill To details below.";
     ["customerName","customerMobile","customerConsumerId","customerGSTIN","customerAddress","customerState","stateCode"]
         .forEach(id => document.getElementById(id).readOnly = false);
+}
+
+function findConsumerRecordForInvoice(invoice){
+    const customer = invoice?.customer || {};
+    const recordId = String(customer.consumerRecordId || "").trim();
+    const consumerId = String(customer.consumerId || "").trim().toLocaleLowerCase();
+    const mobile = String(customer.mobile || "").replace(/\D/g, "");
+    const name = String(customer.name || "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+
+    return billToConsumers.find(c => recordId && c.id === recordId) ||
+        billToConsumers.find(c => consumerId && String(c.consumerId || "").trim().toLocaleLowerCase() === consumerId) ||
+        billToConsumers.find(c => mobile && String(c.mobile || "").replace(/\D/g, "") === mobile &&
+            (!name || String(c.consumerName || c.name || "").trim().replace(/\s+/g, " ").toLocaleLowerCase() === name)) ||
+        billToConsumers.find(c => name && String(c.consumerName || c.name || "").trim().replace(/\s+/g, " ").toLocaleLowerCase() === name) || null;
 }
 
 async function refreshConsumerPayments(){
@@ -4096,28 +4125,41 @@ document.getElementById("sellerTAN").value =
        CUSTOMER
     ========================= */
 
-    document.getElementById("customerName").value =
-        invoice.customer?.name || "";
-
-    document.getElementById("customerMobile").value =
-        invoice.customer?.mobile || "";
-    document.getElementById("customerConsumerId").value = invoice.customer?.consumerId || "";
-    document.getElementById("billToCCC").value = invoice.customer?.cccId || "";
+    // Keep the saved Bill To identity intact and reconnect its original Consumer Payment record.
+    const savedConsumer = findConsumerRecordForInvoice(invoice);
+    const cccSelect = document.getElementById("billToCCC");
+    cccSelect.value = invoice.customer?.cccId || savedConsumer?.cccId || "";
     filterBillToConsumers();
-    document.getElementById("billToConsumer").value = "";
-    setManualBillTo();
 
-    document.getElementById("customerGSTIN").value =
-        invoice.customer?.gstin || "";
+    const consumerSelect = document.getElementById("billToConsumer");
+    consumerSelect.innerHTML = '<option value="">-- Select Consumer --</option>';
+    if(savedConsumer){
+        const option = new Option(
+            (savedConsumer.consumerName || savedConsumer.name || invoice.customer?.name || "Consumer") +
+            (savedConsumer.consumerId ? " — " + savedConsumer.consumerId : ""),
+            savedConsumer.id
+        );
+        consumerSelect.add(option);
+        consumerSelect.add(new Option("＋ New / Manual Consumer", "__manual__"));
+        consumerSelect.value = savedConsumer.id;
+    }else{
+        consumerSelect.add(new Option("＋ New / Manual Consumer", "__manual__"));
+        consumerSelect.value = "__manual__";
+    }
 
-    document.getElementById("customerAddress").value =
-        invoice.customer?.address || "";
-
-    document.getElementById("customerState").value =
-        invoice.customer?.state || "";
-
-    document.getElementById("stateCode").value =
-        invoice.customer?.stateCode || "";
+    document.getElementById("customerName").value = invoice.customer?.name || savedConsumer?.consumerName || savedConsumer?.name || "";
+    document.getElementById("customerMobile").value = invoice.customer?.mobile || savedConsumer?.mobile || "";
+    document.getElementById("customerConsumerId").value = invoice.customer?.consumerId || savedConsumer?.consumerId || "";
+    document.getElementById("customerGSTIN").value = invoice.customer?.gstin || savedConsumer?.gstin || "";
+    document.getElementById("customerAddress").value = invoice.customer?.address || savedConsumer?.address || "";
+    document.getElementById("customerState").value = invoice.customer?.state || savedConsumer?.state || "West Bengal";
+    document.getElementById("stateCode").value = invoice.customer?.stateCode || savedConsumer?.stateCode || "19";
+    document.getElementById("billToHint").textContent = savedConsumer
+        ? "✓ Saved invoice consumer reconnected. Refresh Payment will load all current entries from Consumer Payment."
+        : "Saved invoice loaded. No matching Consumer Payment record was found; Bill To details remain unchanged.";
+    ["customerName","customerMobile","customerConsumerId","customerAddress","customerGSTIN","customerState","stateCode"].forEach(id=>{
+        const el=document.getElementById(id); if(el) el.readOnly=false;
+    });
 
 
     /* =========================
@@ -4141,7 +4183,7 @@ document.getElementById("sellerTAN").value =
     document.getElementById("showPaymentDetails").checked =
         invoice.showPaymentDetails === true;
 
-    // Invoice-specific saved copy wins over the latest Consumer Payment record.
+    // Keep the invoice-saved entries visible initially; Refresh Payment replaces them with the latest Consumer Payment entries.
     invoicePaymentEntries = Array.isArray(invoice.consumerPayments)
         ? invoice.consumerPayments.map(p=>({mode:p.mode||"",amount:Number(p.amount)||0,date:p.date||""}))
         : [];
