@@ -1240,6 +1240,11 @@ th{
 }
   
 </style>
+<style>
+@media(max-width:600px){
+  .invoice-payment-edit-row{grid-template-columns:1fr!important}
+}
+</style>
 </head>
 
 <body>
@@ -1944,9 +1949,15 @@ Notes / Terms
 
 <div class="col-12" style="margin-top:4px">
   <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:#1e3a8a">
-    <input type="checkbox" id="showPaymentDetails" checked style="width:17px;height:17px">
+    <input type="checkbox" id="showPaymentDetails" style="width:17px;height:17px">
     Show Payment Details in Invoice &amp; PDF
   </label>
+</div>
+
+<div class="col-12" id="invoicePaymentEditorWrap" style="margin-top:10px">
+  <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px">💳 Consumer Payment Entries (Invoice Copy)</div>
+  <div id="invoicePaymentEditor"></div>
+  <small style="color:#64748b">এখানে পরিবর্তন করলে শুধু এই Invoice-এ সেভ হবে। Consumer Payment-এর মূল তথ্য বদলাবে না।</small>
 </div>
 
 </div>
@@ -2506,6 +2517,7 @@ let items = [];
   let editingInvoiceId = null;
   let previewInvoiceId = null;
 let billToConsumers = [];
+let invoicePaymentEntries = [];
 let billToCCCs = [];
 
 
@@ -2880,9 +2892,9 @@ function setManualBillTo(){
 
 function selectBillToConsumer(){
     const id = document.getElementById("billToConsumer").value;
-    if(!id){ setManualBillTo(); return; }
+    if(!id){ invoicePaymentEntries=[]; renderInvoicePaymentEntries(); setManualBillTo(); return; }
     const c = billToConsumers.find(x=>x.id===id);
-    if(!c){ setManualBillTo(); return; }
+    if(!c){ invoicePaymentEntries=[]; renderInvoicePaymentEntries(); setManualBillTo(); return; }
     document.getElementById("customerName").value = c.consumerName || "";
     document.getElementById("customerMobile").value = c.mobile || "";
     document.getElementById("customerConsumerId").value = c.consumerId || "";
@@ -2890,6 +2902,8 @@ function selectBillToConsumer(){
     document.getElementById("customerGSTIN").value = c.gstin || "";
     document.getElementById("customerState").value = c.state || "West Bengal";
     document.getElementById("stateCode").value = c.stateCode || "19";
+    invoicePaymentEntries = getInvoicePaymentEntries(c).map(p=>({...p}));
+    renderInvoicePaymentEntries();
     document.getElementById("billToHint").textContent = "✓ Existing consumer selected — details filled automatically. You can still edit the fields below.";
     ["customerName","customerMobile","customerConsumerId","customerAddress"].forEach(id=>document.getElementById(id).readOnly=false);
 }
@@ -3628,6 +3642,31 @@ function getInvoicePaymentEntries(consumer){
     return legacy;
 }
 
+function renderInvoicePaymentEntries(){
+    const host=document.getElementById("invoicePaymentEditor");
+    if(!host) return;
+    if(!Array.isArray(invoicePaymentEntries) || !invoicePaymentEntries.length){
+        host.innerHTML='<div style="padding:10px;border:1px dashed #cbd5e1;border-radius:8px;color:#64748b">কোনো Payment Entry নেই। Consumer Payment-এ Entry থাকলে Consumer নির্বাচন করলে এখানে আসবে।</div>';
+        return;
+    }
+    host.innerHTML=invoicePaymentEntries.map((p,i)=>`
+      <div class="invoice-payment-edit-row" style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:end;padding:9px;margin-bottom:8px;border:1px solid #dbeafe;border-radius:9px;background:#f8fbff">
+        <label style="font-size:12px">Payment Mode
+          <input type="text" value="${esc(p.mode||'')}" placeholder="Payment Mode" oninput="updateInvoicePaymentEntry(${i},'mode',this.value)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px">
+        </label>
+        <label style="font-size:12px">Amount (₹)
+          <input type="number" min="0" step="0.01" value="${Number(p.amount)||0}" oninput="updateInvoicePaymentEntry(${i},'amount',this.value)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px">
+        </label>
+        <label style="font-size:12px">Payment Date
+          <input type="date" value="${esc(p.date||'')}" oninput="updateInvoicePaymentEntry(${i},'date',this.value)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px">
+        </label>
+      </div>`).join('');
+}
+function updateInvoicePaymentEntry(index,field,value){
+    if(!invoicePaymentEntries[index]) return;
+    invoicePaymentEntries[index][field]=field==='amount'?(Number(value)||0):value;
+}
+
 function getForm(){
 
     const d =
@@ -3716,7 +3755,8 @@ function getForm(){
             consumerId: document.getElementById("customerConsumerId").value,
             cccId: document.getElementById("billToCCC").value,
             cccName: billToCCCs.find(c=>c.id===document.getElementById("billToCCC").value)?.name || "",
-            consumerRecordId: document.getElementById("billToConsumer").value,
+            consumerRecordId: document.getElementById("billToConsumer").value ||
+                invoices.find(inv=>inv.id===editingInvoiceId)?.customer?.consumerRecordId || "",
 
             gstin:
                 document
@@ -3783,13 +3823,7 @@ function getForm(){
             document.getElementById("showPaymentDetails").checked,
 
         consumerPayments:
-            getInvoicePaymentEntries(
-                billToConsumers.find(c=>c.id===(
-                    document.getElementById("billToConsumer").value ||
-                    invoices.find(inv=>inv.id===editingInvoiceId)?.customer?.consumerRecordId ||
-                    ""
-                ))
-            ),
+            JSON.parse(JSON.stringify(invoicePaymentEntries || [])),
 
         items:
             JSON.parse(
@@ -4021,7 +4055,13 @@ document.getElementById("sellerTAN").value =
         invoice.notes || "";
 
     document.getElementById("showPaymentDetails").checked =
-        invoice.showPaymentDetails !== false;
+        invoice.showPaymentDetails === true;
+
+    // Invoice-specific saved copy wins over the latest Consumer Payment record.
+    invoicePaymentEntries = Array.isArray(invoice.consumerPayments)
+        ? invoice.consumerPayments.map(p=>({mode:p.mode||"",amount:Number(p.amount)||0,date:p.date||""}))
+        : [];
+    renderInvoicePaymentEntries();
 
 
     /* =========================
@@ -4156,7 +4196,9 @@ function newInvoice(){
     document.getElementById("reverseCharge").value =
         "No";
 
-    document.getElementById("showPaymentDetails").checked = true;
+    document.getElementById("showPaymentDetails").checked = false;
+    invoicePaymentEntries = [];
+    renderInvoicePaymentEntries();
 
 
     // =========================
@@ -6326,10 +6368,8 @@ function viewSaved(no){
     previewInvoiceId = x.id;
     document.getElementById("previewEditBtn").style.display = "inline-block";
 
-    const latestConsumer = billToConsumers.find(c=>c.id===x.customer?.consumerRecordId);
-    const invoiceForPreview = latestConsumer
-        ? {...x, consumerPayments:getInvoicePaymentEntries(latestConsumer)}
-        : x;
+    // Preview always uses the payment entries saved inside this invoice.
+    const invoiceForPreview = x;
 
     document.getElementById(
         "previewContent"
