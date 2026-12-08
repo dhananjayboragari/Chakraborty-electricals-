@@ -1577,7 +1577,8 @@ placeholder="Enter TAN Number">
   <div class="billto-select-field">
     <label for="billToConsumer">Consumer Name / Consumer ID</label>
     <select id="billToConsumer" onchange="selectBillToConsumer()">
-      <option value="">＋ New / Manual Consumer</option>
+      <option value="">-- Select Consumer --</option>
+      <option value="__manual__">＋ New / Manual Consumer</option>
     </select>
   </div>
 </div>
@@ -1957,7 +1958,7 @@ Notes / Terms
 <div class="col-12" id="invoicePaymentEditorWrap" style="margin-top:10px">
   <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px">💳 Consumer Payment Entries (Invoice Copy)</div>
   <div id="invoicePaymentEditor"></div>
-  <small style="color:#64748b">এখানে পরিবর্তন করলে শুধু এই Invoice-এ সেভ হবে। Consumer Payment-এর মূল তথ্য বদলাবে না।</small>
+  <small style="color:#64748b"></small>
 </div>
 
 </div>
@@ -2869,7 +2870,8 @@ function filterBillToConsumers(){
         return true;
     });
 
-    select.innerHTML = '<option value="">＋ New / Manual Consumer</option>';
+    // Dropdown order: prompt first, saved consumers next, manual option last.
+    select.innerHTML = '<option value="">-- Select Consumer --</option>';
     list.sort((a,b)=>(a.consumerName||"").localeCompare(b.consumerName||""));
     list.forEach(c => {
         const option = document.createElement("option");
@@ -2877,24 +2879,37 @@ function filterBillToConsumers(){
         option.textContent = (c.consumerName || "Unnamed") + (c.consumerId ? " — " + c.consumerId : "") + (c.mobile ? " · " + c.mobile : "");
         select.appendChild(option);
     });
+    select.add(new Option("＋ New / Manual Consumer", "__manual__"));
+
     if ([...select.options].some(o=>o.value===previous)) select.value=previous;
-    if(select.value) selectBillToConsumer();
-    else setManualBillTo();
+    else select.value="";
+    if(select.value && select.value !== "__manual__") selectBillToConsumer();
+    else if(select.value === "__manual__") setManualBillTo();
+    else clearBillToFields();
+}
+
+function clearBillToFields(){
+    ["customerName","customerMobile","customerConsumerId","customerGSTIN","customerAddress","customerState","stateCode"]
+        .forEach(id => {
+            const field = document.getElementById(id);
+            if(field) field.value = "";
+        });
+    invoicePaymentEntries = [];
+    renderInvoicePaymentEntries();
 }
 
 function setManualBillTo(){
-    document.getElementById("billToHint").textContent = "✍️ New / Manual Consumer selected — enter or edit the Bill To details below.";
-    document.getElementById("customerName").readOnly = false;
-    document.getElementById("customerMobile").readOnly = false;
-    document.getElementById("customerConsumerId").readOnly = false;
-    document.getElementById("customerAddress").readOnly = false;
+    clearBillToFields();
+    document.getElementById("billToHint").textContent = "✍️ New / Manual Consumer selected — previous consumer data cleared. Enter the new Bill To details below.";
+    ["customerName","customerMobile","customerConsumerId","customerGSTIN","customerAddress","customerState","stateCode"]
+        .forEach(id => document.getElementById(id).readOnly = false);
 }
 
 function selectBillToConsumer(){
     const id = document.getElementById("billToConsumer").value;
-    if(!id){ invoicePaymentEntries=[]; renderInvoicePaymentEntries(); setManualBillTo(); return; }
+    if(!id || id === "__manual__"){ setManualBillTo(); return; }
     const c = billToConsumers.find(x=>x.id===id);
-    if(!c){ invoicePaymentEntries=[]; renderInvoicePaymentEntries(); setManualBillTo(); return; }
+    if(!c){ setManualBillTo(); return; }
     document.getElementById("customerName").value = c.consumerName || "";
     document.getElementById("customerMobile").value = c.mobile || "";
     document.getElementById("customerConsumerId").value = c.consumerId || "";
@@ -6120,7 +6135,7 @@ box-sizing:border-box;
         </div>
 
         ${
-          f.showPaymentDetails !== false
+          f.showPaymentDetails === true
           ? (() => {
               const entries = Array.isArray(f.consumerPayments) ? f.consumerPayments : [];
               const received = entries.reduce((sum,p)=>sum+(Number(p.amount)||0),0);
