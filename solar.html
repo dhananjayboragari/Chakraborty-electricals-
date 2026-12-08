@@ -1896,15 +1896,24 @@ Invoice Options
 Payment Mode
 </label>
 
-<select id="paymentMode">
-
-<option>Bank Transfer</option>
-<option>UPI</option>
-<option>Cash</option>
-<option>Cheque</option>
-<option>Other</option>
-
-</select>
+<input type="hidden" id="paymentMode" value="Bank Transfer">
+<div id="paymentModeMulti" style="position:relative;width:100%">
+  <details id="paymentModeDropdown" style="position:relative">
+    <summary id="paymentModeSummary" style="list-style:none;cursor:pointer;padding:10px 12px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;min-height:20px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span id="paymentModeSelectedText">Bank Transfer</span><span>▾</span>
+    </summary>
+    <div style="position:absolute;z-index:50;top:calc(100% + 4px);left:0;right:0;max-height:240px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 22px #0002;padding:9px">
+      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Cash" onchange="updatePaymentModeSelection()"> Cash</label>
+      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="UPI" onchange="updatePaymentModeSelection()"> UPI</label>
+      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Bank Loan" onchange="updatePaymentModeSelection()"> Bank Loan</label>
+      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Bank Transfer" onchange="updatePaymentModeSelection()"> Bank Transfer</label>
+      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="NEFT" onchange="updatePaymentModeSelection()"> NEFT</label>
+      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="RTGS" onchange="updatePaymentModeSelection()"> RTGS</label>
+      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Cheque" onchange="updatePaymentModeSelection()"> Cheque</label>
+      <label style="display:flex;gap:8px;padding:7px;align-items:center"><input class="payment-mode-option" type="checkbox" value="Other" onchange="updatePaymentModeSelection()"> Other</label>
+    </div>
+  </details>
+</div>
 
 </div>
 
@@ -1956,9 +1965,12 @@ Notes / Terms
 </div>
 
 <div class="col-12" id="invoicePaymentEditorWrap" style="margin-top:10px">
-  <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px">💳 Consumer Payment Entries (Invoice Copy)</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+    <div style="font-weight:700;color:#1e3a8a">💳 Consumer Payment Entries (Invoice Copy)</div>
+    <button type="button" class="btn btn-light" onclick="refreshConsumerPayments()" style="padding:8px 12px">🔄 Refresh Payment</button>
+  </div>
   <div id="invoicePaymentEditor"></div>
-  <small style="color:#64748b"></small>
+  <small style="color:#64748b">এখানে পরিবর্তন করলে শুধু এই Invoice-এ সেভ হবে। Consumer Payment-এর মূল তথ্য বদলাবে না।</small>
 </div>
 
 </div>
@@ -2521,6 +2533,21 @@ let billToConsumers = [];
 let invoicePaymentEntries = [];
 let billToCCCs = [];
 
+// Multi-select Invoice Payment Mode dropdown
+function setPaymentModeSelection(value){
+    const values = Array.isArray(value) ? value : String(value || "").split(",").map(v=>v.trim()).filter(Boolean);
+    const boxes = Array.from(document.querySelectorAll(".payment-mode-option"));
+    boxes.forEach(box=>box.checked=values.includes(box.value));
+    const hidden = document.getElementById("paymentMode");
+    if(hidden) hidden.value = values.join(", ");
+    const label = document.getElementById("paymentModeSelectedText");
+    if(label) label.textContent = values.length ? values.join(", ") : "Select Payment Mode";
+}
+function updatePaymentModeSelection(){
+    const values = Array.from(document.querySelectorAll(".payment-mode-option:checked")).map(box=>box.value);
+    setPaymentModeSelection(values);
+}
+
 
 
   const defaultSettings = {
@@ -2903,6 +2930,49 @@ function setManualBillTo(){
     document.getElementById("billToHint").textContent = "✍️ New / Manual Consumer selected — previous consumer data cleared. Enter the new Bill To details below.";
     ["customerName","customerMobile","customerConsumerId","customerGSTIN","customerAddress","customerState","stateCode"]
         .forEach(id => document.getElementById(id).readOnly = false);
+}
+
+async function refreshConsumerPayments(){
+    try{
+        const selectedId = document.getElementById("billToConsumer").value;
+        const consumerId = (document.getElementById("customerConsumerId").value || "").trim();
+        const consumerName = (document.getElementById("customerName").value || "").trim().toLocaleLowerCase();
+        let consumer = null;
+
+        // Prefer the selected saved consumer; otherwise match the Bill To Consumer ID/name.
+        if(selectedId && selectedId !== "__manual__"){
+            const snap = await db.collection("solar_consumer_payment").doc(selectedId).get();
+            if(snap.exists) consumer = {id:snap.id, ...snap.data()};
+        }
+        if(!consumer && consumerId){
+            consumer = billToConsumers.find(c => String(c.consumerId || "").trim().toLocaleLowerCase() === consumerId.toLocaleLowerCase()) || null;
+            if(consumer){
+                const snap = await db.collection("solar_consumer_payment").doc(consumer.id).get();
+                if(snap.exists) consumer = {id:snap.id, ...snap.data()};
+            }
+        }
+        if(!consumer && consumerName){
+            consumer = billToConsumers.find(c => String(c.consumerName || c.name || "").trim().toLocaleLowerCase() === consumerName) || null;
+            if(consumer){
+                const snap = await db.collection("solar_consumer_payment").doc(consumer.id).get();
+                if(snap.exists) consumer = {id:snap.id, ...snap.data()};
+            }
+        }
+        if(!consumer){
+            showToast("Saved Consumer খুঁজে পাওয়া যায়নি। Bill To-তে Consumer নির্বাচন করুন।");
+            return;
+        }
+        // Refresh the local cache and replace the invoice's payment-entry copy with latest saved entries.
+        const cacheIndex = billToConsumers.findIndex(c => c.id === consumer.id);
+        if(cacheIndex >= 0) billToConsumers[cacheIndex] = consumer;
+        else billToConsumers.push(consumer);
+        invoicePaymentEntries = getInvoicePaymentEntries(consumer).map(p=>({mode:p.mode || "Payment", amount:Number(p.amount)||0, date:p.date || ""}));
+        renderInvoicePaymentEntries();
+        showToast("✓ সর্বশেষ Payment Entries Refresh হয়েছে। Invoice Save করলে আপডেট তথ্য সেভ হবে।");
+    }catch(error){
+        console.error("Payment entries refresh failed:", error);
+        showToast("Payment Refresh Failed: " + (error.message || error));
+    }
 }
 
 function selectBillToConsumer(){
@@ -4057,8 +4127,7 @@ document.getElementById("sellerTAN").value =
     document.getElementById("placeSupply").value =
         invoice.place || "";
 
-    document.getElementById("paymentMode").value =
-        invoice.payment || "";
+    setPaymentModeSelection(invoice.payment || "");
 
     document.getElementById("paymentRef").value =
         invoice.ref || "";
@@ -4202,8 +4271,7 @@ function newInvoice(){
     // PAYMENT RESET
     // =========================
 
-    document.getElementById("paymentMode").value =
-        "Bank Transfer";
+    setPaymentModeSelection(["Bank Transfer"]);
 
     document.getElementById("paymentRef").value =
         "";
