@@ -1724,16 +1724,6 @@ td{
 <div class="warranty-status" id="freeMaintenanceStatus">Installation Date ও Free Maintenance সময় দিলে বাকি সময় দেখাবে।</div>
 </div></div>
 </div>
-    <div class="bank-box hidden" id="bankBox">
-      <div class="section-title">🏦 Bank Loan Details</div>
-      <div class="grid">
-        <div class="field"><label>Bank Name</label><input id="bankName"/></div>
-        <div class="field"><label>Loan Amount</label><input id="loanAmount" min="0" type="number"/></div>
-        <div class="field"><label>Loan Applied Date</label><input id="loanAppliedDate" type="date"/></div>
-        <div class="field"><label>Loan Sanction Date</label><input id="loanSanctionDate" type="date"/></div>
-        <div class="field"><label>Loan Reference No.</label><input id="loanReference"/></div>
-      </div>
-    </div>
 <div class="project-card payment-details-card">
   <div class="project-card-heading"><span class="project-card-icon">💳</span><div><h3>Payment Details</h3><p>Estimate cost, payment method, bank loan and installment schedule</p></div></div>
   <div class="grid card-grid"><div class="field">
@@ -1745,15 +1735,19 @@ td{
   <div class="payment-inner">
     <div class="section-title"><span></span>Payment Entries</div>
     <p style="font-size:11px;color:#64748b;margin:0 0 10px">প্রতিটি পেমেন্টের জন্য আলাদা Payment Mode, Amount ও Date নির্বাচন করুন। একই Consumer একাধিক পদ্ধতিতে পেমেন্ট করতে পারবেন।</p>
-    <datalist id="paymentModeSuggestions">
-      <option value="Cash"></option><option value="UPI"></option><option value="Bank Transfer"></option>
-      <option value="Bank Loan"></option><option value="Cheque"></option><option value="NEFT"></option>
-      <option value="RTGS"></option><option value="IMPS"></option><option value="DD (Demand Draft)"></option>
-      <option value="Card Payment"></option><option value="Other"></option>
-    </datalist>
     <div id="paymentEntriesList" class="payment-entry-list"></div>
     <button type="button" class="serial-add" id="addPaymentEntry">＋ Add Payment</button>
     <div class="payment-total-strip"><span>Total Payment Received</span><strong id="paymentEntriesTotal">₹0</strong></div>
+    <div class="bank-box hidden" id="bankBox">
+      <div class="section-title">🏦 Bank Loan Details</div>
+      <div class="grid">
+        <div class="field"><label>Bank Name</label><input id="bankName"/></div>
+        <div class="field"><label>Loan Amount</label><input id="loanAmount" min="0" type="number"/></div>
+        <div class="field"><label>Loan Applied Date</label><input id="loanAppliedDate" type="date"/></div>
+        <div class="field"><label>Loan Sanction Date</label><input id="loanSanctionDate" type="date"/></div>
+        <div class="field"><label>Loan Reference No.</label><input id="loanReference"/></div>
+      </div>
+    </div>
 <div class="section-title">
 <span></span>
                 Notes
@@ -2148,20 +2142,21 @@ function getPaymentEntries(c){
 function getReceived(c){
     return getPaymentEntries(c).reduce((sum,p)=>sum+num(p.amount),0);
 }
+function paymentModeOptions(selected=""){
+    const modes=["Cash","UPI","Bank Transfer","Bank Loan","Cheque","NEFT","RTGS","IMPS","DD (Demand Draft)","Card Payment","Other"];
+    return modes.map(mode=>`<option value="${esc(mode)}" ${selected===mode?"selected":""}>${esc(mode)}</option>`).join("");
+}
 function renderPaymentEntries(entries=[]){
     const list=$("paymentEntriesList");
     if(!list) return;
-    list.innerHTML=entries.map((entry,index)=>{
-      // Existing "Other" records are restored as their saved custom text.
-      const savedMode=(entry.modeType==="Other" ? (entry.customMode||entry.mode||"") : (entry.mode||entry.modeType||"Cash"));
-      return `
+    list.innerHTML=entries.map((entry,index)=>`
       <div class="payment-entry-card" data-payment-index="${index}">
         <div class="payment-entry-head"><span>${index+1}${index===0?"st":index===1?"nd":index===2?"rd":"th"} Payment</span>
           <button type="button" class="payment-entry-remove" onclick="removePaymentEntry(${index})">✕ Remove</button>
         </div>
         <div class="payment-entry-fields">
           <div class="field"><label>Payment Mode</label>
-            <input class="payment-mode-select" list="paymentModeSuggestions" value="${esc(savedMode)}" placeholder="Select or type payment mode" oninput="updatePaymentEntriesTotal()">
+            <select class="payment-mode-select" onchange="toggleCustomPaymentMode(this)">${paymentModeOptions(entry.modeType||entry.mode||"Cash")}</select>
           </div>
           <div class="field"><label>Amount (₹)</label>
             <input class="payment-amount" type="number" min="0" step="0.01" value="${entry.amount??""}" placeholder="Enter amount" oninput="updatePaymentEntriesTotal()">
@@ -2169,25 +2164,33 @@ function renderPaymentEntries(entries=[]){
           <div class="field"><label>Payment Date</label>
             <input class="payment-date" type="date" value="${esc(entry.date||"")}">
           </div>
+          <div class="field custom-mode" style="${(entry.modeType||entry.mode)==="Other"?"":"display:none"}">
+            <label>Other Payment Mode</label><input class="payment-custom-mode" value="${esc(entry.customMode||((entry.modeType==="Other")?"":entry.mode==="Other"?"":entry.mode)||"")}" placeholder="Enter payment mode">
+          </div>
         </div>
-      </div>`;
-    }).join("");
+      </div>`).join("");
     updatePaymentEntriesTotal();
 }
 function collectPaymentEntries(){
     return [...document.querySelectorAll("#paymentEntriesList .payment-entry-card")].map(card=>{
-        const mode=card.querySelector(".payment-mode-select").value.trim();
-        return {mode,modeType:mode,customMode:"",
+        const modeType=card.querySelector(".payment-mode-select").value;
+        const customMode=card.querySelector(".payment-custom-mode").value.trim();
+        return {mode:modeType==="Other"?(customMode||"Other"):modeType,modeType,customMode,
             amount:num(card.querySelector(".payment-amount").value),date:card.querySelector(".payment-date").value};
-    }).filter(p=>p.amount>0 || p.date || p.mode);
+    }).filter(p=>p.amount>0 || p.date);
 }
 window.removePaymentEntry=function(index){
     const entries=collectPaymentEntries(); entries.splice(index,1); renderPaymentEntries(entries);
 };
+window.toggleCustomPaymentMode=function(select){
+    const card=select.closest(".payment-entry-card");
+    card.querySelector(".custom-mode").style.display=select.value==="Other"?"block":"none";
+    updatePaymentEntriesTotal();
+};
 function updatePaymentEntriesTotal(){
     const total=collectPaymentEntries().reduce((sum,p)=>sum+num(p.amount),0);
     if($("paymentEntriesTotal")) $("paymentEntriesTotal").textContent=money(total);
-    const hasLoan=collectPaymentEntries().some(p=>p.mode.trim().toLowerCase()==="bank loan");
+    const hasLoan=collectPaymentEntries().some(p=>p.modeType==="Bank Loan");
     $("bankBox")?.classList.toggle("hidden",!hasLoan);
 }
 $("addPaymentEntry").addEventListener("click",()=>{
@@ -2540,8 +2543,8 @@ function updateStats(filteredConsumers = consumers){
         if(c.loan?.loanAmount) loan += num(c.loan.loanAmount);
         getPaymentEntries(c).forEach(payment=>{
             const mode=payment.mode || "";
-            if(mode.trim().toLowerCase()==="cash") cashReceived += num(payment.amount);
-            if(mode.trim().toLowerCase()==="bank loan") bankReceived += num(payment.amount);
+            if(mode==="Cash") cashReceived += num(payment.amount);
+            if(mode==="Bank Loan") bankReceived += num(payment.amount);
         });
 
     });
@@ -3303,7 +3306,7 @@ async () => {
 
     const paymentEntries = collectPaymentEntries();
     const type = getPaymentType() || "Cash";
-    const hasBankLoan = paymentEntries.some(p=>(p.mode||p.modeType||"").trim().toLowerCase()==="bank loan");
+    const hasBankLoan = paymentEntries.some(p=>p.modeType==="Bank Loan");
 
     const data = {
 
@@ -3780,7 +3783,7 @@ function(id){
 
             <h4>
                 ${
-                    paymentEntries.some(p=>(p.modeType||p.mode||"").trim().toLowerCase()==="bank loan")
+                    paymentEntries.some(p=>p.modeType==="Bank Loan" || p.mode==="Bank Loan")
                     ? "🏦 Bank Loan Details"
                     : "💳 Payment Methods"
                 }
@@ -3788,7 +3791,7 @@ function(id){
 
 
             ${
-                paymentEntries.some(p=>(p.modeType||p.mode||"").trim().toLowerCase()==="bank loan")
+                paymentEntries.some(p=>p.modeType==="Bank Loan" || p.mode==="Bank Loan")
 
                 ?
 
