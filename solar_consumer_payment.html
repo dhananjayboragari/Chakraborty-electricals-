@@ -2190,8 +2190,15 @@ window.toggleCustomPaymentMode=function(select){
 function updatePaymentEntriesTotal(){
     const total=collectPaymentEntries().reduce((sum,p)=>sum+num(p.amount),0);
     if($("paymentEntriesTotal")) $("paymentEntriesTotal").textContent=money(total);
-    const hasLoan=collectPaymentEntries().some(p=>p.modeType==="Bank Loan");
-    $("bankBox")?.classList.toggle("hidden",!hasLoan);
+
+    // Check every visible payment-mode dropdown, including entries whose
+    // amount/date has not been entered yet. collectPaymentEntries() filters
+    // blank entries, so it must not be used to decide Bank Loan visibility.
+    const hasLoan = [...document.querySelectorAll(
+        "#paymentEntriesList .payment-mode-select"
+    )].some(select => select.value === "Bank Loan");
+
+    $("bankBox")?.classList.toggle("hidden", !hasLoan);
 }
 $("addPaymentEntry").addEventListener("click",()=>{
     const entries=collectPaymentEntries(); entries.push({mode:"Cash",modeType:"Cash",amount:"",date:""}); renderPaymentEntries(entries);
