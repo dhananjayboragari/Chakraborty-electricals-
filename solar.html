@@ -637,6 +637,26 @@ th{
     z-index:1000;
 }
 
+
+
+/* PAYMENT DETAILS ON INVOICE */
+.payment-details-invoice{width:100%;margin-top:8px;border:1px solid #64748b;border-radius:6px;overflow:hidden;box-sizing:border-box;page-break-inside:avoid;break-inside:avoid;font-size:11px;color:#111827}
+.payment-details-invoice .payment-details-title{background:#eff6ff;border-bottom:1px solid #94a3b8;padding:7px 9px;font-size:13px;font-weight:900;color:#1e3a8a}
+.payment-details-invoice table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed}
+.payment-details-invoice th,.payment-details-invoice td{border-bottom:1px solid #cbd5e1;padding:5px 7px;font-size:10px;line-height:1.25;text-align:left}
+.payment-details-invoice th{background:#f8fafc;font-weight:800}
+.payment-details-invoice .payment-total-line{display:flex;justify-content:space-between;gap:12px;padding:5px 9px;font-size:10px;font-weight:700}
+.payment-details-invoice .payment-due-line{display:flex;justify-content:space-between;gap:12px;padding:8px 9px;background:#fff7ed;border-top:1px solid #fdba74;color:#9a3412;font-size:13px;font-weight:900}
+.payment-details-invoice .payment-due-line.paid{background:#ecfdf5;border-color:#86efac;color:#166534}
+
+/* BILL TO CONSUMER PICKER */
+.billto-card{border:1px solid #bfdbfe;background:linear-gradient(135deg,#ffffff,#f8fbff)}
+.billto-selector-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:14px;margin:14px 0;padding:15px;border:1px solid #dbeafe;border-radius:14px;background:#eff6ff}
+.billto-select-field label{display:block;font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:7px}
+.billto-select-field select{width:100%;min-height:43px;border:1px solid #bfdbfe;border-radius:10px;padding:10px;background:#fff;color:#172033}
+.billto-hint{font-size:12px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:9px;padding:10px 12px;margin:0 0 14px}
+@media(max-width:700px){.billto-selector-grid{grid-template-columns:1fr;padding:12px;gap:10px}}
+
 /* MOBILE */
 
 @media(max-width:900px){
@@ -1147,6 +1167,7 @@ th{
 #printArea .invoice-paper > .summary-bank-row,
 #printArea .invoice-paper > div[style*="Amount in Words"],
 #printArea .invoice-paper > div[style*="Notes / Terms"],
+#printArea .invoice-paper > .payment-details-invoice,
 #printArea .invoice-paper > .sign{
     width:190mm !important;
     max-width:190mm !important;
@@ -1534,14 +1555,30 @@ placeholder="Enter TAN Number">
 
 <!-- CONSUMER -->
 
-<div class="card">
+<div class="card billto-card">
 
 <h3>
-Consumer / Bill To
+👤 Consumer / Bill To
 </h3>
+<p class="muted">Select a CCC and an existing consumer to fill the billing details automatically, or choose New / Manual Consumer to enter the details yourself.</p>
 
+<div class="billto-selector-grid">
+  <div class="billto-select-field">
+    <label for="billToCCC">Customer Care Center (CCC)</label>
+    <select id="billToCCC" onchange="filterBillToConsumers()">
+      <option value="">All CCC / Select CCC</option>
+    </select>
+  </div>
+  <div class="billto-select-field">
+    <label for="billToConsumer">Consumer Name / Consumer ID</label>
+    <select id="billToConsumer" onchange="selectBillToConsumer()">
+      <option value="">＋ New / Manual Consumer</option>
+    </select>
+  </div>
+</div>
+<div class="billto-hint" id="billToHint">✍️ Manual entry selected — enter the Bill To details below.</div>
 
-<div class="grid">
+<div class="grid" id="billToFields">
 
 
 <div class="col-4">
@@ -1569,6 +1606,18 @@ placeholder="Mobile number">
 
 </div>
 
+
+<div class="col-4">
+
+<label>
+Consumer ID
+</label>
+
+<input
+id="customerConsumerId"
+placeholder="Consumer ID">
+
+</div>
 
 <div class="col-4">
 
@@ -1891,6 +1940,13 @@ Notes / Terms
 
 <textarea id="invoiceNotes">Goods once sold will be subject to applicable terms and conditions. This is a computer-generated invoice.</textarea>
 
+</div>
+
+<div class="col-12" style="margin-top:4px">
+  <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:#1e3a8a">
+    <input type="checkbox" id="showPaymentDetails" checked style="width:17px;height:17px">
+    Show Payment Details in Invoice &amp; PDF
+  </label>
 </div>
 
 </div>
@@ -2449,6 +2505,8 @@ let settings = {};
 let items = [];
   let editingInvoiceId = null;
   let previewInvoiceId = null;
+let billToConsumers = [];
+let billToCCCs = [];
 
 
 
@@ -2736,6 +2794,106 @@ function updateInvoiceNo(){
 
 
 
+/* ================= BILL TO: SOLAR CONSUMER DIRECTORY ================= */
+async function loadBillToDirectory(){
+    try{
+        const [consumerSnap, cccSnap] = await Promise.all([
+            db.collection("solar_consumer_payment").get(),
+            db.collection("solar_ccc_settings").get()
+        ]);
+        billToConsumers = consumerSnap.docs.map(d => ({id:d.id, ...d.data()}));
+        billToCCCs = cccSnap.docs.map(d => ({id:d.id, ...d.data()}))
+            .sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+        const cccSelect = document.getElementById("billToCCC");
+        const previousCCC = cccSelect.value;
+        cccSelect.innerHTML = '<option value="">All CCC / Select CCC</option>';
+        billToCCCs.forEach(c => {
+            const option = document.createElement("option");
+            option.value = c.id;
+            option.textContent = (c.name || "Unnamed CCC") + (c.code ? " ("+c.code+")" : "");
+            cccSelect.appendChild(option);
+        });
+        if ([...cccSelect.options].some(o=>o.value===previousCCC)) cccSelect.value=previousCCC;
+        filterBillToConsumers();
+    } catch(error) {
+        console.error("Bill To consumer directory load failed:", error);
+        showToast("Consumer directory load failed: " + (error.message || error));
+    }
+}
+
+function filterBillToConsumers(){
+    const cccId = document.getElementById("billToCCC").value;
+    const select = document.getElementById("billToConsumer");
+    const previous = select.value;
+
+    // Invoice History-তে যাদের Consumer Name অথবা Consumer ID আগে থেকেই আছে,
+    // তাদের আর Existing Consumer dropdown-এ দেখানো হবে না।
+    const normalizeBillToValue = value => String(value || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLocaleLowerCase();
+
+    const invoicedNames = new Set();
+    const invoicedIds = new Set();
+
+    (invoices || []).forEach(inv => {
+        const customer = inv.customer || {};
+        const name = normalizeBillToValue(customer.name || customer.consumerName);
+        const consumerId = normalizeBillToValue(customer.consumerId || customer.id);
+        if(name) invoicedNames.add(name);
+        if(consumerId) invoicedIds.add(consumerId);
+    });
+
+    const list = billToConsumers.filter(c => {
+        if(cccId && c.cccId !== cccId) return false;
+
+        const name = normalizeBillToValue(c.consumerName || c.name);
+        const consumerId = normalizeBillToValue(c.consumerId);
+
+        // নাম অথবা Consumer ID—যেকোনো একটি Invoice History-তে থাকলেই বাদ।
+        if((name && invoicedNames.has(name)) ||
+           (consumerId && invoicedIds.has(consumerId))) return false;
+
+        return true;
+    });
+
+    select.innerHTML = '<option value="">＋ New / Manual Consumer</option>';
+    list.sort((a,b)=>(a.consumerName||"").localeCompare(b.consumerName||""));
+    list.forEach(c => {
+        const option = document.createElement("option");
+        option.value = c.id;
+        option.textContent = (c.consumerName || "Unnamed") + (c.consumerId ? " — " + c.consumerId : "") + (c.mobile ? " · " + c.mobile : "");
+        select.appendChild(option);
+    });
+    if ([...select.options].some(o=>o.value===previous)) select.value=previous;
+    if(select.value) selectBillToConsumer();
+    else setManualBillTo();
+}
+
+function setManualBillTo(){
+    document.getElementById("billToHint").textContent = "✍️ New / Manual Consumer selected — enter or edit the Bill To details below.";
+    document.getElementById("customerName").readOnly = false;
+    document.getElementById("customerMobile").readOnly = false;
+    document.getElementById("customerConsumerId").readOnly = false;
+    document.getElementById("customerAddress").readOnly = false;
+}
+
+function selectBillToConsumer(){
+    const id = document.getElementById("billToConsumer").value;
+    if(!id){ setManualBillTo(); return; }
+    const c = billToConsumers.find(x=>x.id===id);
+    if(!c){ setManualBillTo(); return; }
+    document.getElementById("customerName").value = c.consumerName || "";
+    document.getElementById("customerMobile").value = c.mobile || "";
+    document.getElementById("customerConsumerId").value = c.consumerId || "";
+    document.getElementById("customerAddress").value = c.address || "";
+    document.getElementById("customerGSTIN").value = c.gstin || "";
+    document.getElementById("customerState").value = c.state || "West Bengal";
+    document.getElementById("stateCode").value = c.stateCode || "19";
+    document.getElementById("billToHint").textContent = "✓ Existing consumer selected — details filled automatically. You can still edit the fields below.";
+    ["customerName","customerMobile","customerConsumerId","customerAddress"].forEach(id=>document.getElementById(id).readOnly=false);
+}
+
 async function init(){
 
     document.getElementById(
@@ -2752,6 +2910,7 @@ async function init(){
         console.log("Logged in:", user.email);
 
         await loadAllFirebaseData();
+        await loadBillToDirectory();
 
     });
 
@@ -3452,6 +3611,23 @@ function renderItems(){
 
 
 
+function getInvoicePaymentEntries(consumer){
+    if(!consumer) return [];
+    if(Array.isArray(consumer.paymentEntries)){
+        return consumer.paymentEntries.map(p=>({
+            mode:p.mode || p.customMode || p.modeType || "Payment",
+            amount:Number(p.amount)||0,
+            date:p.date || ""
+        })).filter(p=>p.amount>0 || p.date);
+    }
+    const p=consumer.payments||{};
+    const legacy=[];
+    const add=(mode,item)=>{if(item && (Number(item.amount)||item.date)) legacy.push({mode,amount:Number(item.amount)||0,date:item.date||""});};
+    add("Cash",p.cashFirst); add("Cash",p.cashSecond);
+    add("Bank Loan",p.loanFirst); add("Bank Loan",p.loanSecond); add("Bank Loan",p.loanThird);
+    return legacy;
+}
+
 function getForm(){
 
     const d =
@@ -3537,6 +3713,11 @@ function getForm(){
                     "customerMobile"
                 ).value,
 
+            consumerId: document.getElementById("customerConsumerId").value,
+            cccId: document.getElementById("billToCCC").value,
+            cccName: billToCCCs.find(c=>c.id===document.getElementById("billToCCC").value)?.name || "",
+            consumerRecordId: document.getElementById("billToConsumer").value,
+
             gstin:
                 document
                 .getElementById(
@@ -3598,6 +3779,17 @@ function getForm(){
                 "invoiceNotes"
             ).value,
 
+        showPaymentDetails:
+            document.getElementById("showPaymentDetails").checked,
+
+        consumerPayments:
+            getInvoicePaymentEntries(
+                billToConsumers.find(c=>c.id===(
+                    document.getElementById("billToConsumer").value ||
+                    invoices.find(inv=>inv.id===editingInvoiceId)?.customer?.consumerRecordId ||
+                    ""
+                ))
+            ),
 
         items:
             JSON.parse(
@@ -3790,6 +3982,11 @@ document.getElementById("sellerTAN").value =
 
     document.getElementById("customerMobile").value =
         invoice.customer?.mobile || "";
+    document.getElementById("customerConsumerId").value = invoice.customer?.consumerId || "";
+    document.getElementById("billToCCC").value = invoice.customer?.cccId || "";
+    filterBillToConsumers();
+    document.getElementById("billToConsumer").value = "";
+    setManualBillTo();
 
     document.getElementById("customerGSTIN").value =
         invoice.customer?.gstin || "";
@@ -3822,6 +4019,9 @@ document.getElementById("sellerTAN").value =
 
     document.getElementById("invoiceNotes").value =
         invoice.notes || "";
+
+    document.getElementById("showPaymentDetails").checked =
+        invoice.showPaymentDetails !== false;
 
 
     /* =========================
@@ -3924,6 +4124,11 @@ function newInvoice(){
 
     document.getElementById("customerMobile").value =
         "";
+    document.getElementById("customerConsumerId").value = "";
+    document.getElementById("billToCCC").value = "";
+    document.getElementById("billToConsumer").value = "";
+    filterBillToConsumers();
+    setManualBillTo();
 
     document.getElementById("customerGSTIN").value =
         "";
@@ -3950,6 +4155,8 @@ function newInvoice(){
 
     document.getElementById("reverseCharge").value =
         "No";
+
+    document.getElementById("showPaymentDetails").checked = true;
 
 
     // =========================
@@ -4088,6 +4295,7 @@ html,body{
 #printArea .invoice-paper > .summary-bank-row,
 #printArea .invoice-paper > div[style*="Amount in Words"],
 #printArea .invoice-paper > div[style*="Notes / Terms"],
+#printArea .invoice-paper > .payment-details-invoice,
 #printArea .invoice-paper > .sign{
     width:190mm !important;
     max-width:190mm !important;
@@ -4152,7 +4360,8 @@ html,body{
 #printArea .invoice-paper > .inv-table,
 #printArea .invoice-paper > .summary-bank-row,
 #printArea .invoice-paper > div[style*="Amount in Words"],
-#printArea .invoice-paper > div[style*="Notes / Terms"]{
+#printArea .invoice-paper > div[style*="Notes / Terms"],
+#printArea .invoice-paper > .payment-details-invoice{
     width:100% !important;
     margin-left:0 !important;
     margin-right:0 !important;
@@ -5005,6 +5214,11 @@ function invoiceHTML(f){
                         f.customer.mobile ||
                         "-"
                     )}
+
+                    <br>
+
+                    Consumer ID:
+                    ${esc(f.customer.consumerId || "-")}
 
                     <br>
 
@@ -5863,7 +6077,37 @@ box-sizing:border-box;
 
         </div>
 
-
+        ${
+          f.showPaymentDetails !== false
+          ? (() => {
+              const entries = Array.isArray(f.consumerPayments) ? f.consumerPayments : [];
+              const received = entries.reduce((sum,p)=>sum+(Number(p.amount)||0),0);
+              const invoiceTotal = Number(t.total)||0;
+              const due = Math.max(0,invoiceTotal-received);
+              const ordinal = i => `${i+1}${i===0?"st":i===1?"nd":i===2?"rd":"th"}`;
+              return `
+                <div class="payment-details-invoice">
+                  <div class="payment-details-title">💳 PAYMENT DETAILS</div>
+                  <table>
+                    <thead><tr><th style="width:14%">Sl.</th><th>Payment Mode</th><th style="width:25%;text-align:right">Amount</th><th style="width:25%">Date</th></tr></thead>
+                    <tbody>
+                      ${entries.length ? entries.map((p,i)=>`
+                        <tr>
+                          <td>${ordinal(i)}</td>
+                          <td>${esc(p.mode||"Payment")}</td>
+                          <td style="text-align:right">${money(p.amount||0)}</td>
+                          <td>${p.date?formatDate(p.date):"—"}</td>
+                        </tr>`).join("") : `<tr><td colspan="4" style="text-align:center;color:#64748b">No payment received yet</td></tr>`}
+                    </tbody>
+                  </table>
+                  <div class="payment-total-line"><span>Total Invoice Amount</span><strong>${money(invoiceTotal)}</strong></div>
+                  <div class="payment-total-line"><span>Total Payment Received</span><strong>${money(received)}</strong></div>
+                  <div class="payment-due-line ${due===0?"paid":""}"><span>${due===0?"PAID":"DUE AMOUNT"}</span><strong>${money(due)}</strong></div>
+                </div>
+              `;
+            })()
+          : ""
+        }
 
         <div class="sign">
     <div class="signbox seller-sign">
@@ -6082,10 +6326,15 @@ function viewSaved(no){
     previewInvoiceId = x.id;
     document.getElementById("previewEditBtn").style.display = "inline-block";
 
+    const latestConsumer = billToConsumers.find(c=>c.id===x.customer?.consumerRecordId);
+    const invoiceForPreview = latestConsumer
+        ? {...x, consumerPayments:getInvoicePaymentEntries(latestConsumer)}
+        : x;
+
     document.getElementById(
         "previewContent"
     ).innerHTML =
-        invoiceHTML(x);
+        invoiceHTML(invoiceForPreview);
 
 
     document.getElementById(
