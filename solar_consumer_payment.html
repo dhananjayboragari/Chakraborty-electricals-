@@ -718,6 +718,22 @@ td{
     background:white;
 }
 
+
+
+/* MULTI-MODE PAYMENT ENTRIES */
+.payment-entry-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.payment-entry-card{border:1px solid #cbd5e1;background:linear-gradient(135deg,#fff,#f8fbff);border-radius:13px;padding:13px}
+.payment-entry-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;font-weight:800;color:#1e3a8a}
+.payment-entry-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.payment-entry-fields .field{min-width:0}
+.payment-entry-fields label{font-size:10px}
+.payment-entry-fields input,.payment-entry-fields select{width:100%;min-width:0;padding:9px;font-size:12px}
+.payment-entry-fields .custom-mode{grid-column:1/-1}
+.payment-entry-remove{border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;padding:7px 9px;font-size:11px;font-weight:800}
+.payment-total-strip{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 14px;border:1px solid #a7f3d0;background:#ecfdf5;border-radius:12px;color:#065f46;font-size:12px}
+.payment-total-strip strong{font-size:17px}
+@media(max-width:700px){.payment-entry-list{grid-template-columns:1fr}.payment-entry-fields{grid-template-columns:1fr 1fr}}
+
 /* BANK */
 
 .bank-box{
@@ -1500,13 +1516,17 @@ td{
                 All Payment Types
             </option>
 
-            <option value="Cash">
-                Cash
-            </option>
-
-            <option value="Bank Loan">
-                Bank Loan
-            </option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Bank Loan">Bank Loan</option>
+            <option value="Cheque">Cheque</option>
+            <option value="NEFT">NEFT</option>
+            <option value="RTGS">RTGS</option>
+            <option value="IMPS">IMPS</option>
+            <option value="DD (Demand Draft)">DD (Demand Draft)</option>
+            <option value="Card Payment">Card Payment</option>
+            <option value="Other">Other</option>
 
         </select>
 
@@ -1713,149 +1733,21 @@ td{
 <input id="totalAmount" min="0" required="" type="number"/>
 </div></div>
   <div class="payment-inner">
-<div class="section-title">
-<span></span>
-                Payment Type
-            </div>
-<div class="payment-type">
-<label class="type-option active" id="cashOption">
-<input checked="" name="paymentType" type="radio" value="Cash"/>
-<div class="type-title">
-                        💵 Cash Payment
-                    </div>
-<div class="type-desc">
-                        60% + 40%
-                    </div>
-</label>
-<label class="type-option" id="loanOption">
-<input name="paymentType" type="radio" value="Bank Loan"/>
-<div class="type-title">
-                        🏦 Bank Loan
-                    </div>
-<div class="type-desc">
-                        60% + 30% + 10%
-                    </div>
-</label>
-</div>
- BANK DETAILS 
-<div class="bank-box hidden" id="bankBox">
-<div class="section-title">
-                    🏦 Bank Loan Details
-                </div>
-<div class="grid">
-<div class="field">
-<label>
-                            Bank Name
-                        </label>
-<input id="bankName"/>
-</div>
-<div class="field">
-<label>
-                            Loan Amount
-                        </label>
-<input id="loanAmount" min="0" type="number"/>
-</div>
-<div class="field">
-<label>
-                            Loan Applied Date
-                        </label>
-<input id="loanAppliedDate" type="date"/>
-</div>
-<div class="field">
-<label>
-                            Loan Sanction Date
-                        </label>
-<input id="loanSanctionDate" type="date"/>
-</div>
-<div class="field">
-<label>
-                            Loan Reference No.
-                        </label>
-<input id="loanReference"/>
-</div>
-</div>
-</div>
-
-<div class="section-title">
-<span></span>
-
-                Payment Schedule
-
-            </div>
- CASH 
-<div id="cashPayments">
-<div class="payment-grid cash-grid">
-<div class="payment-card">
-<h4>
-                            1st Payment
-                            <span class="percent">60%</span>
-</h4>
-<div class="calculated" id="cashP1Calculated">
-                            Calculated: ₹0
-                        </div>
-<input id="cashP1Amount" placeholder="Actual Amount" type="number"/>
-<input id="cashP1Date" type="date"/>
-</div>
-<div class="payment-card">
-<h4>
-                            2nd Payment
-                            <span class="percent">40%</span>
-</h4>
-<div class="calculated" id="cashP2Calculated">
-                            Calculated: ₹0
-                        </div>
-<input id="cashP2Amount" placeholder="Actual Amount" type="number"/>
-<input id="cashP2Date" type="date"/>
-</div>
-</div>
-</div>
- BANK 
-<div class="hidden" id="loanPayments">
-<div class="payment-grid">
-<div class="payment-card">
-<h4>
-                            1st Payment
-                            <span class="percent">60%</span>
-</h4>
-<div class="calculated" id="loanP1Calculated">
-                            Calculated: ₹0
-                        </div>
-<input id="loanP1Amount" placeholder="Actual Amount" type="number"/>
-<input id="loanP1Date" type="date"/>
-</div>
-<div class="payment-card">
-<h4>
-                            2nd Payment
-                            <span class="percent">30%</span>
-</h4>
-<div class="calculated" id="loanP2Calculated">
-                            Calculated: ₹0
-                        </div>
-<input id="loanP2Amount" placeholder="Actual Amount" type="number"/>
-<input id="loanP2Date" type="date"/>
-</div>
-<div class="payment-card">
-<h4>
-                            3rd Payment
-                            <span class="percent">10%</span>
-</h4>
-<div class="calculated" id="loanP3Calculated">
-                            Calculated: ₹0
-                        </div>
-<input id="loanP3Amount" placeholder="Actual Amount" type="number"/>
-<input id="loanP3Date" type="date"/>
-</div>
-</div>
-</div>
-<p style="
-                font-size:10px;
-                color:#64748b;
-                margin-top:10px;
-            ">
-                Calculated amount is based on Total Estimate Cost.
-                Actual Amount can be changed if the received amount is different.
-            </p>
-
+    <div class="section-title"><span></span>Payment Entries</div>
+    <p style="font-size:11px;color:#64748b;margin:0 0 10px">প্রতিটি পেমেন্টের জন্য আলাদা Payment Mode, Amount ও Date নির্বাচন করুন। একই Consumer একাধিক পদ্ধতিতে পেমেন্ট করতে পারবেন।</p>
+    <div id="paymentEntriesList" class="payment-entry-list"></div>
+    <button type="button" class="serial-add" id="addPaymentEntry">＋ Add Payment</button>
+    <div class="payment-total-strip"><span>Total Payment Received</span><strong id="paymentEntriesTotal">₹0</strong></div>
+    <div class="bank-box hidden" id="bankBox">
+      <div class="section-title">🏦 Bank Loan Details</div>
+      <div class="grid">
+        <div class="field"><label>Bank Name</label><input id="bankName"/></div>
+        <div class="field"><label>Loan Amount</label><input id="loanAmount" min="0" type="number"/></div>
+        <div class="field"><label>Loan Applied Date</label><input id="loanAppliedDate" type="date"/></div>
+        <div class="field"><label>Loan Sanction Date</label><input id="loanSanctionDate" type="date"/></div>
+        <div class="field"><label>Loan Reference No.</label><input id="loanReference"/></div>
+      </div>
+    </div>
 <div class="section-title">
 <span></span>
                 Notes
@@ -2233,23 +2125,78 @@ async function loadConsumers(){
 
 /* ================= RECEIVED ================= */
 
-function getReceived(c){
-
-    const p =
-        c.payments || {};
-
-    return (
-
-        num(p.cashFirst?.amount) +
-        num(p.cashSecond?.amount) +
-
-        num(p.loanFirst?.amount) +
-        num(p.loanSecond?.amount) +
-        num(p.loanThird?.amount)
-
-    );
-
+function getPaymentEntries(c){
+    if(Array.isArray(c?.paymentEntries)) return c.paymentEntries;
+    const p = c?.payments || {};
+    const legacy = [];
+    const addLegacy = (label,item,mode) => {
+        if(item && (num(item.amount) || item.date)) legacy.push({mode,amount:num(item.amount),date:item.date||"",label});
+    };
+    addLegacy("1st Payment",p.cashFirst,"Cash");
+    addLegacy("2nd Payment",p.cashSecond,"Cash");
+    addLegacy("1st Payment",p.loanFirst,"Bank Loan");
+    addLegacy("2nd Payment",p.loanSecond,"Bank Loan");
+    addLegacy("3rd Payment",p.loanThird,"Bank Loan");
+    return legacy;
 }
+function getReceived(c){
+    return getPaymentEntries(c).reduce((sum,p)=>sum+num(p.amount),0);
+}
+function paymentModeOptions(selected=""){
+    const modes=["Cash","UPI","Bank Transfer","Bank Loan","Cheque","NEFT","RTGS","IMPS","DD (Demand Draft)","Card Payment","Other"];
+    return modes.map(mode=>`<option value="${esc(mode)}" ${selected===mode?"selected":""}>${esc(mode)}</option>`).join("");
+}
+function renderPaymentEntries(entries=[]){
+    const list=$("paymentEntriesList");
+    if(!list) return;
+    list.innerHTML=entries.map((entry,index)=>`
+      <div class="payment-entry-card" data-payment-index="${index}">
+        <div class="payment-entry-head"><span>${index+1}${index===0?"st":index===1?"nd":index===2?"rd":"th"} Payment</span>
+          <button type="button" class="payment-entry-remove" onclick="removePaymentEntry(${index})">✕ Remove</button>
+        </div>
+        <div class="payment-entry-fields">
+          <div class="field"><label>Payment Mode</label>
+            <select class="payment-mode-select" onchange="toggleCustomPaymentMode(this)">${paymentModeOptions(entry.modeType||entry.mode||"Cash")}</select>
+          </div>
+          <div class="field"><label>Amount (₹)</label>
+            <input class="payment-amount" type="number" min="0" step="0.01" value="${entry.amount??""}" placeholder="Enter amount" oninput="updatePaymentEntriesTotal()">
+          </div>
+          <div class="field"><label>Payment Date</label>
+            <input class="payment-date" type="date" value="${esc(entry.date||"")}">
+          </div>
+          <div class="field custom-mode" style="${(entry.modeType||entry.mode)==="Other"?"":"display:none"}">
+            <label>Other Payment Mode</label><input class="payment-custom-mode" value="${esc(entry.customMode||((entry.modeType==="Other")?"":entry.mode==="Other"?"":entry.mode)||"")}" placeholder="Enter payment mode">
+          </div>
+        </div>
+      </div>`).join("");
+    updatePaymentEntriesTotal();
+}
+function collectPaymentEntries(){
+    return [...document.querySelectorAll("#paymentEntriesList .payment-entry-card")].map(card=>{
+        const modeType=card.querySelector(".payment-mode-select").value;
+        const customMode=card.querySelector(".payment-custom-mode").value.trim();
+        return {mode:modeType==="Other"?(customMode||"Other"):modeType,modeType,customMode,
+            amount:num(card.querySelector(".payment-amount").value),date:card.querySelector(".payment-date").value};
+    }).filter(p=>p.amount>0 || p.date);
+}
+window.removePaymentEntry=function(index){
+    const entries=collectPaymentEntries(); entries.splice(index,1); renderPaymentEntries(entries);
+};
+window.toggleCustomPaymentMode=function(select){
+    const card=select.closest(".payment-entry-card");
+    card.querySelector(".custom-mode").style.display=select.value==="Other"?"block":"none";
+    updatePaymentEntriesTotal();
+};
+function updatePaymentEntriesTotal(){
+    const total=collectPaymentEntries().reduce((sum,p)=>sum+num(p.amount),0);
+    if($("paymentEntriesTotal")) $("paymentEntriesTotal").textContent=money(total);
+    const hasLoan=collectPaymentEntries().some(p=>p.modeType==="Bank Loan");
+    $("bankBox")?.classList.toggle("hidden",!hasLoan);
+}
+$("addPaymentEntry").addEventListener("click",()=>{
+    const entries=collectPaymentEntries(); entries.push({mode:"Cash",modeType:"Cash",amount:"",date:""}); renderPaymentEntries(entries);
+});
+
 
 
 /* ================= RENDER ================= */
@@ -2292,7 +2239,7 @@ function render(){
                 return false;
 
 
-            if(mode && c.paymentType !== mode) return false;
+            if(mode && !getPaymentEntries(c).some(p => (p.modeType || p.mode) === mode || p.mode === mode)) return false;
             if($("cccFilter").value && c.cccId !== $("cccFilter").value) return false;
 
 
@@ -2439,18 +2386,8 @@ function render(){
 
             <td data-label="Payment">
 
-                <span class="mode ${
-                    c.paymentType === "Cash"
-                    ? "cash"
-                    : "loan"
-                }">
-
-                    ${
-                        c.paymentType === "Cash"
-                        ? "💵 Cash"
-                        : "🏦 Bank Loan"
-                    }
-
+                <span class="mode cash">
+                    ${esc([...new Set(getPaymentEntries(c).map(p=>p.mode))].join(", ") || c.paymentType || "—")}
                 </span>
 
             </td>
@@ -2603,17 +2540,12 @@ function updateStats(filteredConsumers = consumers){
         received += consumerReceived;
         due += Math.max(0, consumerEstimate - consumerReceived);
 
-        if(c.paymentType === "Bank Loan"){
-            loan += num(c.loan?.loanAmount);
-        }
-
-        if(c.paymentType === "Cash"){
-            cashReceived += num(c.payments?.cashFirst?.amount) + num(c.payments?.cashSecond?.amount);
-        }
-
-        if(c.paymentType === "Bank Loan"){
-            bankReceived += num(c.payments?.loanFirst?.amount) + num(c.payments?.loanSecond?.amount) + num(c.payments?.loanThird?.amount);
-        }
+        if(c.loan?.loanAmount) loan += num(c.loan.loanAmount);
+        getPaymentEntries(c).forEach(payment=>{
+            const mode=payment.mode || "";
+            if(mode==="Cash") cashReceived += num(payment.amount);
+            if(mode==="Bank Loan") bankReceived += num(payment.amount);
+        });
 
     });
 
@@ -2628,151 +2560,14 @@ function updateStats(filteredConsumers = consumers){
 }
 
 
-/* ================= PAYMENT TYPE ================= */
-
-document
-.querySelectorAll(
-    'input[name="paymentType"]'
-)
-.forEach(radio => {
-
-    radio.addEventListener(
-        "change",
-        changePaymentType
-    );
-
-});
-
-
+/* ================= PAYMENT ENTRY INITIALIZATION ================= */
 function getPaymentType(){
-
-    return document
-        .querySelector(
-            'input[name="paymentType"]:checked'
-        )
-        ?.value || "Cash";
-
+    const modes=[...new Set(collectPaymentEntries().map(p=>p.mode))];
+    return modes.length===1?modes[0]:(modes.length>1?"Mixed Payment":"");
 }
-
-
-function changePaymentType(){
-
-    const type =
-        getPaymentType();
-
-
-    $("cashOption")
-        .classList.toggle(
-            "active",
-            type === "Cash"
-        );
-
-    $("loanOption")
-        .classList.toggle(
-            "active",
-            type === "Bank Loan"
-        );
-
-
-    $("cashPayments")
-        .classList.toggle(
-            "hidden",
-            type !== "Cash"
-        );
-
-
-    $("loanPayments")
-        .classList.toggle(
-            "hidden",
-            type !== "Bank Loan"
-        );
-
-
-    $("bankBox")
-        .classList.toggle(
-            "hidden",
-            type !== "Bank Loan"
-        );
-  /* AUTO CALCULATE WHEN PAYMENT TYPE CHANGES */
-
-calculatePercentages();
-
-}
-
-
-/* ================= AUTO CALCULATE ================= */
-
-$("totalAmount")
-.addEventListener(
-    "input",
-    calculatePercentages
-);
-
-
-function calculatePercentages(){
-
-    const total =
-        num(
-            $("totalAmount").value
-        );
-
-    $("cashP1Calculated").textContent =
-        "Calculated: " +
-        money(total * 0.60);
-
-    $("cashP2Calculated").textContent =
-        "Calculated: " +
-        money(total * 0.40);
-
-    $("loanP1Calculated").textContent =
-        "Calculated: " +
-        money(total * 0.60);
-
-    $("loanP2Calculated").textContent =
-        "Calculated: " +
-        money(total * 0.30);
-
-    $("loanP3Calculated").textContent =
-        "Calculated: " +
-        money(total * 0.10);
-
-
-    /* EDIT হলে Database-এর পুরনো amount পরিবর্তন হবে না */
-
-    if($("editId").value){
-        return;
-    }
-
-
-    /* NEW Consumer হলে automatic calculation */
-
-    if(getPaymentType() === "Cash"){
-
-        $("cashP1Amount").value =
-            Math.round(total * 0.60);
-
-        $("cashP2Amount").value =
-            Math.round(total * 0.40);
-
-    }else{
-
-        $("loanAmount").value =
-            Math.round(total * 0.90);
-
-        $("loanP1Amount").value =
-            Math.round(total * 0.60);
-
-        $("loanP2Amount").value =
-            Math.round(total * 0.30);
-
-        $("loanP3Amount").value =
-            Math.round(total * 0.10);
-
-    }
-}
-
-
-
+function changePaymentType(){ updatePaymentEntriesTotal(); }
+function calculatePercentages(){ updatePaymentEntriesTotal(); }
+$("totalAmount").addEventListener("input",updatePaymentEntriesTotal);
 
 /* ================= SERIAL PASTE SUPPORT ================= */
 /* Paste multiple serial numbers (one per line) into either serial list. */
@@ -3488,15 +3283,8 @@ function resetForm(){
 
     $("editId").value = "";
 
-    document
-        .querySelector(
-            'input[name="paymentType"][value="Cash"]'
-        )
-        .checked = true;
-
-    changePaymentType();
-
-    calculatePercentages();
+    renderPaymentEntries([{mode:"Cash",modeType:"Cash",amount:"",date:""}]);
+    ["bankName","loanAmount","loanAppliedDate","loanSanctionDate","loanReference"].forEach(id=>{if($(id)) $(id).value="";});
 
 }
 
@@ -3516,9 +3304,9 @@ async () => {
         return;
 
 
-    const type =
-        getPaymentType();
-
+    const paymentEntries = collectPaymentEntries();
+    const type = getPaymentType() || "Cash";
+    const hasBankLoan = paymentEntries.some(p=>p.modeType==="Bank Loan");
 
     const data = {
 
@@ -3578,102 +3366,17 @@ async () => {
 
 
         loan:
-        type === "Bank Loan"
+        hasBankLoan
         ? {
-
-            bankName:
-                $("bankName")
-                .value.trim(),
-
-            loanAmount:
-                num(
-                    $("loanAmount").value
-                ),
-
-            loanAppliedDate:
-                $("loanAppliedDate")
-                .value,
-
-            loanSanctionDate:
-                $("loanSanctionDate")
-                .value,
-
-            loanReference:
-                $("loanReference")
-                .value.trim()
-
+            bankName: $("bankName").value.trim(),
+            loanAmount: num($("loanAmount").value),
+            loanAppliedDate: $("loanAppliedDate").value,
+            loanSanctionDate: $("loanSanctionDate").value,
+            loanReference: $("loanReference").value.trim()
         }
         : null,
 
-
-        payments:
-        type === "Cash"
-        ? {
-
-            cashFirst:{
-                percentage:60,
-                amount:
-                    num(
-                        $("cashP1Amount")
-                        .value
-                    ),
-                date:
-                    $("cashP1Date")
-                    .value
-            },
-
-            cashSecond:{
-                percentage:40,
-                amount:
-                    num(
-                        $("cashP2Amount")
-                        .value
-                    ),
-                date:
-                    $("cashP2Date")
-                    .value
-            }
-
-        }
-        : {
-
-            loanFirst:{
-                percentage:60,
-                amount:
-                    num(
-                        $("loanP1Amount")
-                        .value
-                    ),
-                date:
-                    $("loanP1Date")
-                    .value
-            },
-
-            loanSecond:{
-                percentage:30,
-                amount:
-                    num(
-                        $("loanP2Amount")
-                        .value
-                    ),
-                date:
-                    $("loanP2Date")
-                    .value
-            },
-
-            loanThird:{
-                percentage:10,
-                amount:
-                    num(
-                        $("loanP3Amount")
-                        .value
-                    ),
-                date:
-                    $("loanP3Date")
-                    .value
-            }
-
-        },
+        paymentEntries,
 
 
         notes:
@@ -3838,90 +3541,22 @@ function(id){
         c.totalEstimate || "";
 
 
-    const type =
-        c.paymentType || "Cash";
-
-
-    document
-        .querySelector(
-            `input[name="paymentType"][value="${type}"]`
-        )
-        .checked = true;
-
-
-    changePaymentType();
-
-
-    /* BANK */
-
-    if(type === "Bank Loan"){
-
-        $("bankName").value =
-            c.loan?.bankName || "";
-
-        $("loanAmount").value =
-            c.loan?.loanAmount || "";
-
-        $("loanAppliedDate").value =
-            c.loan?.loanAppliedDate || "";
-
-        $("loanSanctionDate").value =
-            c.loan?.loanSanctionDate || "";
-
-        $("loanReference").value =
-            c.loan?.loanReference || "";
-
+    const oldType = c.paymentType || "Cash";
+    if(oldType === "Bank Loan"){
+        $("bankName").value = c.loan?.bankName || "";
+        $("loanAmount").value = c.loan?.loanAmount || "";
+        $("loanAppliedDate").value = c.loan?.loanAppliedDate || "";
+        $("loanSanctionDate").value = c.loan?.loanSanctionDate || "";
+        $("loanReference").value = c.loan?.loanReference || "";
     }
-
-
-    /* PAYMENTS */
-
-    const p =
-        c.payments || {};
-
-
-    if(type === "Cash"){
-
-        $("cashP1Amount").value =
-            p.cashFirst?.amount || "";
-
-        $("cashP1Date").value =
-            p.cashFirst?.date || "";
-
-        $("cashP2Amount").value =
-            p.cashSecond?.amount || "";
-
-        $("cashP2Date").value =
-            p.cashSecond?.date || "";
-
-    }else{
-
-        $("loanP1Amount").value =
-            p.loanFirst?.amount || "";
-
-        $("loanP1Date").value =
-            p.loanFirst?.date || "";
-
-        $("loanP2Amount").value =
-            p.loanSecond?.amount || "";
-
-        $("loanP2Date").value =
-            p.loanSecond?.date || "";
-
-        $("loanP3Amount").value =
-            p.loanThird?.amount || "";
-
-        $("loanP3Date").value =
-            p.loanThird?.date || "";
-
-    }
+    renderPaymentEntries(getPaymentEntries(c));
 
 
     $("notes").value =
         c.notes || "";
 
 
-    calculatePercentages();
+    updatePaymentEntriesTotal();
 
 
     $("modalTitle").textContent =
@@ -3965,54 +3600,14 @@ function(id){
         );
 
 
-    let paymentHTML = "";
-
-
-    if(c.paymentType === "Cash"){
-
-        paymentHTML =
-
-            milestone(
-                "1st Payment",
-                "60%",
-                c.payments?.cashFirst
-            )
-
-            +
-
-            milestone(
-                "2nd Payment",
-                "40%",
-                c.payments?.cashSecond
-            );
-
-    }else{
-
-        paymentHTML =
-
-            milestone(
-                "1st Payment",
-                "60%",
-                c.payments?.loanFirst
-            )
-
-            +
-
-            milestone(
-                "2nd Payment",
-                "30%",
-                c.payments?.loanSecond
-            )
-
-            +
-
-            milestone(
-                "3rd Payment",
-                "10%",
-                c.payments?.loanThird
-            );
-
-    }
+    const paymentEntries = getPaymentEntries(c);
+    let paymentHTML = paymentEntries.length
+      ? paymentEntries.map((p,i)=>milestone(
+          `${i+1}${i===0?"st":i===1?"nd":i===2?"rd":"th"} Payment · ${p.mode || "Payment"}`,
+          "",
+          p
+        )).join("")
+      : '<p class="muted">No payment entries recorded.</p>';
 
 
     $("detailsContent").innerHTML = `
@@ -4164,7 +3759,7 @@ function(id){
 
                 <strong>
                     ${esc(
-                        c.paymentType || "-"
+                        [...new Set(paymentEntries.map(p=>p.mode))].join(", ") || c.paymentType || "-"
                     )}
                 </strong>
 
@@ -4188,16 +3783,15 @@ function(id){
 
             <h4>
                 ${
-                    c.paymentType ===
-                    "Bank Loan"
+                    paymentEntries.some(p=>p.modeType==="Bank Loan" || p.mode==="Bank Loan")
                     ? "🏦 Bank Loan Details"
-                    : "💵 Cash Payment"
+                    : "💳 Payment Methods"
                 }
             </h4>
 
 
             ${
-                c.paymentType === "Bank Loan"
+                paymentEntries.some(p=>p.modeType==="Bank Loan" || p.mode==="Bank Loan")
 
                 ?
 
