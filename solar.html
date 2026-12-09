@@ -1260,6 +1260,91 @@ th{
   .invoice-payment-edit-row{grid-template-columns:1fr!important}
 }
 </style>
+
+<style>
+/* ===== FINAL INVOICE HEADER: COLOUR PRINT DESIGN ===== */
+.invoice-paper .inv-head{
+    display:grid !important;
+    grid-template-columns:60% 40% !important;
+    gap:0 !important;
+    align-items:stretch !important;
+    overflow:hidden;
+    border:1px solid #1e3a8a !important;
+    border-bottom:4px solid #2563eb !important;
+    border-radius:12px 12px 5px 5px;
+    padding:0 !important;
+    background:#fff !important;
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+}
+.invoice-paper .inv-head > div:first-child{
+    width:100% !important;
+    padding:17px 16px !important;
+    white-space:normal !important;
+    box-sizing:border-box !important;
+    color:#fff !important;
+    background:linear-gradient(135deg,#102a56 0%,#1d4ed8 100%) !important;
+}
+.invoice-paper .inv-head .company{
+    color:#fff !important;
+    font-size:23px !important;
+    line-height:1.2 !important;
+    font-weight:900 !important;
+    letter-spacing:.15px;
+    margin:0 0 8px !important;
+}
+.invoice-paper .inv-head > div:first-child .small{
+    color:#eff6ff !important;
+    font-size:12px !important;
+    line-height:1.65 !important;
+}
+.invoice-paper .inv-head > div:first-child .small b{color:#fff !important}
+.invoice-paper .inv-head .inv-meta{
+    width:100% !important;
+    min-width:0 !important;
+    padding:14px 14px 12px 20px !important;
+    box-sizing:border-box !important;
+    text-align:left !important;
+    background:linear-gradient(145deg,#eff6ff 0%,#dbeafe 100%) !important;
+    color:#172554 !important;
+}
+.invoice-paper .inv-head .inv-title{
+    color:#123477 !important;
+    font-size:25px !important;
+    line-height:1.2 !important;
+    font-weight:900 !important;
+    letter-spacing:.7px;
+    text-align:center !important;
+    margin:0 0 8px !important;
+}
+.invoice-paper .inv-head .meta-row{
+    color:#334155 !important;
+    border-bottom:1px solid #bfdbfe !important;
+    padding:6px 0 !important;
+    font-size:12px !important;
+    gap:8px !important;
+}
+.invoice-paper .inv-head .meta-row b{
+    color:#172554 !important;
+    font-size:12px !important;
+    text-align:right;
+    overflow-wrap:anywhere;
+}
+.invoice-paper .inv-head .inv-meta::before,
+.invoice-paper .inv-head .inv-meta::after{display:none !important;content:none !important}
+@media print{
+  #previewContent .invoice-paper .inv-head,
+  #printArea .invoice-paper .inv-head,
+  #previewContent .invoice-paper .inv-head *,
+  #printArea .invoice-paper .inv-head *{
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+  #previewContent .invoice-paper .inv-head,
+  #printArea .invoice-paper .inv-head{border-radius:12px 12px 5px 5px !important}
+}
+</style>
+
 </head>
 
 <body>
@@ -2562,6 +2647,24 @@ function updatePaymentModeSelection(){
     const values = Array.from(document.querySelectorAll(".payment-mode-option:checked")).map(box=>box.value);
     setPaymentModeSelection(values);
 }
+
+
+// Close Payment Mode when the user clicks anywhere outside its dropdown.
+document.addEventListener("click", function(event){
+    const dropdown = document.getElementById("paymentModeDropdown");
+    const wrapper = document.getElementById("paymentModeMulti");
+    if(dropdown && wrapper && dropdown.open && !wrapper.contains(event.target)){
+        dropdown.open = false;
+    }
+});
+
+// Also close the dropdown with the Escape key.
+document.addEventListener("keydown", function(event){
+    if(event.key === "Escape"){
+        const dropdown = document.getElementById("paymentModeDropdown");
+        if(dropdown) dropdown.open = false;
+    }
+});
 
 
 
