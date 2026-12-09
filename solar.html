@@ -6270,7 +6270,12 @@ box-sizing:border-box;
               const ordinal = i => `${i+1}${i===0?"st":i===1?"nd":i===2?"rd":"th"}`;
               return `
                 <div class="payment-details-invoice">
-                  <div class="payment-details-title">💳 PAYMENT DETAILS</div>
+                  <div class="payment-details-title" style="display:flex;align-items:center;gap:7px">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 17px;vertical-align:middle">
+                      <path d="m3 10 9-7 9 7"/><path d="M4 10h16"/><path d="M5 10v9M9 10v9M15 10v9M19 10v9"/><path d="M3 19h18M2 22h20"/>
+                    </svg>
+                    <span>PAYMENT DETAILS</span>
+                  </div>
                   <table>
                     <thead><tr><th style="width:14%">Sl.</th><th>Payment Mode</th><th style="width:25%;text-align:right">Amount</th><th style="width:25%">Date</th></tr></thead>
                     <tbody>
