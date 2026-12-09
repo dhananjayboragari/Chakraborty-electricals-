@@ -655,7 +655,29 @@ th{
 .billto-select-field label{display:block;font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:7px}
 .billto-select-field select{width:100%;min-height:43px;border:1px solid #bfdbfe;border-radius:10px;padding:10px;background:#fff;color:#172033}
 .billto-hint{font-size:12px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:9px;padding:10px 12px;margin:0 0 14px}
+#billToFields{display:none; padding:18px; margin-top:14px; border:1px solid #dbeafe; border-radius:16px; background:linear-gradient(145deg,#ffffff,#f8fbff); box-shadow:0 8px 24px rgba(37,99,235,.06)}
+#billToFields.billto-fields-visible{display:grid !important; animation:billToReveal .22s ease-out}
+@keyframes billToReveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.billto-card h3{display:flex;align-items:center;gap:8px;color:#172554}
+.billto-selector-grid{box-shadow:0 8px 24px rgba(37,99,235,.06)}
 @media(max-width:700px){.billto-selector-grid{grid-template-columns:1fr;padding:12px;gap:10px}}
+
+/* SELLER DETAILS COLLAPSIBLE PANEL */
+.seller-details-toggle{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    width:100%;padding:13px 16px;border:1px solid #dbeafe;border-radius:13px;
+    background:linear-gradient(135deg,#eff6ff,#f8fafc);color:#1e3a8a;
+    font-weight:800;text-align:left;transition:all .2s ease;
+}
+.seller-details-toggle:hover{background:#dbeafe;transform:translateY(-1px)}
+.seller-details-toggle .seller-toggle-left{display:flex;align-items:center;gap:10px}
+.seller-details-toggle .seller-toggle-icon{width:34px;height:34px;display:grid;place-items:center;
+    border-radius:10px;background:#dbeafe;font-size:17px}
+.seller-details-toggle .seller-chevron{font-size:18px;transition:transform .2s ease}
+.seller-details-toggle[aria-expanded="true"] .seller-chevron{transform:rotate(180deg)}
+#sellerDetailsFields{display:none;margin-top:16px}
+#sellerDetailsFields.seller-details-visible{display:grid;animation:sellerDetailsReveal .22s ease-out}
+@keyframes sellerDetailsReveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
 /* MOBILE */
 
@@ -1473,10 +1495,12 @@ value="West Bengal">
 
 <div class="card">
 
-<h3>Seller Details</h3>
+<button type="button" class="seller-details-toggle" id="sellerDetailsToggle" aria-expanded="false" aria-controls="sellerDetailsFields" onclick="toggleSellerDetails()">
+  <span class="seller-toggle-left"><span class="seller-toggle-icon">🏢</span><span><strong>Seller Details</strong><br><small style="font-weight:500;color:#64748b">Click to show or hide business information</small></span></span>
+  <span class="seller-chevron" id="sellerDetailsChevron">⌄</span>
+</button>
 
-
-<div class="grid">
+<div class="grid" id="sellerDetailsFields">
 
 
 <div class="col-6">
@@ -2544,19 +2568,53 @@ let settings = {};
 let items = [];
   let editingInvoiceId = null;
   let previewInvoiceId = null;
+function toggleSellerDetails(){
+    const panel = document.getElementById("sellerDetailsFields");
+    const button = document.getElementById("sellerDetailsToggle");
+    if(!panel || !button) return;
+    const isOpen = panel.classList.toggle("seller-details-visible");
+    button.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    const hint = button.querySelector("small");
+    if(hint) hint.textContent = isOpen ? "Click to hide business information" : "Click to show or hide business information";
+}
+
 let billToConsumers = [];
 let invoicePaymentEntries = [];
 let billToCCCs = [];
 
 // Multi-select Invoice Payment Mode dropdown
+function addPaymentModeOption(mode){
+    const value = String(mode || "").trim();
+    if(!value) return;
+    const options = document.querySelector("#paymentModeDropdown .payment-mode-options");
+    if(!options) return;
+    const exists = Array.from(options.querySelectorAll(".payment-mode-option")).some(box => box.value.toLocaleLowerCase() === value.toLocaleLowerCase());
+    if(exists) return;
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "payment-mode-option";
+    checkbox.value = value;
+    checkbox.addEventListener("change", updatePaymentModeSelection);
+    const span = document.createElement("span");
+    span.textContent = value;
+    label.append(checkbox, span);
+    options.appendChild(label);
+}
 function setPaymentModeSelection(value){
     const values = Array.isArray(value) ? value : String(value || "").split(",").map(v=>v.trim()).filter(Boolean);
+    values.forEach(addPaymentModeOption);
     const boxes = Array.from(document.querySelectorAll(".payment-mode-option"));
-    boxes.forEach(box=>box.checked=values.includes(box.value));
+    boxes.forEach(box=>box.checked=values.some(v=>v.toLocaleLowerCase()===box.value.toLocaleLowerCase()));
+    const selected = boxes.filter(box=>box.checked).map(box=>box.value);
     const hidden = document.getElementById("paymentMode");
-    if(hidden) hidden.value = values.join(", ");
+    if(hidden) hidden.value = selected.join(", ");
     const label = document.getElementById("paymentModeSelectedText");
-    if(label) label.textContent = values.length ? values.join(", ") : "Select Payment Mode";
+    if(label) label.textContent = selected.length ? selected.join(", ") : "Select Payment Mode";
+}
+function autoSelectPaymentModesFromEntries(){
+    const modes = [...new Set((invoicePaymentEntries || []).map(p=>String(p.mode || "").trim()).filter(Boolean))];
+    setPaymentModeSelection(modes);
 }
 function updatePaymentModeSelection(){
     const values = Array.from(document.querySelectorAll(".payment-mode-option:checked")).map(box=>box.value);
@@ -2946,6 +3004,11 @@ function filterBillToConsumers(){
     else clearBillToFields();
 }
 
+function setBillToFieldsVisible(visible){
+    const fields = document.getElementById("billToFields");
+    if(fields) fields.classList.toggle("billto-fields-visible", !!visible);
+}
+
 function clearBillToFields(){
     ["customerName","customerMobile","customerConsumerId","customerGSTIN","customerAddress","customerState","stateCode"]
         .forEach(id => {
@@ -2954,13 +3017,39 @@ function clearBillToFields(){
         });
     invoicePaymentEntries = [];
     renderInvoicePaymentEntries();
+    setBillToFieldsVisible(false);
+    const hint = document.getElementById("billToHint");
+    if(hint) hint.textContent = "উপরের তালিকা থেকে Consumer নির্বাচন করুন অথবা New / Manual Consumer বেছে নিন।";
+}
+
+function resetInvoiceForManualConsumer(){
+    // Switching away from an Invoice History edit starts a genuinely new invoice.
+    if(!editingInvoiceId) return;
+    editingInvoiceId = null;
+    items = [];
+    renderItems();
+    clearItemForm();
+    setPaymentModeSelection([]);
+    document.getElementById("paymentRef").value = "";
+    document.getElementById("reverseCharge").value = "No";
+    document.getElementById("invoiceNotes").value = "Goods once sold will be subject to applicable terms and conditions. This is a computer-generated invoice.";
+    document.getElementById("showPaymentDetails").checked = false;
+    invoicePaymentEntries = [];
+    renderInvoicePaymentEntries();
+    document.getElementById("placeSupply").value = "West Bengal";
+    document.getElementById("invoiceNo").value = "";
+    updateInvoiceNo();
+    const saveBtn = document.querySelector('[onclick="saveInvoice()"]');
+    if(saveBtn) saveBtn.textContent = "✓ Save Invoice";
 }
 
 function setManualBillTo(){
+    resetInvoiceForManualConsumer();
     clearBillToFields();
-    document.getElementById("billToHint").textContent = "✍️ New / Manual Consumer selected — previous consumer data cleared. Enter the new Bill To details below.";
-    ["customerName","customerMobile","customerConsumerId","customerGSTIN","customerAddress","customerState","stateCode"]
-        .forEach(id => document.getElementById(id).readOnly = false);
+    setBillToFieldsVisible(true);
+    document.getElementById("billToHint").textContent = "✍️ New / Manual Consumer selected — নতুন Consumer-এর তথ্য এখানে লিখুন।";
+    ["customerName","customerMobile","customerConsumerId","customerAddress","customerGSTIN","customerState","stateCode"]
+        .forEach(id => { const field=document.getElementById(id); if(field) field.readOnly=false; });
 }
 
 function findConsumerRecordForInvoice(invoice){
@@ -3013,6 +3102,7 @@ async function refreshConsumerPayments(){
         else billToConsumers.push(consumer);
         invoicePaymentEntries = getInvoicePaymentEntries(consumer).map(p=>({mode:p.mode || "Payment", amount:Number(p.amount)||0, date:p.date || ""}));
         renderInvoicePaymentEntries();
+        autoSelectPaymentModesFromEntries();
         showToast("✓ সর্বশেষ Payment Entries Refresh হয়েছে। Invoice Save করলে আপডেট তথ্য সেভ হবে।");
     }catch(error){
         console.error("Payment entries refresh failed:", error);
@@ -3022,7 +3112,8 @@ async function refreshConsumerPayments(){
 
 function selectBillToConsumer(){
     const id = document.getElementById("billToConsumer").value;
-    if(!id || id === "__manual__"){ setManualBillTo(); return; }
+    if(!id){ clearBillToFields(); return; }
+    if(id === "__manual__"){ setManualBillTo(); return; }
     const c = billToConsumers.find(x=>x.id===id);
     if(!c){ setManualBillTo(); return; }
     document.getElementById("customerName").value = c.consumerName || "";
@@ -3034,6 +3125,8 @@ function selectBillToConsumer(){
     document.getElementById("stateCode").value = c.stateCode || "19";
     invoicePaymentEntries = getInvoicePaymentEntries(c).map(p=>({...p}));
     renderInvoicePaymentEntries();
+    autoSelectPaymentModesFromEntries();
+    setBillToFieldsVisible(true);
     document.getElementById("billToHint").textContent = "✓ Existing consumer selected — details filled automatically. You can still edit the fields below.";
     ["customerName","customerMobile","customerConsumerId","customerAddress"].forEach(id=>document.getElementById(id).readOnly=false);
 }
@@ -3795,6 +3888,7 @@ function renderInvoicePaymentEntries(){
 function updateInvoicePaymentEntry(index,field,value){
     if(!invoicePaymentEntries[index]) return;
     invoicePaymentEntries[index][field]=field==='amount'?(Number(value)||0):value;
+    if(field === "mode") autoSelectPaymentModesFromEntries();
 }
 
 function getForm(){
@@ -4145,6 +4239,8 @@ document.getElementById("sellerTAN").value =
     const savedConsumer = findConsumerRecordForInvoice(invoice);
     const cccSelect = document.getElementById("billToCCC");
     cccSelect.value = invoice.customer?.cccId || savedConsumer?.cccId || "";
+    // Avoid a stale previous dropdown choice triggering manual/new-invoice reset during edit loading.
+    document.getElementById("billToConsumer").value = "";
     filterBillToConsumers();
 
     const consumerSelect = document.getElementById("billToConsumer");
@@ -4170,6 +4266,7 @@ document.getElementById("sellerTAN").value =
     document.getElementById("customerAddress").value = invoice.customer?.address || savedConsumer?.address || "";
     document.getElementById("customerState").value = invoice.customer?.state || savedConsumer?.state || "West Bengal";
     document.getElementById("stateCode").value = invoice.customer?.stateCode || savedConsumer?.stateCode || "19";
+    setBillToFieldsVisible(true);
     document.getElementById("billToHint").textContent = savedConsumer
         ? "✓ Saved invoice consumer reconnected. Refresh Payment will load all current entries from Consumer Payment."
         : "Saved invoice loaded. No matching Consumer Payment record was found; Bill To details remain unchanged.";
@@ -4310,7 +4407,7 @@ function newInvoice(){
     document.getElementById("billToCCC").value = "";
     document.getElementById("billToConsumer").value = "";
     filterBillToConsumers();
-    setManualBillTo();
+    clearBillToFields();
 
     document.getElementById("customerGSTIN").value =
         "";
