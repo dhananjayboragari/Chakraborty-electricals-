@@ -4967,6 +4967,192 @@ body *{
     font-size:12px !important;
 }
   
+
+/* ===== FINAL A4 COMPACT LOWER SECTIONS ===== */
+/* Keep the company header unchanged. Tighten only the invoice body. */
+
+#printArea .bill-grid{
+    margin:8px 0 !important;
+}
+
+#printArea .summary-bank-row{
+    margin-top:5px !important;
+    column-gap:3% !important;
+    row-gap:0 !important;
+    align-items:start !important;
+}
+
+#printArea .bank-details-pdf{
+    padding:3px !important;
+    margin:0 !important;
+    box-sizing:border-box !important;
+}
+
+#printArea .bank-details-pdf .bank-title{
+    padding:3px 5px !important;
+    margin:0 !important;
+    font-size:9px !important;
+    line-height:1.05 !important;
+}
+
+#printArea .bank-details-pdf .bank-line,
+#printArea .bank-details-pdf .bank-line:last-child{
+    height:16px !important;
+    min-height:16px !important;
+    max-height:16px !important;
+    padding:0 4px !important;
+    margin:0 !important;
+    line-height:1 !important;
+    font-size:8px !important;
+}
+
+#printArea .bank-details-pdf .bank-line b,
+#printArea .bank-details-pdf .bank-line span{
+    font-size:8px !important;
+    line-height:1 !important;
+}
+
+#printArea .summary-bank-row .summary{
+    padding:3px !important;
+    margin:0 !important;
+}
+
+#printArea .summary .sumrow,
+#printArea .summary .sumrow b{
+    padding:1px 3px !important;
+    margin:0 !important;
+    font-size:8.5px !important;
+    line-height:1.05 !important;
+}
+
+#printArea .summary .sumrow.grand,
+#printArea .summary .sumrow.grand b{
+    padding-top:2px !important;
+    margin-top:1px !important;
+    font-size:11px !important;
+    line-height:1.05 !important;
+}
+
+/* GST / TAX BREAKUP: compact heading and rows */
+#printArea .gst-breakup-pdf{
+    margin-top:3px !important;
+    border-width:1px !important;
+    font-size:7.5px !important;
+    page-break-inside:avoid !important;
+    break-inside:avoid !important;
+}
+
+#printArea .gst-breakup-pdf > div{
+    padding:2px 4px !important;
+    font-size:9px !important;
+    line-height:1 !important;
+}
+
+#printArea .gst-breakup-pdf table{
+    font-size:7.5px !important;
+    line-height:1 !important;
+}
+
+#printArea .gst-breakup-pdf table tr,
+#printArea .gst-breakup-pdf table th,
+#printArea .gst-breakup-pdf table td,
+#printArea .gst-breakup-pdf table tbody tr:last-child td{
+    height:13px !important;
+    min-height:13px !important;
+    padding:1px 2px !important;
+    line-height:1 !important;
+    box-sizing:border-box !important;
+}
+
+/* Payment Details: smaller card without hiding any payment row */
+#printArea .payment-details-invoice{
+    margin-top:4px !important;
+    border-radius:4px !important;
+    font-size:8px !important;
+    line-height:1.05 !important;
+    page-break-inside:avoid !important;
+    break-inside:avoid !important;
+}
+
+#printArea .payment-details-invoice .payment-details-title{
+    padding:3px 5px !important;
+    font-size:9px !important;
+    line-height:1 !important;
+    gap:4px !important;
+}
+
+#printArea .payment-details-invoice .payment-details-title svg{
+    width:12px !important;
+    height:12px !important;
+    flex-basis:12px !important;
+}
+
+#printArea .payment-details-invoice table{
+    margin:0 !important;
+    border-collapse:collapse !important;
+}
+
+#printArea .payment-details-invoice th,
+#printArea .payment-details-invoice td{
+    padding:2px 4px !important;
+    font-size:8px !important;
+    line-height:1.05 !important;
+}
+
+#printArea .payment-details-invoice .payment-total-line{
+    padding:2px 5px !important;
+    gap:8px !important;
+    font-size:8px !important;
+    line-height:1.05 !important;
+}
+
+#printArea .payment-details-invoice .payment-due-line{
+    padding:3px 5px !important;
+    gap:8px !important;
+    font-size:9px !important;
+    line-height:1.05 !important;
+}
+
+/* Keep product descriptions readable and allow rows to flow naturally */
+#printArea .inv-table{
+    margin-top:4px !important;
+    margin-bottom:4px !important;
+}
+
+#printArea .inv-table th,
+#printArea .inv-table td{
+    padding:2px 2px !important;
+    font-size:8px !important;
+    line-height:1.05 !important;
+}
+
+#printArea .inv-table td:nth-child(2),
+#printArea .inv-table td:nth-child(2) b{
+    font-size:8.5px !important;
+    line-height:1.08 !important;
+}
+
+#printArea .invoice-paper > div[style*="Amount in Words"],
+#printArea .invoice-paper > div[style*="Notes / Terms"]{
+    margin-top:3px !important;
+    margin-bottom:3px !important;
+    padding-top:3px !important;
+    padding-bottom:3px !important;
+    line-height:1.05 !important;
+}
+
+/* Do not clip long descriptions or force a second page unnecessarily */
+#printArea .invoice-paper{
+    height:auto !important;
+    min-height:0 !important;
+    overflow:visible !important;
+}
+
+#printArea .inv-table tr{
+    page-break-inside:avoid !important;
+    break-inside:avoid !important;
+}
+
 </style>
 
 </head>
