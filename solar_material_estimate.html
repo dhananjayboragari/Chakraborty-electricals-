@@ -75,7 +75,7 @@ td .remove{padding:7px 9px}
 .status.ok{color:var(--green)}
 .status.err{color:var(--red)}
 .export-head{display:none}
-.export-consumer{font-size:11px;line-height:1.7;margin:12px 0}
+.export-consumer{display:none;font-size:11px;line-height:1.7;margin:12px 0}
 .empty{text-align:center;color:var(--muted);padding:18px;font-size:12px}
 .pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#e6f8ef;color:#08764e;font-size:10px;font-weight:800}
 @media(max-width:1050px){.layout{grid-template-columns:1fr}}
@@ -109,9 +109,87 @@ td input{border:0;padding:0;min-width:0;background:transparent}
 .goods-form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:9px;align-items:end;padding:14px;background:#f6f8ff;border:1px solid #e1e8f5;border-radius:14px;margin-bottom:14px}
 .goods-form label{display:block;font-size:11px;font-weight:800;color:#475467;margin-bottom:5px}
 .goods-form input{width:100%;min-width:0;padding:10px;border:1px solid #d5dce8;border-radius:9px;font:inherit;background:white}
-.goods-list{display:grid;gap:8px}.goods-row{display:grid;grid-template-columns:minmax(0,2fr) .8fr .9fr .7fr auto;gap:9px;align-items:center;padding:11px;border:1px solid #e6ebf3;border-radius:12px}.goods-row strong{overflow-wrap:anywhere}.goods-row small{color:#667085;font-size:11px}.goods-row .actions{justify-content:flex-end}
+.goods-list{display:grid;gap:8px}.goods-row{display:grid;grid-template-columns:58px minmax(0,2fr) .8fr .9fr .7fr auto;gap:9px;align-items:center;padding:11px;border:1px solid #e6ebf3;border-radius:12px}.goods-row strong{overflow-wrap:anywhere}.goods-row small{color:#667085;font-size:11px}.goods-row .actions{justify-content:flex-end}
 .goods-empty{padding:22px;text-align:center;color:#667085;border:1px dashed #cbd5e1;border-radius:12px}
-@media(max-width:650px){.goods-card{padding:14px}.goods-form{grid-template-columns:1fr 1fr}.goods-form .wide{grid-column:1/-1}.goods-row{grid-template-columns:1fr 1fr}.goods-row .goods-name{grid-column:1/-1}.goods-row .actions{grid-column:1/-1}.goods-head h2{font-size:18px}}
+@media(max-width:650px){.goods-card{padding:14px}.goods-form{grid-template-columns:1fr 1fr}.goods-form .wide{grid-column:1/-1}.goods-row{grid-template-columns:1fr 1fr}.goods-row .goods-name{grid-column:2/-1}.goods-row .goods-sl{grid-column:1;grid-row:1;align-self:start}.goods-row .goods-name{grid-column:2/-1;grid-row:1}.goods-row .actions{grid-column:1/-1}.goods-head h2{font-size:18px}}
+
+/* Premium office workspace refresh */
+:root{--bg:#f4f7fb;--line:#dfe6f0;--ink:#17263d;--muted:#66758b;--navy:#102746;--blue:#2457e6}
+body{background:linear-gradient(180deg,#eef3fa 0,#f7f9fc 260px,#f4f7fb 100%);color:#17263d}
+header{background:linear-gradient(115deg,#0b1e36 0%,#173b68 58%,#2457a0 100%);padding-top:20px;padding-bottom:20px;box-shadow:0 8px 28px #10274620;border-bottom:1px solid #ffffff20}
+.brand{font-size:20px;letter-spacing:.35px}.brand small{font-size:11px;letter-spacing:.45px;color:#d4e2f7}
+.head-actions{gap:10px}.head-actions button{padding:11px 17px;border:1px solid #ffffff30;background:#ffffff16;color:#fff;border-radius:12px}
+main{max-width:1500px;margin:25px auto;padding:0 18px 48px}
+.welcome{align-items:center;margin-bottom:18px;padding:19px 21px;background:#fff;border:1px solid #e2e9f2;border-radius:19px;box-shadow:0 8px 26px #18365a0b}
+.eyebrow{letter-spacing:1.7px;font-size:10px;color:#3565c8}.welcome h1{font-size:28px;color:#132b4b;margin:5px 0 4px}.welcome .muted{font-size:12px}
+.welcome .actions button{padding:12px 16px;border-radius:12px;font-size:12px}
+.cards{gap:15px;margin:0 0 17px}.metric{position:relative;overflow:hidden;padding:18px 19px;border:1px solid #e1e8f2;border-radius:17px;box-shadow:0 7px 22px #18365a0b}.metric:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;right:-32px;bottom:-48px;background:#eaf1ff;opacity:.8}.metric:nth-child(2):after{background:#e3f7f0}.metric-top,.metric-value{position:relative;z-index:1}.metric-icon{width:42px;height:42px;border-radius:13px;background:#edf3ff}.metric-value{font-size:clamp(20px,2.2vw,27px);color:#18385f}
+.layout{gap:17px;grid-template-columns:minmax(0,1fr) 315px}.panel{border:1px solid #e0e7f0;border-radius:18px;padding:19px;margin-bottom:16px;box-shadow:0 8px 25px #18365a0a}.panel-head{margin-bottom:15px}.panel-head h2{font-size:16px;color:#173253;letter-spacing:.05px}.panel-head p{font-size:11px;color:#718096}
+.consumer-panel{background:linear-gradient(135deg,#fff 0%,#f9fbff 100%);border-top:3px solid #4775d8}.consumer-info{background:#f2f7ff;border-color:#d8e5fb;border-radius:13px}.field label{font-size:11px;color:#3f526d}.field input,.field select{border-color:#d6dfeb;border-radius:11px;padding:12px;background:#fbfcfe}.field input:focus,.field select:focus{background:#fff}
+button{border-radius:11px;padding:10px 14px;font-size:12px;box-shadow:0 2px 5px #1027460b}button:active{transform:scale(.98)}
+.primary{background:linear-gradient(135deg,#2457e6,#3977ed)}.green{background:linear-gradient(135deg,#07845a,#10a875)}.soft{background:#edf3ff;color:#23477f;border:1px solid #dce7fb}.darksoft{background:#edf1f6;color:#30435e;border:1px solid #dce3ec}.danger{background:#fff0f0;border:1px solid #ffdddd}
+/* Material rows are in their own vertical + horizontal scroll area */
+.table-wrap{max-height: min(64vh,720px);overflow:auto;border:1px solid #dce5f0;border-radius:13px;background:#fff;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aabbd2 #f0f4f9}
+.table-wrap::-webkit-scrollbar{width:9px;height:9px}.table-wrap::-webkit-scrollbar-thumb{background:#b7c5d8;border-radius:20px}.table-wrap::-webkit-scrollbar-track{background:#f1f5fa}
+table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f8;color:#30445f;padding:12px 8px;box-shadow:0 1px 0 #d7e0eb}th,td{padding:9px 8px}tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f1f6ff}td input{border-color:#dce4ef;border-radius:8px;padding:10px 8px}td .desc{min-width:240px}td.calc{color:#1d3658;font-variant-numeric:tabular-nums}
+.table-foot{align-items:flex-start;margin-top:15px;gap:14px}.export-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;max-width:650px}.export-actions button{padding:12px 14px;min-height:43px}.export-actions .save-action{min-width:150px;font-size:13px;box-shadow:0 5px 13px #2457e626}.totalbox{background:linear-gradient(145deg,#f7faff,#edf3fb);border:1px solid #dce6f3;border-radius:15px;padding:14px 17px;min-width:min(100%,290px)}.sumrow{font-size:12px}.sumrow.grand{font-size:18px;color:#17365c}
+.side-grid .panel{position:sticky;top:12px}.side-list{max-height:65vh;overflow-y:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:#b7c5d8 #f1f5fa}.estimate-item{border:1px solid #e0e8f2;border-radius:13px;padding:13px;background:linear-gradient(145deg,#fff,#fbfcff);box-shadow:0 3px 10px #18365a08}.estimate-item strong{color:#1d3658}.estimate-item .actions button{padding:8px 10px}
+.goods-card{border:1px solid #dce5f0}.goods-row{background:#fff;box-shadow:0 2px 8px #18365a08}.goods-list{max-height:55vh;overflow-y:auto;padding:2px 4px 4px 0;scrollbar-width:thin;scrollbar-color:#b7c5d8 #f1f5fa}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.side-grid .panel{position:static}.side-list{max-height:360px}}
+@media(max-width:650px){header{padding:15px 14px}.brand{font-size:16px}.head-actions button{padding:9px 13px}main{margin:15px auto;padding:0 10px 30px}.welcome{padding:15px;border-radius:16px}.welcome h1{font-size:23px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:13px}.metric-label{font-size:11px}.metric-icon{width:34px;height:34px}.panel{padding:13px;border-radius:15px}.panel-head{align-items:flex-start}.panel-head h2{font-size:15px}.panel-head .actions{width:100%}.panel-head .actions button{flex:1;padding:10px 8px}.table-wrap{max-height:58vh}.table-foot{display:flex;flex-direction:column}.export-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.export-actions button{width:100%;min-width:0;padding:11px 7px;font-size:11px}.export-actions .save-action{grid-column:1/-1}.totalbox{width:100%;min-width:0}.goods-card{max-height:94vh}}
+@media print{.table-wrap{max-height:none!important;overflow:visible!important}.side-list,.goods-list{max-height:none!important;overflow:visible!important}}
+
+
+/* Clear section hierarchy and compact single-source consumer editor */
+.consumer-panel{border-top:4px solid #3b73d9;background:linear-gradient(145deg,#fff,#f8fbff)}
+.consumer-panel .panel-head h2{color:#17365c;font-size:17px}
+.consumer-filter-fields{grid-template-columns:1fr 1.35fr 1.7fr}
+.consumer-detail-boxes{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;padding:15px;background:#f4f8ff;border:1px solid #dce7f7;border-radius:14px}
+.consumer-detail-boxes label{font-size:11px;font-weight:800;color:#365071}
+.consumer-detail-boxes input{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #cbd8e9;border-radius:10px;background:#fff;color:#17263d;font:inherit;outline:none}
+.consumer-detail-boxes input:focus{border-color:#5283e7;box-shadow:0 0 0 3px #2457e617}
+.layout>div>section.panel:nth-child(2){border-top:4px solid #18a58e}
+.side-grid .panel{border-top:4px solid #8b72d9}
+.panel-head h2{letter-spacing:-.2px}
+.metric:first-child .metric-icon{background:#eaf2ff}.metric:nth-child(2) .metric-icon{background:#e8f8f2}
+@media(max-width:650px){.consumer-filter-fields{grid-template-columns:1fr}.consumer-detail-boxes{grid-template-columns:1fr}.consumer-panel .panel-head{align-items:center}}
+</style>
+<style>
+/* Goods Settings serial numbers and custom consumer card dropdown */
+.goods-sl{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px;border-radius:10px;background:#edf3ff;color:#244d8e;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}
+.goods-sl small{font-size:8px;letter-spacing:.5px;color:#7083a3;margin-top:2px}
+.consumer-picker-field{position:relative}
+.consumer-picker-field>select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important}
+.consumer-picker-button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid #cbd8e9;border-radius:12px;background:linear-gradient(135deg,#fff,#f4f7ff);color:#1d3557;font:inherit;font-size:13px;font-weight:750;text-align:left;box-shadow:0 3px 10px #193b680b}
+.picker-chevron{font-size:20px;color:#315c9b}
+.consumer-picker-menu{position:absolute;z-index:1000;top:calc(100% - 1px);left:0;right:0;max-height:330px;overflow:auto;padding:8px;background:#fff;border:1px solid #d9e3f1;border-radius:14px;box-shadow:0 16px 38px #10274626}
+.consumer-picker-menu[hidden]{display:none}
+.consumer-option-card{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;margin:0 0 7px;border:1px solid #e3eaf4;border-radius:12px;background:linear-gradient(135deg,#fff,#f7faff);color:#172b49;text-align:left;cursor:pointer}
+.consumer-option-card:last-child{margin-bottom:0}
+.consumer-option-card.selected{border-color:#6d93d9;background:#edf4ff}
+.consumer-option-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#e5edff;color:#2457a0;font-size:16px;font-weight:850}
+.consumer-option-main{min-width:0;display:flex;flex:1;flex-direction:column;gap:4px}
+.consumer-option-main strong{font-size:13px;overflow-wrap:anywhere}
+.consumer-option-main small{font-size:10px;color:#65758d;overflow-wrap:anywhere}
+.consumer-option-arrow{font-size:23px;color:#8ba0bd}
+.consumer-picker-empty{padding:18px 12px;text-align:center;color:#718096;font-size:12px}
+@media(max-width:650px){.consumer-picker-menu{max-height:290px}.goods-row{grid-template-columns:48px 1fr 1fr}.goods-row .goods-sl{grid-column:1;grid-row:1}.goods-row .goods-name{grid-column:2/-1;grid-row:1}.goods-row .actions{grid-column:1/-1}}
+</style>
+<style>
+/* High-visibility action styling */
+.available-consumer-count{display:inline-flex;align-items:center;margin-left:7px;padding:3px 9px;border-radius:999px;background:#e8f2ff;color:#1d55a2;font-size:10px;font-weight:850;vertical-align:middle}
+.goods-settings-action{background:linear-gradient(135deg,#ffe36b 0%,#ffc928 52%,#f5a900 100%)!important;border:1px solid #d99500!important;color:#392600!important;min-height:54px!important;padding:13px 20px!important;font-size:15px!important;font-weight:900!important;box-shadow:0 6px 16px #d99b0038,inset 0 1px 0 #fff9!important}
+.goods-settings-icon{background:#ffffff75!important;color:#684500!important;width:31px!important;height:31px!important;font-size:19px!important}
+.goods-settings-arrow{color:#684500!important;font-weight:900}
+.export-actions button{min-height:56px!important;padding:15px 19px!important;font-size:14px!important;font-weight:850!important;border-radius:13px!important;box-shadow:0 5px 13px #18365a20!important}
+.export-actions .save-action{min-height:58px!important;font-size:15px!important}
+#jpgBtn,#pngBtn{background:linear-gradient(135deg,#e8f1ff,#d5e5ff)!important;color:#174783!important;border:1px solid #b7cfee!important}
+#pdfBtn{background:linear-gradient(135deg,#e6f8ef,#c9efdc)!important;color:#075c3d!important;border:1px solid #a9dfc2!important}
+@media(max-width:650px){
+ .goods-settings-action{min-height:52px!important;padding:11px 14px!important;font-size:14px!important}
+ .export-actions button{min-height:58px!important;padding:14px 8px!important;font-size:13px!important}
+ .export-actions .save-action{min-height:60px!important;font-size:14px!important}
+}
 </style>
 </head>
 <body>
@@ -119,7 +197,6 @@ td input{border:0;padding:0;min-width:0;background:transparent}
   <div class="brand">M/S CHAKRABORTY ELECTRICALS<small>Solar Consumer &amp; Material Estimate Management</small></div>
   <div class="head-actions">
     <span id="userEmail" style="font-size:11px;color:#dbe7ff">Checking login…</span>
-    <button class="darksoft" id="backBtn">← Consumer Payment</button>
     <button class="darksoft" id="logoutBtn">Logout</button>
   </div>
 </header>
@@ -127,10 +204,7 @@ td input{border:0;padding:0;min-width:0;background:transparent}
   <div class="welcome">
     <div><div class="eyebrow">Estimate workspace</div><h1>Solar Material Estimate</h1><div class="muted">Default material list is pre-filled. Change quantities; edit, add or remove items whenever needed.</div></div>
     <div class="actions no-print">
-      <button class="darksoft" id="goodsSettingsBtn">⚙ Goods Settings</button>
-      <button class="soft" id="newBtn">＋ New Estimate</button>
-      <button class="primary" id="saveBtn">Save Estimate</button>
-      <button class="green" id="updateBtn" style="display:none" disabled>Update Estimate</button>
+      <button class="goods-settings-action" id="goodsSettingsBtn"><span class="goods-settings-icon">⚙</span><span>Goods Settings</span><span class="goods-settings-arrow">›</span></button>
     </div>
   </div>
   <div class="cards">
@@ -140,38 +214,38 @@ td input{border:0;padding:0;min-width:0;background:transparent}
   <div class="layout">
     <div>
       <section class="panel consumer-panel">
-        <div class="panel-head"><div><h2>1. Select Existing Consumer</h2><p>Estimate will be stored under the selected consumer record.</p></div><span class="pill">Linked data</span></div>
-        <div class="fields">
-          <div class="field"><label>Search consumer</label><input id="consumerSearch" placeholder="Name, phone, ID or address"></div>
-          <div class="field"><label>Consumer *</label><select id="consumerSelect"><option value="">Loading consumers…</option></select></div>
+        <div class="panel-head"><div><h2>👥 1. Consumer Selection</h2><p>Estimate will be stored under the selected consumer record.</p></div><span class="pill">Linked data</span></div>
+        <div class="fields consumer-filter-fields">
+          <div class="field"><label>🏢 CCC / Office Filter</label><select id="cccFilter"><option value="">All CCC Offices</option></select></div>
+          <div class="field"><label>🔎 Search consumer</label><input id="consumerSearch" placeholder="Name, phone, ID or address"></div>
+          <div class="field consumer-picker-field"><label>👤 Consumer * <span id="availableConsumerCount" class="available-consumer-count">0 available</span></label><select id="consumerSelect"><option value="">Loading consumers…</option></select><button type="button" id="consumerPickerButton" class="consumer-picker-button"><span id="consumerPickerLabel">Choose existing consumer…</span><span class="picker-chevron">⌄</span></button><div id="consumerPickerMenu" class="consumer-picker-menu" hidden></div></div>
           <div class="field"><label>Saved estimate</label><select id="estimateSelect"><option value="">New estimate</option></select></div>
         </div>
-        <div class="consumer-info" id="consumerInfo" style="display:none"></div>
         <div class="consumer-detail-boxes" id="consumerDetailBoxes">
-          <label>Consumer Name<input id="consumerNameBox" readonly></label>
-          <label>Phone Number<input id="consumerPhoneBox" readonly></label>
-          <label>Consumer ID<input id="consumerIdBox" readonly></label>
-          <label>Address<input id="consumerAddressBox" readonly></label>
+          <label>✍️ Consumer Name<input id="consumerNameBox" placeholder="Consumer name"></label>
+          <label>📱 Phone Number<input id="consumerPhoneBox" placeholder="Phone number"></label>
+          <label>🆔 Consumer ID<input id="consumerIdBox" placeholder="Consumer ID"></label>
+          <label>📍 Address<input id="consumerAddressBox" placeholder="Full address"></label>
         </div>
         <div class="status" id="status"></div>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>2. Material List</h2><p>Quantity × Rate = Amount. GST and total calculate automatically.</p></div><div class="actions no-print"><button class="soft" id="addRowBtn">＋ Add Material</button><button class="soft" id="saveTemplateBtn">Save as My Default</button><button class="darksoft" id="restoreBtn">Restore Sample</button></div></div>
+        <div class="panel-head"><div><h2>📦 2. Material List</h2><p>Quantity × Rate = Amount. GST and total calculate automatically.</p></div><div class="actions no-print"><button class="soft" id="addRowBtn">＋ Add Material</button><button class="soft" id="saveTemplateBtn">Save as My Default</button><button class="darksoft" id="restoreBtn">Restore Sample</button></div></div>
         <div id="exportArea">
           <div class="export-head">M/S CHAKRABORTY ELECTRICALS<small>SOLAR MATERIAL ESTIMATE</small></div>
           <div class="export-consumer" id="exportConsumer">Consumer: —<br>Mobile: —<br>Consumer ID: —<br>Address: —</div>
           <datalist id="goodsOptions"></datalist><div class="table-wrap"><table><thead><tr><th>Sl No</th><th>Description of Goods</th><th>Per</th><th>Quantity</th><th>Rate</th><th>Amount</th><th>GST %</th><th>Total</th><th class="remove-cell no-print">Edit</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><th colspan="5" style="text-align:right">Total</th><th id="footAmount">₹0.00</th><th></th><th id="footTotal">₹0.00</th><th class="remove-cell no-print"></th></tr></tfoot></table></div>
         </div>
         <div class="table-foot">
-          <div class="actions no-print"><button class="soft" id="jpgBtn">Download JPG</button><button class="soft" id="pngBtn">Download PNG</button><button class="soft" id="pdfBtn">Print / Save PDF</button></div>
+          <div class="actions no-print export-actions"><button class="primary save-action" id="saveBtn" type="button">💾 Save Estimate</button><button class="green save-action" id="updateBtn" type="button" style="display:none" disabled>✓ Update Estimate</button><button class="soft" id="jpgBtn">⬇ Download JPG</button><button class="soft" id="pngBtn">⬇ Download PNG</button><button class="soft" id="pdfBtn">🖨 Print / Save PDF</button></div>
           <div class="totalbox"><div class="sumrow"><span>Material Amount</span><strong id="subTotal">₹0.00</strong></div><div class="sumrow"><span>GST Total</span><strong id="gstTotal">₹0.00</strong></div><div class="sumrow grand"><span>GRAND TOTAL</span><strong id="grandTotal">₹0.00</strong></div></div>
         </div>
       </section>
     </div>
     <aside class="side-grid">
       <section class="panel">
-        <div class="panel-head"><div><h2>Saved Estimates</h2><p>Search saved estimates across all consumers</p></div></div>
-        <div class="field"><label>Search estimates</label><input id="estimateSearch" placeholder="Name / phone / address / Consumer ID"></div>
+        <div class="panel-head"><div><h2>🗂️ Saved Estimates</h2><p>Search saved estimates across all consumers</p></div></div>
+        <div class="saved-filter-grid"><div class="field"><label>🏢 Filter by CCC Office</label><select id="savedCCCFilter"><option value="">All CCC Offices</option></select></div><div class="field"><label>🔎 Search estimates</label><input id="estimateSearch" placeholder="Name / phone / address / Consumer ID"></div></div>
         <div class="side-list" id="savedList" style="margin-top:11px"><div class="empty">Select a consumer to view estimates.</div></div>
       </section>
     </aside>
@@ -209,9 +283,10 @@ const firebaseConfig={
 };
 const app=getApps().length?getApp():initializeApp(firebaseConfig);
 const auth=getAuth(app),db=getFirestore(app);
-const C='solar_consumer_payment',SUB='materialEstimates',TKEY='ce_material_estimate_template_v4';
+const C='solar_consumer_payment',SUB='materialEstimates',CCC_COLLECTION='solar_ccc_settings',TKEY='ce_material_estimate_template_v4';
+let cccCenters=[],cccNameById={};
 const $=id=>document.getElementById(id);
-let user=null,consumers=[],activeConsumer=null,estimates=[],allEstimates=[],activeId=null;
+let user=null,consumers=[],activeConsumer=null,estimates=[],allEstimates=[],activeId=null,newConsumerMode=false;
 const GOODS='goodsMaster';
 let goodsMaster=[],editingGoodsId=null;
 
@@ -313,7 +388,17 @@ function setMode(isSaved){
 function newEstimate(){
   activeId=null;
   $('estimateSelect').value='';
-  $('rows').innerHTML='';
+  $('rows').replaceChildren();
+  if(activeConsumer){
+    const d=consumerFields(activeConsumer);
+    $('consumerDetailBoxes').style.display='grid';
+    // Start from the selected consumer's current master data each time New Estimate is pressed.
+    $('consumerNameBox').value=d.name;
+    $('consumerPhoneBox').value=d.phone;
+    $('consumerIdBox').value=d.cid;
+    $('consumerAddressBox').value=d.addr;
+  }
+
   // Build NEW estimates from the current Firebase Goods Settings master list.
   // Saved estimates are opened separately and keep their originally saved values.
   const currentGoods = goodsMaster.length
@@ -331,10 +416,11 @@ function renderGoodsOptions(){
 }
 function renderGoodsList(){
   const q=$('goodsSearch').value.trim().toLowerCase();
-  const list=goodsMaster.filter(g=>[g.description,g.per,g.rate,g.gst].some(v=>String(v??'').toLowerCase().includes(q)));
+  const list=goodsMaster.filter(g=>[g.description,g.per,g.rate,g.gst].some(v=>String(v??'').toLowerCase().includes(q))).sort((a,b)=>String(a.description||'').localeCompare(String(b.description||'')));
   $('goodsCount').textContent=`${list.length} goods item${list.length===1?'':'s'} saved in Firebase`;
   if(!list.length){$('goodsList').innerHTML='<div class="goods-empty">No goods found. Add a new item above.</div>';return;}
-  $('goodsList').innerHTML=list.map(g=>`<div class="goods-row">
+  $('goodsList').innerHTML=list.map((g,i)=>`<div class="goods-row">
+    <div class="goods-sl">${String(i+1).padStart(2,'0')}<small>SL NO.</small></div>
     <div class="goods-name"><strong>${esc(g.description||'Unnamed goods')}</strong><br><small>Description of Goods</small></div>
     <div><strong>${esc(g.per||'—')}</strong><br><small>Per</small></div>
     <div><strong>${money(g.rate)}</strong><br><small>Rate</small></div>
@@ -400,43 +486,68 @@ async function saveGoods(event){
 }
 
 /* Consumer details: supports multiple field names from existing consumer records. */
+function consumerFields(c){
+  const name=c?.consumerName||c?.name||c?.customerName||c?.consumer_name||c?.customer_name||'';
+  const phone=c?.mobile||c?.phone||c?.mobileNo||c?.mobileNumber||c?.phoneNumber||c?.contactNo||c?.contact||'';
+  const cid=c?.consumerId||c?.consumerID||c?.customerId||c?.consumerNo||c?.consumerNumber||c?.consumer_id||c?.customer_id||c?.beneficiaryId||'';
+  const addr=c?.address||c?.fullAddress||c?.consumerAddress||c?.customerAddress||c?.installationAddress||c?.addressLine||'';
+  return {name,phone,cid,addr};
+}
 function displayConsumer(c){
   activeConsumer=c;
-  if(!c){
-    $('consumerInfo').style.display='none';
-    $('consumerDetailBoxes').style.display='none';
-    $('exportConsumer').innerHTML='Consumer: —<br>Mobile: —<br>Consumer ID: —<br>Address: —';
-    return;
-  }
-  const name=c.consumerName||c.name||c.customerName||c.consumer_name||c.customer_name||'Unnamed Consumer';
-  const phone=c.mobile||c.phone||c.mobileNo||c.mobileNumber||c.phoneNumber||c.contactNo||c.contact||'—';
-  const cid=c.consumerId||c.consumerID||c.customerId||c.consumerNo||c.consumerNumber||c.consumer_id||c.customer_id||c.beneficiaryId||'—';
-  const addr=c.address||c.fullAddress||c.consumerAddress||c.customerAddress||c.installationAddress||c.addressLine||'—';
-  $('consumerInfo').style.display='block';
-  $('consumerInfo').innerHTML=`<strong>${esc(name)}</strong><p>Mobile: ${esc(phone)} &nbsp; | &nbsp; Consumer ID: ${esc(cid)}<br>Address: ${esc(addr)}<br>CCC: ${esc(c.cccName||c.cccLabel||'—')}</p>`;
-  $('consumerNameBox').value=name;
-  $('consumerPhoneBox').value=phone;
-  $('consumerIdBox').value=cid;
-  $('consumerAddressBox').value=addr;
-  $('consumerDetailBoxes').style.display='grid';
-  $('exportConsumer').innerHTML=`Consumer: ${esc(name)}<br>Mobile: ${esc(phone)}<br>Consumer ID: ${esc(cid)}<br>Address: ${esc(addr)}`;
+  const d=consumerFields(c);
+  $('consumerDetailBoxes').style.display=c?'grid':'none';
+  $('consumerNameBox').value=d.name;
+  $('consumerPhoneBox').value=d.phone;
+  $('consumerIdBox').value=d.cid;
+  $('consumerAddressBox').value=d.addr;
+  $('exportConsumer').innerHTML=`Consumer: ${esc(d.name||'—')}<br>Mobile: ${esc(d.phone||'—')}<br>Consumer ID: ${esc(d.cid||'—')}<br>Address: ${esc(d.addr||'—')}`;
+}
+
+function getCCCId(c){return String(c?.cccId||c?.ccc_id||'').trim();}
+function getCCC(c){const id=getCCCId(c);return String(c?.cccName||c?.cccLabel||c?.ccc||c?.CCC||c?.ccc_name||cccNameById[id]||'').trim();}
+async function loadCCCs(){
+  const snap=await getDocs(collection(db,CCC_COLLECTION));
+  cccCenters=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+  cccNameById=Object.fromEntries(cccCenters.map(c=>[c.id,c.name||'Unnamed CCC']));
+  renderCCCOptions();
+}
+function renderCCCOptions(){
+  const options=cccCenters.map(c=>`<option value="${esc(c.id)}">${esc(c.name||'Unnamed CCC')}${c.code?' ('+esc(c.code)+')':''}</option>`).join('');
+  const sel=$('cccFilter'),old=sel.value;sel.innerHTML='<option value="">All CCC Offices</option>'+options;if(cccCenters.some(c=>c.id===old))sel.value=old;
+  const saved=$('savedCCCFilter'),savedOld=saved.value;saved.innerHTML='<option value="">All CCC Offices</option>'+options;if(cccCenters.some(c=>c.id===savedOld))saved.value=savedOld;
 }
 function renderConsumerOptions(){
-  const q=$('consumerSearch').value.trim().toLowerCase(),old=$('consumerSelect').value;
-  const list=consumers.filter(c=>[
-    c.consumerName,c.name,c.customerName,c.consumer_name,c.customer_name,
-    c.mobile,c.phone,c.mobileNo,c.mobileNumber,c.phoneNumber,c.contactNo,c.contact,
-    c.consumerId,c.consumerID,c.customerId,c.consumerNo,c.consumerNumber,
-    c.address,c.fullAddress,c.consumerAddress,c.customerAddress,c.installationAddress
-  ].some(v=>String(v||'').toLowerCase().includes(q)));
-  $('consumerSelect').innerHTML='<option value="">Choose existing consumer…</option>'+
-    list.map(c=>`<option value="${esc(c.id)}">${esc(c.consumerName||c.name||c.customerName||'Unnamed')} · ${esc(c.mobile||c.phone||c.mobileNumber||'No phone')} · ${esc(c.consumerId||c.consumerID||c.customerId||'No ID')}</option>`).join('');
+  const q=$('consumerSearch').value.trim().toLowerCase(),ccc=$('cccFilter').value,old=$('consumerSelect').value;
+  // Only show consumers that do not have any saved material estimate.
+  // A consumer with a saved estimate is excluded: one consumer can have only one estimate.
+  const savedConsumerIds=new Set(allEstimates.map(e=>String(e._consumerDocId||e.consumerDocumentId||'')));
+  const list=consumers.filter(c=>{
+    const matchesCCC=!ccc||getCCCId(c)===ccc||(!getCCCId(c)&&getCCC(c)===ccc);
+    const hasSavedEstimate=savedConsumerIds.has(String(c.id));
+    const values=[c.consumerName,c.name,c.customerName,c.consumer_name,c.customer_name,c.mobile,c.phone,c.mobileNo,c.mobileNumber,c.phoneNumber,c.contactNo,c.contact,c.consumerId,c.consumerID,c.customerId,c.consumerNo,c.consumerNumber,c.address,c.fullAddress,c.consumerAddress,c.customerAddress,c.installationAddress,getCCC(c)];
+    return !hasSavedEstimate&&matchesCCC&&values.some(v=>String(v||'').toLowerCase().includes(q));
+  });
+  $('availableConsumerCount').textContent=`${list.length} available`;
+  $('consumerSelect').innerHTML='<option value="">Choose existing consumer…</option>'+list.map(c=>{
+    const d=consumerFields(c),office=getCCC(c)||'No CCC';
+    return `<option value="${esc(c.id)}">${esc(d.name||'Unnamed')} · ${esc(d.phone||'No phone')} · ${esc(office||'No CCC')}</option>`;
+  }).join('');
   if(list.some(c=>c.id===old))$('consumerSelect').value=old;
+  else if(old){$('consumerSelect').value='';}
+  const selected=list.find(c=>c.id===$('consumerSelect').value);
+  $('consumerPickerLabel').textContent=selected?consumerFields(selected).name||'Unnamed Consumer':'Choose existing consumer…';
+  $('consumerPickerMenu').innerHTML=list.length?list.map(c=>{
+    const d=consumerFields(c),office=getCCC(c)||'No CCC';
+    return `<button type="button" class="consumer-option-card${c.id===$('consumerSelect').value?' selected':''}" data-consumer-id="${esc(c.id)}"><span class="consumer-option-avatar">${esc((d.name||'C').trim().charAt(0).toUpperCase())}</span><span class="consumer-option-main"><strong>${esc(d.name||'Unnamed Consumer')}</strong><small>📱 ${esc(d.phone||'No phone')}　·　🏢 ${esc(office)}</small><small>🆔 ${esc(d.cid||'No Consumer ID')}</small></span><span class="consumer-option-arrow">›</span></button>`;
+  }).join(''):'<div class="consumer-picker-empty">No available consumers found. Saved consumers are shown only in Saved Estimates.</div>';
 }
+
 async function loadConsumers(){
   const snap=await getDocs(collection(db,C));
   consumers=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
   $('consumerCount').textContent=consumers.length;
+  renderCCCOptions();
   renderConsumerOptions();
   await loadAllEstimates();
 }
@@ -452,13 +563,15 @@ async function loadAllEstimates(){
           consumerName:e.consumerName||c.consumerName||c.name||c.customerName||'',
           mobile:e.mobile||c.mobile||c.phone||c.mobileNumber||'',
           address:e.address||c.address||c.fullAddress||'',
-          consumerNumber:e.consumerNumber||c.consumerId||c.consumerID||c.customerId||''
+          consumerNumber:e.consumerNumber||c.consumerId||c.consumerID||c.customerId||'',
+          cccId:e.cccId||getCCCId(c),cccName:e.cccName||e.ccc||getCCC(c)
         });
       });
     }catch(e){console.warn('Cannot read estimates for consumer',c.id,e);}
   }
   allEstimates.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
   renderSaved();
+  renderConsumerOptions();
   await dashboardEstimateTotal();
 }
 
@@ -468,42 +581,18 @@ async function loadAllEstimates(){
   
 async function loadEstimates(){
   estimates=[];
-
   if(!activeConsumer){
-    $('estimateSelect').innerHTML='';
+    $('estimateSelect').innerHTML='<option value="">Select a consumer first</option>';
     renderSaved();
     return;
   }
-
-  const snap=await getDocs(
-    collection(db,C,activeConsumer.id,SUB)
-  );
-
-  estimates=snap.docs
-    .map(d=>({id:d.id,...d.data()}))
-    .sort((a,b)=>
-      (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)
-    );
-
-  if(estimates.length===0){
-    $('estimateSelect').innerHTML=
-      '<option value="">New Estimate</option>';
-  }else{
-    $('estimateSelect').innerHTML=estimates.map(e=>
-      `<option value="${esc(e.id)}">${esc(e.title||'Material Estimate')} · ${money(e.grandTotal)}</option>`
-    ).join('');
-  }
-
+  const snap=await getDocs(collection(db,C,activeConsumer.id,SUB));
+  estimates=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  $('estimateSelect').innerHTML=estimates.length
+    ? estimates.map(e=>`<option value="${esc(e.id)}">${esc(e.title||'Material Estimate')} · ${money(e.grandTotal)}</option>`).join('')
+    : '<option value="">No saved estimate yet</option>';
   renderSaved();
 }
-
-
-
-  
-
-
-
-  
 async function dashboardEstimateTotal(){
   let total=0;
   allEstimates.forEach(e=>total+=num(e.grandTotal));
@@ -515,42 +604,59 @@ async function dashboardEstimateTotal(){
   
 
 async function chooseConsumer(){
-  const c=consumers.find(
-    x=>x.id===$('consumerSelect').value
-  )||null;
-
+  const c=consumers.find(x=>x.id===$('consumerSelect').value)||null;
+  $('consumerPickerLabel').textContent=c?(consumerFields(c).name||'Unnamed Consumer'):'Choose existing consumer…';
+  newConsumerMode=false;
   displayConsumer(c);
   activeId=null;
-
   if(c){
     await loadEstimates();
-
-    if(estimates.length>0){
-      const latest=estimates[0];
-      $('estimateSelect').value=latest.id;
-      openEstimate(latest.id);
+    if(estimates.length){
+      $('estimateSelect').value=estimates[0].id;
+      openEstimate(estimates[0].id);
     }else{
+      $('rows').replaceChildren();
       newEstimate();
+      $('estimateSelect').innerHTML='<option value="">No saved estimate yet</option>';
     }
   }else{
     estimates=[];
-    $('estimateSelect').innerHTML=
-      '<option value="">New Estimate</option>';
-    newEstimate();
+    $('estimateSelect').innerHTML='<option value="">Select a consumer first</option>';
+    displayConsumer(null);
+    $('rows').replaceChildren();
+    setMode(false);calc();
   }
 }
 
-
-
-      
-
+function startNewConsumerEstimate(){
+  const keepCCC=getCCCId(activeConsumer||{})||$('cccFilter').value;
+  if(keepCCC)$('cccFilter').value=keepCCC;
+  newConsumerMode=true;
+  activeConsumer=null;activeId=null;estimates=[];
+  $('consumerSearch').value='';
+  $('consumerSelect').value='';
+  $('consumerPickerLabel').textContent='New consumer — enter details below';
+  $('consumerPickerMenu').hidden=true;
+  $('estimateSelect').innerHTML='<option value="">New consumer estimate</option>';
+  $('consumerInfo').style.display='none';
+  $('consumerDetailBoxes').style.display='grid';
+  ['consumerNameBox','consumerPhoneBox','consumerIdBox','consumerAddressBox'].forEach(id=>$(id).value='');
+  $('exportConsumer').innerHTML='Consumer: —<br>Mobile: —<br>Consumer ID: —<br>Address: —';
+  $('rows').replaceChildren();
+  const currentGoods=goodsMaster.length?goodsMaster.map(g=>({description:g.description||'',per:g.per||'',quantity:'',rate:num(g.rate),gst:num(g.gst)})):template();
+  currentGoods.forEach(addRow);
+  setMode(false);calc();
+  say('নতুন Consumer Estimate তৈরি হয়েছে। Consumer details পূরণ করে Save Estimate চাপুন।');
+  $('consumerNameBox').focus();
+}
 /* Saved estimates: Open/Edit and Delete. Delete only targets the subcollection document. */
 function renderSaved(){
   const q=$('estimateSearch').value.trim().toLowerCase();
-  const list=allEstimates.filter(e=>!q||[
+  const ccc=$('savedCCCFilter').value;
+  const list=allEstimates.filter(e=>(!ccc||String(e.cccId||getCCCId(consumers.find(c=>c.id===e._consumerDocId)||{}))===ccc)&&(!q||[
     e.id,e.title,e.consumerName,e.mobile,e.address,e.consumerNumber,e.consumerId,
     ...(e.materials||[]).map(m=>m.description)
-  ].some(v=>String(v||'').toLowerCase().includes(q)));
+  ].some(v=>String(v||'').toLowerCase().includes(q))));
   $('savedList').innerHTML='';
   if(!list.length){
     $('savedList').innerHTML='<div class="empty">No saved estimates found. Search by name, phone, address or Consumer ID.</div>';
@@ -562,16 +668,23 @@ function renderSaved(){
     el.innerHTML=`<strong>${esc(e.consumerName||'Consumer')} · ${money(e.grandTotal)}</strong>
       <small>Phone: ${esc(e.mobile||'—')}<br>
       Address: ${esc(e.address||'—')}<br>
+      CCC Office: ${esc(e.cccName||e.ccc||getCCC(consumers.find(c=>c.id===e._consumerDocId)||{})||'—')}<br>
       Consumer ID: ${esc(e.consumerNumber||e.consumerId||'—')}<br>
       Estimate ID: ${esc(e.id)} · ${(e.materials||[]).length} material rows</small>
       <div class="actions">
-        <button class="soft open-estimate" type="button">Open / Edit</button>
-        <button class="danger delete-estimate" type="button">Delete</button>
+        <button class="soft open-estimate" type="button">✏️ Open / Edit</button>
+        <button class="danger delete-estimate" type="button">🗑 Delete</button>
       </div>`;
     el.querySelector('.open-estimate').addEventListener('click',async()=>{
       const owner=consumers.find(c=>c.id===e._consumerDocId);
       if(!owner)return say('Consumer record not found in the existing database.','err');
+      const ownerCCC=getCCCId(owner);
+      $('cccFilter').value=ownerCCC;
+      renderConsumerOptions();
+      $('cccFilter').value=getCCCId(owner);
+      renderConsumerOptions();
       $('consumerSelect').value=owner.id;
+      newConsumerMode=false;
       displayConsumer(owner);
       await loadEstimates();
       openEstimate(e.id);
@@ -610,6 +723,11 @@ function openEstimate(id){
   const e=estimates.find(x=>x.id===id);
   if(!e)return;
   activeId=id;
+  $('consumerNameBox').value=e.consumerName||consumerFields(activeConsumer||{}).name;
+  $('consumerPhoneBox').value=e.mobile||consumerFields(activeConsumer||{}).phone;
+  $('consumerIdBox').value=e.consumerNumber||consumerFields(activeConsumer||{}).cid;
+  $('consumerAddressBox').value=e.address||consumerFields(activeConsumer||{}).addr;
+  $('exportConsumer').innerHTML=`Consumer: ${esc($('consumerNameBox').value||'—')}<br>Mobile: ${esc($('consumerPhoneBox').value||'—')}<br>Consumer ID: ${esc($('consumerIdBox').value||'—')}<br>Address: ${esc($('consumerAddressBox').value||'—')}`;
   $('rows').innerHTML='';
   (e.materials||[]).forEach(addRow);
   $('estimateSelect').value=id;
@@ -626,31 +744,60 @@ function payload(){
   const sums=calc();
   return{
     ...sums,title:'Material Estimate',materials:materials(),
-    consumerName:activeConsumer.consumerName||activeConsumer.name||activeConsumer.customerName||'',
-    mobile:activeConsumer.mobile||activeConsumer.phone||activeConsumer.mobileNumber||'',
-    consumerNumber:activeConsumer.consumerId||activeConsumer.consumerID||activeConsumer.customerId||'',
-    address:activeConsumer.address||activeConsumer.fullAddress||'',
-    consumerDocumentId:activeConsumer.id,
+    consumerName:$('consumerNameBox').value.trim(),
+    mobile:$('consumerPhoneBox').value.trim(),
+    consumerNumber:$('consumerIdBox').value.trim(),
+    address:$('consumerAddressBox').value.trim(),
+    cccId:newConsumerMode?$('cccFilter').value:getCCCId(activeConsumer||{}),cccName:newConsumerMode?(cccNameById[$('cccFilter').value]||''):getCCC(activeConsumer||{}),
+    consumerDocumentId:activeConsumer?.id||null,
     updatedAt:serverTimestamp(),updatedBy:user?.email||''
   };
 }
+
 async function saveEstimate(){
-  if(!activeConsumer)return say('Please select a consumer first.','err');
+  const name=$('consumerNameBox').value.trim();
+  const phone=$('consumerPhoneBox').value.trim();
+  const cid=$('consumerIdBox').value.trim();
+  const address=$('consumerAddressBox').value.trim();
+  if(newConsumerMode){
+    if(!name)return say('Consumer Name দিন।','err');
+    if(!$('cccFilter').value)return say('নতুন Consumer-এর জন্য আগে CCC Office নির্বাচন করুন।','err');
+  }else if(!activeConsumer){return say('প্রথমে Existing Consumer নির্বাচন করুন অথবা New Estimate চাপুন।','err');}
   const ms=materials();
   if(!ms.length||ms.some(m=>!m.description))return say('Please fill Description for every used row.','err');
   try{
+    if(newConsumerMode){
+      const consumerRef=await addDoc(collection(db,C),{
+        consumerName:name,name,mobile:phone,phone,consumerId:cid,consumerID:cid,address,fullAddress:address,
+        cccId:$('cccFilter').value,cccName:cccNameById[$('cccFilter').value]||'',createdAt:serverTimestamp(),createdBy:user?.email||''
+      });
+      activeConsumer={id:consumerRef.id,consumerName:name,name,mobile:phone,phone,consumerId:cid,consumerID:cid,address,fullAddress:address,cccId:$('cccFilter').value,cccName:cccNameById[$('cccFilter').value]||''};
+      newConsumerMode=false;
+    }
+    if(!newConsumerMode && !activeId){
+      const existingSnap=await getDocs(collection(db,C,activeConsumer.id,SUB));
+      if(!existingSnap.empty){
+        await loadEstimates();
+        const latest=estimates[0];
+        if(latest){$('estimateSelect').value=latest.id;openEstimate(latest.id);}
+        return say('এই Consumer-এর Estimate আগে থেকেই Save করা আছে। নতুন Estimate তৈরি করা যাবে না; Open / Edit করে পরিবর্তন করুন।','err');
+      }
+    }
     const ref=await addDoc(collection(db,C,activeConsumer.id,SUB),{
       ...payload(),createdAt:serverTimestamp(),createdBy:user?.email||''
     });
     activeId=ref.id;setMode(true);
-    showAppPopup(   'success',   'Estimate Saved!',   'Your material estimate has been saved successfully.' );
-    await loadEstimates();
-    $('estimateSelect').value=ref.id;
+    await loadConsumers();
+    $('cccFilter').value=getCCCId(activeConsumer);
+    renderConsumerOptions();
+    $('consumerSelect').value=activeConsumer.id;
+    displayConsumer(activeConsumer);
+    await loadEstimates();$('estimateSelect').value=ref.id;
     await loadAllEstimates();
-  }catch(e){
-    say('Save failed: '+e.message+' — check Firestore Rules for materialEstimates.','err');
-  }
+    showAppPopup('success','Estimate Saved!','Consumer details এবং Material Estimate সফলভাবে Save হয়েছে।');
+  }catch(e){say('Save failed: '+e.message+' — Firestore Rules-এ নতুন Consumer তৈরি করার অনুমতি আছে কি না দেখুন।','err');}
 }
+
 async function updateEstimate(){
   if(!activeConsumer||!activeId)return say('Open a saved estimate first.','err');
   const ms=materials();
@@ -689,6 +836,7 @@ async function exportImage(type){
     clone.style.margin='0';
     clone.style.background='#fff';
     clone.style.boxSizing='border-box';
+    const exportConsumer=clone.querySelector('#exportConsumer');if(exportConsumer)exportConsumer.style.display='block';
     wrapper.appendChild(clone);
     document.body.appendChild(wrapper);
     const canvas=await html2canvas(wrapper,{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false});
@@ -706,11 +854,23 @@ async function exportImage(type){
 
  $('consumerSearch').addEventListener('input',()=>{   renderConsumerOptions();    const q=$('consumerSearch').value.trim().toLowerCase();   if(!q) return;    const matches=consumers.filter(c=>{     const name=String(       c.consumerName||c.name||c.customerName||       c.consumer_name||c.customer_name||''     ).trim().toLowerCase();      const id=String(       c.consumerId||c.consumerID||c.customerId||       c.consumerNo||c.consumerNumber||c.consumer_id||       c.customer_id||c.beneficiaryId||''     ).trim().toLowerCase();      return name===q || id===q;   });    if(matches.length===1){     $('consumerSelect').value=matches[0].id;     $('consumerSelect').dispatchEvent(new Event('change'));   } });
 $('consumerSelect').addEventListener('change',chooseConsumer);
-$('estimateSelect').addEventListener('change',()=>{
-  const id=$('estimateSelect').value;
-  if(id)openEstimate(id);else newEstimate();
+$('consumerPickerButton').addEventListener('click',()=>{
+  if(newConsumerMode){newConsumerMode=false;renderConsumerOptions();}
+  $('consumerPickerMenu').hidden=!$('consumerPickerMenu').hidden;
 });
-$('newBtn').addEventListener('click',newEstimate);
+$('consumerPickerMenu').addEventListener('click',event=>{
+  const card=event.target.closest('[data-consumer-id]');if(!card)return;
+  $('consumerSelect').value=card.dataset.consumerId;
+  $('consumerPickerMenu').hidden=true;
+  $('consumerSelect').dispatchEvent(new Event('change'));
+});
+
+['consumerNameBox','consumerPhoneBox','consumerIdBox','consumerAddressBox'].forEach(id=>$(id).addEventListener('input',()=>{
+  $('exportConsumer').innerHTML=`Consumer: ${esc($('consumerNameBox').value||'—')}<br>Mobile: ${esc($('consumerPhoneBox').value||'—')}<br>Consumer ID: ${esc($('consumerIdBox').value||'—')}<br>Address: ${esc($('consumerAddressBox').value||'—')}`;
+}));
+
+$('cccFilter').addEventListener('change',()=>{if(newConsumerMode)return;renderConsumerOptions();$('consumerSelect').value='';displayConsumer(null);activeConsumer=null;activeId=null;estimates=[];$('estimateSelect').innerHTML='<option value="">Select a consumer first</option>';$('rows').replaceChildren();setMode(false);calc();});
+$('estimateSelect').addEventListener('change',()=>{const id=$('estimateSelect').value;if(id)openEstimate(id);});
 $('goodsSettingsBtn').addEventListener('click',openGoodsSettings);
 $('closeGoodsModal').addEventListener('click',closeGoodsSettings);
 // Intentionally do not close the Goods Settings modal on outside clicks.
@@ -724,10 +884,10 @@ $('updateBtn').addEventListener('click',updateEstimate);
 $('saveTemplateBtn').addEventListener('click',saveTemplate);
 $('restoreBtn').addEventListener('click',restore);
 $('estimateSearch').addEventListener('input',renderSaved);
+$('savedCCCFilter').addEventListener('change',renderSaved);
 $('jpgBtn').addEventListener('click',()=>exportImage('jpg'));
 $('pngBtn').addEventListener('click',()=>exportImage('png'));
 $('pdfBtn').addEventListener('click',()=>window.print());
-$('backBtn').addEventListener('click',()=>location.href='solar_consumer_payment.html');
 $('logoutBtn').addEventListener('click',async()=>{
   await signOut(auth);
   location.href='index.html';
@@ -738,12 +898,19 @@ onAuthStateChanged(auth,async u=>{
   user=u;
   $('userEmail').textContent=u.email||'Logged in';
   try{
-    await loadGoodsMaster();
+    try{await loadCCCs();}catch(cccError){console.error('CCC settings load failed:',cccError);say('CCC list load failed: '+cccError.message,'err');}
     await loadConsumers();
+    // Load the Firebase Goods Master BEFORE building the first Material List.
+    // Previously newEstimate() ran first, so it used the fallback template;
+    // selecting an existing consumer later rebuilt the list after Goods loaded.
+    try{
+      await loadGoodsMaster();
+    }catch(goodsError){
+      console.error('Goods Master load failed:',goodsError);
+      say('Goods Settings could not load: '+goodsError.message,'err');
+    }
     newEstimate();
-  }catch(e){
-    say('Could not load consumers: '+e.message,'err');
-  }
+  }catch(e){console.error('Firebase consumer data load failed:',e);say('Firebase Consumer data load failed: '+e.message,'err');}
 });
 </script>
 
@@ -948,5 +1115,134 @@ document.getElementById('appPopup').addEventListener('click', event => {
 
 
   
+
+<style>
+/* Final layout polish: CCC, search, consumer and estimate are four distinct controls. */
+.consumer-filter-fields{grid-template-columns:1fr 1.25fr 1.55fr 1.25fr;gap:12px}
+.consumer-filter-fields .field select,.consumer-filter-fields .field input{min-height:48px}
+.consumer-detail-boxes{background:linear-gradient(135deg,#f2f7ff 0%,#ffffff 100%);border:1px solid #d8e4f3;box-shadow:inset 0 1px 0 #fff}
+.consumer-detail-boxes input{min-height:46px}
+@media(max-width:900px){.consumer-filter-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.consumer-filter-fields{grid-template-columns:1fr 1fr}.consumer-detail-boxes{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.consumer-filter-fields,.consumer-detail-boxes{grid-template-columns:1fr}}
+</style>
+
+<style>
+.saved-filter-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.saved-filter-grid .field select,.saved-filter-grid .field input{min-height:46px}
+.export-actions{display:flex;flex-wrap:wrap;gap:10px;padding:13px;background:linear-gradient(145deg,#f5f8ff,#edf3fc);border:1px solid #dce6f4;border-radius:16px;box-shadow:0 7px 20px #193b6810}
+.export-actions button{min-height:46px;padding:12px 15px;border-radius:12px;font-size:12px;box-shadow:0 3px 9px #18365a12}
+.export-actions .save-action{min-width:155px}
+.export-actions .green{background:linear-gradient(135deg,#07845a,#12a879)}
+.export-actions .primary{background:linear-gradient(135deg,#2457e6,#4779f3)}
+.consumer-detail-boxes input{background:#fff;min-height:46px}
+.goods-settings-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 16px;border:1px solid #244b82;border-radius:13px;background:linear-gradient(135deg,#173b68 0%,#245b91 55%,#287d88 100%);color:#fff;font:inherit;font-size:13px;font-weight:800;letter-spacing:.15px;box-shadow:0 5px 14px #173b682b,inset 0 1px 0 #ffffff35;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.goods-settings-action:hover{transform:translateY(-1px);box-shadow:0 8px 18px #173b6838,inset 0 1px 0 #ffffff35}
+.goods-settings-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#ffffff20;color:#fff;font-size:17px}
+.goods-settings-arrow{font-size:22px;line-height:1;color:#d7f4f2;margin-left:2px}
+@media(max-width:650px){.goods-settings-action{min-height:45px;padding:9px 12px;gap:8px}}
+.estimate-item{background:linear-gradient(145deg,#fff,#f8faff);border-color:#dce5f1;box-shadow:0 4px 12px #18365a08}
+@media(max-width:650px){.saved-filter-grid{grid-template-columns:1fr}.export-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.export-actions button{width:100%;min-width:0}.export-actions .save-action{grid-column:1/-1}.export-actions .save-action:nth-child(2){grid-column:1/-1}}
+</style>
+
+
+<style id="final-action-layout-fix">
+.table-foot{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(270px,.72fr)!important;
+  align-items:stretch!important;
+  gap:14px!important;
+}
+.export-actions{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-content:start!important;
+  align-items:stretch!important;
+  gap:11px!important;
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  padding:14px!important;
+}
+.export-actions button{
+  width:100%!important;
+  min-width:0!important;
+  min-height:60px!important;
+  padding:15px 12px!important;
+  font-size:14px!important;
+  line-height:1.25!important;
+  font-weight:850!important;
+  white-space:normal!important;
+  border-radius:13px!important;
+}
+.export-actions .save-action{
+  grid-column:1/-1!important;
+  min-height:64px!important;
+  font-size:16px!important;
+}
+#pdfBtn{grid-column:1/-1!important;min-height:62px!important;font-size:15px!important}
+.totalbox{
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  align-self:stretch!important;
+  padding:18px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:7px!important;
+}
+.sumrow{font-size:14px!important}
+.sumrow.grand{
+  margin-top:8px!important;
+  padding-top:14px!important;
+  font-size:21px!important;
+}
+.sumrow.grand strong{font-size:22px!important}
+@media(max-width:650px){
+  .table-foot{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:13px!important;
+  }
+  .export-actions{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    width:100%!important;
+    gap:10px!important;
+    padding:12px!important;
+  }
+  .export-actions button{
+    min-height:62px!important;
+    padding:14px 8px!important;
+    font-size:13px!important;
+  }
+  .export-actions .save-action{
+    grid-column:1/-1!important;
+    min-height:66px!important;
+    font-size:15px!important;
+  }
+  #jpgBtn,#pngBtn{grid-column:auto!important}
+  #pdfBtn{
+    grid-column:1/-1!important;
+    min-height:64px!important;
+    font-size:14px!important;
+  }
+  .totalbox{
+    grid-column:1/-1!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:17px 18px!important;
+  }
+  .sumrow{font-size:14px!important}
+  .sumrow.grand{font-size:20px!important}
+  .sumrow.grand strong{font-size:22px!important}
+}
+</style>
+
 </body>
 </html>
+
+
