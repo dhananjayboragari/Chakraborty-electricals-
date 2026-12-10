@@ -1,0 +1,1423 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Business Management</title>
+
+<style>
+:root{
+    --green:#16834b;
+    --dark:#145c39;
+    --light:#effaf3;
+    --text:#25392d;
+    --muted:#718078;
+    --border:#e4ece6;
+}
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f5f8f6;
+    color:var(--text);
+}
+
+/* HEADER */
+.header{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    min-height:112px;
+    background:rgba(255,255,255,.98);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:18px 4%;
+    display:grid;
+    grid-template-columns:minmax(220px,1fr) minmax(360px,520px) auto;
+    align-items:center;
+    gap:28px;
+    box-shadow:0 4px 18px rgba(0,0,0,.06);
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:11px;
+}
+.logo{
+    height:47px;
+    width:47px;
+    border-radius:15px;
+    display:grid;
+    place-items:center;
+    font-size:27px;
+    background:linear-gradient(135deg,#e2fae9,#b9edca);
+}
+.brand h2{
+    margin:0;
+    font-size:18px;
+    color:var(--dark);
+}
+.brand small{
+    display:block;
+    margin-top:4px;
+    font-size:10px;
+    letter-spacing:1px;
+    color:var(--muted);
+}
+
+.nav{display:contents;}
+
+.home-btn{
+    justify-self:end;
+    min-width:125px;
+    min-height:58px;
+    border:0;
+    padding:15px 24px;
+    border-radius:15px;
+    background:var(--light);
+    color:var(--dark);
+    font-weight:800;
+    font-size:16px;
+    cursor:pointer;
+    white-space:nowrap;
+}
+.home-btn.active,
+.home-btn:hover{
+    background:var(--green);
+    color:white;
+}
+
+/* DROPDOWN */
+.dropdown{
+    position:relative;
+    width:100%;
+    justify-self:center;
+}
+
+.drop-trigger{
+    width:100%;
+    min-width:0;
+    min-height:76px;
+    padding:14px 22px;
+    border:2px solid #c5e3ce;
+    border-radius:18px;
+    background:linear-gradient(135deg,#f2faf4,#eaf7ee);
+    color:var(--dark);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    font-size:18px;
+    font-weight:800;
+    cursor:pointer;
+    transition:.2s;
+    box-shadow:0 5px 16px rgba(22,131,75,.08);
+}
+
+.drop-trigger:hover,
+.drop-trigger.open{
+    background:#e5f6ea;
+    border-color:#8ac89c;
+}
+
+.trigger-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.trigger-icon{
+    width:48px;
+    height:48px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    background:white;
+    font-size:25px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+}
+
+.chevron{
+    font-size:24px;
+    transition:.2s;
+}
+.drop-trigger.open .chevron{
+    transform:rotate(180deg);
+}
+
+/* MEGA MENU */
+.mega-menu{
+    position:absolute;
+    top:calc(100% + 14px);
+    left:50%;
+    right:auto;
+    transform:translateX(-50%);
+    width:min(520px, calc(100vw - 30px));
+    background:white;
+    padding:22px;
+    border:1px solid var(--border);
+    border-radius:22px;
+    box-shadow:0 20px 55px rgba(20,60,35,.18);
+    display:none;
+    animation:menuShow .2s ease;
+}
+
+.mega-menu.show{
+    display:block;
+}
+
+@keyframes menuShow{
+    from{opacity:0;transform:translateY(-8px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+.menu-heading{
+    padding:2px 3px 15px;
+    border-bottom:1px solid #edf1ed;
+    margin-bottom:13px;
+}
+
+.menu-heading strong{
+    display:block;
+    font-size:17px;
+    color:#254c33;
+}
+
+.menu-heading small{
+    display:block;
+    color:var(--muted);
+    margin-top:5px;
+    font-size:12px;
+}
+
+.menu-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:11px;
+}
+
+.menu-card{
+    border:1px solid #e8eee9;
+    border-radius:15px;
+    padding:17px 14px;
+    cursor:pointer;
+    background:#fff;
+    text-align:left;
+    transition:.2s;
+    color:var(--text);
+}
+
+.menu-card:hover{
+    background:#f3faf5;
+    border-color:#9fd2ad;
+    transform:translateY(-3px);
+    box-shadow:0 6px 16px rgba(20,100,50,.08);
+}
+
+.menu-card.wide{
+    grid-column:span 2;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:15px 17px;
+}
+
+.menu-icon{
+    height:52px;
+    width:52px;
+    border-radius:15px;
+    display:grid;
+    place-items:center;
+    font-size:28px;
+    margin-bottom:12px;
+}
+.menu-card.wide .menu-icon{
+    flex-shrink:0;
+    margin:0;
+}
+
+.icon-green{background:#e5f8eb}
+.icon-blue{background:#e9f1ff}
+.icon-orange{background:#fff1e3}
+
+.menu-card strong{
+    display:block;
+    font-size:14px;
+    line-height:1.4;
+}
+
+.menu-card small{
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.5;
+    margin-top:5px;
+}
+
+.menu-arrow{
+    color:var(--green);
+    font-size:19px;
+    margin-left:auto;
+}
+
+.menu-footer{
+    text-align:center;
+    padding-top:14px;
+    color:#91a096;
+    font-size:11px;
+}
+
+/* HOME PAGE */
+.home-page{
+    max-width:1200px;
+    margin:auto;
+    padding:30px 22px 45px;
+}
+
+.hero{
+    border:1px solid #d9edde;
+    background:linear-gradient(120deg,#e8f9ed,#f8fff9);
+    border-radius:24px;
+    padding:45px 35px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    overflow:hidden;
+}
+
+.hero-tag{
+    display:inline-block;
+    padding:8px 13px;
+    background:white;
+    color:var(--green);
+    border-radius:30px;
+    font-weight:bold;
+    font-size:12px;
+    margin-bottom:14px;
+}
+
+.hero h1{
+    color:#174e32;
+    font-size:clamp(28px,4vw,43px);
+    line-height:1.15;
+    margin:0 0 13px;
+}
+
+.hero p{
+    color:#61796a;
+    font-size:15px;
+    line-height:1.8;
+    max-width:570px;
+    margin:0;
+}
+
+.hero-art{
+    font-size:105px;
+    min-width:150px;
+    text-align:center;
+    filter:drop-shadow(0 10px 12px #a4d9b3);
+}
+
+.info-heading{
+    margin:30px 0 15px;
+    font-size:21px;
+    color:#294433;
+}
+
+.energy-panel{
+    background:white;
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:24px;
+}
+
+.energy-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:13px;
+}
+
+.energy-item{
+    text-align:center;
+    padding:18px 10px;
+    border-radius:14px;
+    background:#f5faf6;
+}
+.energy-item span{
+    font-size:30px;
+    display:block;
+    margin-bottom:9px;
+}
+.energy-item strong{
+    font-size:13px;
+    color:#365b43;
+}
+
+.company{
+    margin-top:25px;
+    background:linear-gradient(120deg,#174e32,#21834c);
+    color:white;
+    padding:27px;
+    text-align:center;
+    border-radius:20px;
+}
+.company h2{
+    margin:0 0 8px;
+    font-size:22px;
+}
+.company p{
+    margin:0;
+    font-size:13px;
+    opacity:.88;
+}
+
+/* IFRAME */
+.page-frame{
+    display:none;
+    width:100%;
+    height:calc(100vh - 73px);
+    border:0;
+    background:white;
+}
+.page-frame.show{
+    display:block;
+}
+body.in-page{
+    background:white;
+}
+
+/* MOBILE */
+@media(max-width:650px){
+    .header{
+        min-height:0;
+        padding:12px 13px;
+        grid-template-columns:1fr auto;
+        gap:12px;
+    }
+    .brand h2{font-size:15px}
+    .brand small{font-size:9px}
+    .logo{width:42px;height:42px}
+    .dropdown{
+        grid-column:1 / -1;
+        grid-row:2;
+        width:100%;
+    }
+    .home-btn{
+        grid-column:2;
+        grid-row:1;
+        min-width:88px;
+        min-height:46px;
+        padding:10px 13px;
+        font-size:13px;
+    }
+    .drop-trigger{
+        min-height:66px;
+        padding:10px 14px;
+        font-size:15px;
+    }
+    .trigger-icon{
+        width:41px;
+        height:41px;
+    }
+    .mega-menu{
+        position:fixed;
+        top:125px;
+        left:10px;
+        right:10px;
+        transform:none;
+        width:auto;
+        max-height:calc(100vh - 145px);
+        overflow-y:auto;
+        padding:16px;
+    }
+    .home-page{padding:17px 13px 35px}
+    .hero{padding:27px 20px;border-radius:19px}
+    .hero-art{font-size:65px;min-width:65px}
+    .hero p{font-size:13px}
+    .energy-grid{grid-template-columns:repeat(2,1fr)}
+    .energy-panel{padding:17px}
+    .page-frame{height:calc(100vh - 140px)}
+}
+
+@media(max-width:370px){
+    .menu-grid{grid-template-columns:1fr}
+    .menu-card.wide{grid-column:span 1}
+}
+
+
+/* =========================================================
+   PREMIUM SOLAR WORKSPACE LAUNCHER — DESIGN UPGRADE
+   Keeps the existing three-iframe navigation system intact.
+========================================================= */
+.header{
+    background:rgba(255,255,255,.97);
+    border-bottom:1px solid #dfeae2;
+    box-shadow:0 8px 28px rgba(21,75,43,.075);
+}
+.drop-trigger{
+    min-height:82px;
+    border:1px solid #b9ddc5;
+    border-radius:20px;
+    background:linear-gradient(115deg,#f7fff9 0%,#e7f6ec 100%);
+    box-shadow:0 7px 22px rgba(22,131,75,.10), inset 0 1px 0 #fff;
+}
+.drop-trigger:hover,.drop-trigger.open{
+    border-color:#4ca66b;
+    background:linear-gradient(115deg,#effcf3 0%,#dff3e5 100%);
+    box-shadow:0 10px 26px rgba(22,131,75,.16);
+}
+.trigger-icon{
+    width:52px;height:52px;border-radius:16px;
+    color:#17643a;
+    background:linear-gradient(145deg,#fff,#e7f7eb);
+    border:1px solid #e0f0e4;
+    box-shadow:0 4px 12px rgba(28,103,55,.09);
+}
+#triggerText{letter-spacing:.1px}
+.chevron{color:#237748}
+
+/* Floating launcher panel */
+.mega-menu{
+    z-index:1200;
+    top:calc(100% + 13px);
+    width:min(680px,calc(100vw - 30px));
+    padding:22px;
+    border:1px solid #dcebe0;
+    border-radius:25px;
+    background:linear-gradient(145deg,#ffffff 0%,#fbfefc 100%);
+    box-shadow:0 24px 65px rgba(15,55,31,.20),0 4px 14px rgba(15,55,31,.06);
+    transform:translateX(-50%);
+    transform-origin:top center;
+    animation:workspaceReveal .22s ease both;
+}
+@keyframes workspaceReveal{
+    from{opacity:0;transform:translateX(-50%) translateY(-9px) scale(.985)}
+    to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+}
+.menu-heading{
+    position:relative;
+    padding:5px 5px 18px 5px;
+    margin-bottom:17px;
+    border-bottom:1px solid #eaf1ec;
+}
+.menu-heading:before{
+    content:"";
+    position:absolute;left:5px;bottom:-1px;
+    width:64px;height:3px;border-radius:5px;
+    background:linear-gradient(90deg,#16834b,#8ed5a3);
+}
+.menu-heading strong{
+    font-size:20px;
+    letter-spacing:-.3px;
+    color:#174b2e;
+}
+.menu-heading small{
+    font-size:12px;
+    color:#7b8d81;
+    margin-top:6px;
+}
+.menu-grid{gap:13px}
+.menu-card{
+    position:relative;
+    min-height:150px;
+    padding:18px;
+    overflow:hidden;
+    border:1px solid #e5eee7;
+    border-radius:19px;
+    background:linear-gradient(145deg,#fff 0%,#fbfdfb 100%);
+    box-shadow:0 3px 10px rgba(23,72,42,.035);
+}
+.menu-card:before{
+    content:"";
+    position:absolute;left:0;top:0;bottom:0;width:4px;
+    background:#dcefe1;
+    transition:.2s;
+}
+.menu-card:hover{
+    transform:translateY(-4px);
+    border-color:#9bcfac;
+    background:#f8fdf9;
+    box-shadow:0 12px 25px rgba(23,99,49,.11);
+}
+.menu-card:hover:before,.menu-card.active:before{background:#16834b}
+.menu-card.active{
+    border-color:#73bd89;
+    background:linear-gradient(145deg,#f0fbf3,#ffffff);
+    box-shadow:0 0 0 2px rgba(22,131,75,.08),0 8px 20px rgba(23,99,49,.08);
+}
+.menu-icon{
+    width:55px;height:55px;
+    border-radius:17px;
+    margin-bottom:15px;
+    font-size:29px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+.icon-green{background:linear-gradient(145deg,#e7f9ec,#d5f0dd)}
+.icon-blue{background:linear-gradient(145deg,#edf3ff,#dfeaff)}
+.icon-orange{background:linear-gradient(145deg,#fff3e5,#ffe7ce)}
+.menu-card strong{font-size:15px;color:#263d2e}
+.menu-card small{font-size:12px;color:#7b8b80;line-height:1.55}
+.menu-card.wide{
+    min-height:105px;
+    padding:16px 18px;
+    border-radius:19px;
+    background:linear-gradient(105deg,#fffaf4 0%,#fff 75%);
+}
+.menu-card.wide:before{background:#f4d2a9}
+.menu-card.wide:hover:before,.menu-card.wide.active:before{background:#d98b36}
+.menu-card.wide .menu-icon{margin:0}
+.menu-card.wide strong{font-size:15px}
+.menu-arrow{
+    display:grid;place-items:center;
+    width:38px;height:38px;
+    border-radius:13px;
+    background:#fff0df;
+    color:#bd762c;
+    transition:.2s;
+}
+.menu-card.wide:hover .menu-arrow{transform:translateX(3px);background:#ffe5c7}
+.menu-footer{
+    margin-top:17px;
+    padding-top:15px;
+    border-top:1px solid #edf2ee;
+    color:#829187;
+    font-size:10px;
+    letter-spacing:1.1px;
+}
+
+/* Small visual polish for the Home control */
+.home-btn{
+    border:1px solid #d9ebde;
+    box-shadow:0 4px 12px rgba(22,131,75,.06);
+}
+.home-btn.active,.home-btn:hover{
+    background:linear-gradient(135deg,#16834b,#11683b);
+    box-shadow:0 7px 17px rgba(22,131,75,.20);
+}
+
+@media(max-width:650px){
+    .drop-trigger{min-height:70px;border-radius:17px}
+    .mega-menu{
+        top:125px;left:10px;right:10px;
+        width:auto;max-height:calc(100vh - 145px);
+        padding:17px;border-radius:21px;
+        transform:none;
+        animation:workspaceMobileReveal .2s ease both;
+    }
+    @keyframes workspaceMobileReveal{
+        from{opacity:0;transform:translateY(-8px) scale(.99)}
+        to{opacity:1;transform:translateY(0) scale(1)}
+    }
+    .menu-heading strong{font-size:18px}
+    .menu-grid{gap:10px}
+    .menu-card{min-height:139px;padding:15px;border-radius:16px}
+    .menu-icon{width:49px;height:49px;font-size:26px;border-radius:15px}
+    .menu-card strong{font-size:13px}
+    .menu-card small{font-size:11px}
+    .menu-card.wide{min-height:94px;padding:13px 14px}
+    .menu-card.wide .menu-icon{width:47px;height:47px}
+}
+@media(max-width:370px){
+    .menu-grid{grid-template-columns:1fr}
+    .menu-card.wide{grid-column:span 1}
+    .menu-card{min-height:105px}
+}
+
+
+
+/* =========================================================
+   WORKSPACE LAUNCHER — SECOND DESIGN PASS
+   Only the dropdown panel/cards are refined. No page content
+   or iframe navigation is changed.
+========================================================= */
+.mega-menu{
+    width:min(760px,calc(100vw - 30px));
+    padding:23px;
+    border-radius:27px;
+    border:1px solid #d8e9dd;
+    background:
+      radial-gradient(ellipse at 5% 0%,rgba(215,244,224,.55),transparent 42%),
+      linear-gradient(145deg,#ffffff 0%,#f9fcfa 100%);
+    box-shadow:0 28px 75px rgba(18,61,35,.22),0 7px 20px rgba(18,61,35,.07);
+}
+.menu-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:4px 4px 18px;
+}
+.menu-heading:after{
+    content:"03 MODULES";
+    flex-shrink:0;
+    padding:8px 11px;
+    border:1px solid #d9ebdf;
+    border-radius:30px;
+    background:#f1faf4;
+    color:#31764a;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+.menu-heading strong{font-size:19px}
+.menu-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:13px;
+}
+.menu-card,
+.menu-card.wide{
+    grid-column:auto;
+    min-width:0;
+    min-height:190px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:flex-start;
+    gap:0;
+    padding:17px 15px 15px;
+    border:1px solid #e3ece5;
+    border-radius:20px;
+    background:linear-gradient(155deg,#fff 0%,#fbfefc 100%);
+    box-shadow:0 5px 15px rgba(28,76,43,.045);
+    text-align:left;
+}
+.menu-card:before{
+    left:13px;right:13px;top:0;bottom:auto;
+    width:auto;height:3px;
+    border-radius:0 0 8px 8px;
+    background:#dcefe1;
+}
+.menu-card:hover{
+    transform:translateY(-5px);
+    border-color:#9bcfac;
+    background:linear-gradient(155deg,#f5fcf7 0%,#fff 100%);
+    box-shadow:0 15px 28px rgba(23,99,49,.12);
+}
+.menu-card.active{
+    border-color:#75bd8b;
+    background:linear-gradient(155deg,#effaf2 0%,#fff 100%);
+    box-shadow:0 0 0 2px rgba(22,131,75,.08),0 10px 23px rgba(23,99,49,.09);
+}
+.menu-card.active:after{
+    content:"✓ ACTIVE";
+    position:absolute;
+    top:12px;right:11px;
+    padding:5px 7px;
+    border-radius:20px;
+    background:#e4f6e9;
+    color:#187344;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:.5px;
+}
+.menu-card.wide:before{background:#f1d5b6}
+.menu-card.wide:hover:before,.menu-card.wide.active:before{background:#d98b36}
+.menu-icon,
+.menu-card.wide .menu-icon{
+    width:58px;height:58px;
+    flex:0 0 58px;
+    margin:3px 0 17px;
+    border-radius:18px;
+    font-size:29px;
+    box-shadow:0 5px 13px rgba(25,76,42,.07),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.menu-card strong,
+.menu-card.wide strong{
+    display:block;
+    margin:0;
+    color:#244432;
+    font-size:14px;
+    line-height:1.35;
+    font-weight:800;
+}
+.menu-card small,
+.menu-card.wide small{
+    display:block;
+    margin-top:7px;
+    color:#788a7e;
+    font-size:11px;
+    line-height:1.5;
+}
+.menu-arrow{
+    position:absolute;
+    right:13px;bottom:13px;
+    width:30px;height:30px;
+    border-radius:11px;
+    background:#fff1e2;
+    color:#b87530;
+    font-size:16px;
+}
+.menu-card.wide{
+    background:linear-gradient(155deg,#fffaf3 0%,#fff 100%);
+}
+.menu-card.wide .menu-icon{background:linear-gradient(145deg,#fff0dc,#ffe3c1)}
+.menu-footer{
+    margin-top:18px;
+    padding-top:15px;
+    font-weight:700;
+    letter-spacing:1.2px;
+}
+@media(max-width:650px){
+    .mega-menu{
+        width:auto;
+        padding:16px;
+        border-radius:22px;
+    }
+    .menu-heading{
+        align-items:flex-start;
+        padding-bottom:15px;
+    }
+    .menu-heading strong{font-size:16px}
+    .menu-heading:after{
+        padding:6px 8px;
+        font-size:9px;
+        margin-top:1px;
+    }
+    .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .menu-card,.menu-card.wide{
+        min-height:160px;
+        padding:14px 12px;
+        border-radius:17px;
+    }
+    .menu-card.wide{
+        grid-column:span 2;
+        min-height:112px;
+        display:grid;
+        grid-template-columns:52px 1fr 30px;
+        grid-template-rows:auto auto;
+        align-items:center;
+        column-gap:12px;
+    }
+    .menu-card.wide .menu-icon{
+        grid-column:1;
+        grid-row:1 / 3;
+        width:50px;height:50px;
+        margin:0;
+        font-size:25px;
+    }
+    .menu-card.wide strong{grid-column:2;align-self:end}
+    .menu-card.wide small{grid-column:2;align-self:start;margin-top:4px}
+    .menu-card.wide .menu-arrow{
+        grid-column:3;grid-row:1 / 3;
+        position:static;
+    }
+    .menu-icon,.menu-card.wide .menu-icon{
+        width:51px;height:51px;
+        flex-basis:51px;
+        margin:1px 0 13px;
+        border-radius:15px;
+        font-size:26px;
+    }
+    .menu-card strong,.menu-card.wide strong{font-size:12px}
+    .menu-card small,.menu-card.wide small{font-size:10px}
+}
+@media(max-width:370px){
+    .menu-grid{grid-template-columns:1fr}
+    .menu-card,.menu-card.wide{
+        grid-column:span 1;
+        min-height:112px;
+        display:grid;
+        grid-template-columns:51px 1fr;
+        grid-template-rows:auto auto;
+        align-items:center;
+        column-gap:12px;
+    }
+    .menu-card .menu-icon,.menu-card.wide .menu-icon{
+        grid-column:1;grid-row:1 / 3;
+        margin:0;
+    }
+    .menu-card strong,.menu-card.wide strong{grid-column:2;align-self:end}
+    .menu-card small,.menu-card.wide small{grid-column:2;align-self:start;margin-top:4px}
+    .menu-card.wide .menu-arrow{display:none}
+}
+
+
+
+/* FIX: outside-click backdrop also catches clicks over iframe documents */
+.menu-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:999;
+    background:rgba(13,37,23,.13);
+    -webkit-backdrop-filter:blur(1.5px);
+    backdrop-filter:blur(1.5px);
+}
+body.menu-open .menu-backdrop{display:block}
+.header{position:sticky;z-index:1000}
+.dropdown,.mega-menu{z-index:1201}
+
+/* HOME PAGE — richer solar business dashboard */
+.hero{
+    position:relative;
+    isolation:isolate;
+    min-height:300px;
+    border:1px solid #d2ead9;
+    background:
+      radial-gradient(circle at 83% 25%,rgba(255,255,255,.9) 0 8%,transparent 8.5%),
+      linear-gradient(118deg,#e4f7e9 0%,#f7fff8 58%,#eaf8ef 100%);
+    box-shadow:0 12px 32px rgba(28,91,49,.07);
+}
+.hero:after{
+    content:"";
+    position:absolute;
+    z-index:-1;
+    width:290px;height:290px;
+    right:7%;top:50%;
+    transform:translateY(-50%);
+    border-radius:50%;
+    background:radial-gradient(circle,#d2f0db 0 38%,rgba(210,240,219,.35) 39% 57%,transparent 58%);
+}
+.hero-art{
+    position:relative;
+    z-index:1;
+    width:190px;height:190px;
+    min-width:190px;
+    display:grid;place-items:center;
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:42px;
+    background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(225,247,231,.72));
+    box-shadow:0 18px 40px rgba(39,112,61,.12),inset 0 1px 0 #fff;
+    font-size:100px;
+}
+.hero-tag{box-shadow:0 4px 12px rgba(25,103,53,.07)}
+.energy-panel{
+    box-shadow:0 8px 25px rgba(27,75,43,.045);
+}
+.energy-item{
+    border:1px solid #edf3ee;
+    transition:transform .2s,box-shadow .2s;
+}
+.energy-item:hover{
+    transform:translateY(-4px);
+    box-shadow:0 9px 20px rgba(30,95,49,.08);
+}
+.home-highlights{
+    margin-top:25px;
+    padding:26px;
+    border:1px solid #e1ece4;
+    border-radius:22px;
+    background:linear-gradient(145deg,#fff 0%,#f9fcfa 100%);
+    box-shadow:0 8px 25px rgba(27,75,43,.045);
+}
+.highlights-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:18px;
+    margin-bottom:20px;
+}
+.section-kicker{
+    display:inline-block;
+    margin-bottom:8px;
+    color:#27804b;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.6px;
+}
+.highlights-heading h2{
+    margin:0;
+    color:#214b31;
+    font-size:22px;
+}
+.highlights-heading p{
+    margin:7px 0 0;
+    color:#718278;
+    font-size:13px;
+}
+.sun-orbit{
+    position:relative;
+    flex:0 0 86px;
+    width:86px;height:86px;
+    display:grid;place-items:center;
+}
+.orbit-ring{
+    position:absolute;inset:3px;
+    border:1px dashed #a9d9b6;
+    border-radius:50%;
+}
+.orbit-sun{font-size:39px;filter:drop-shadow(0 5px 7px rgba(202,150,35,.2))}
+.orbit-leaf{position:absolute;right:0;bottom:3px;font-size:21px}
+.highlight-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+}
+.highlight-card{
+    position:relative;
+    min-height:145px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    padding:17px;
+    overflow:hidden;
+    border:1px solid #e6eee8;
+    border-radius:17px;
+    background:#fff;
+}
+.highlight-card:after{
+    content:"";
+    position:absolute;
+    width:95px;height:95px;
+    right:-35px;bottom:-42px;
+    border-radius:50%;
+    background:rgba(255,255,255,.55);
+}
+.highlight-payment{background:linear-gradient(145deg,#f0faf3,#fff)}
+.highlight-estimate{background:linear-gradient(145deg,#f1f5ff,#fff)}
+.highlight-invoice{background:linear-gradient(145deg,#fff6eb,#fff)}
+.highlight-symbol{
+    width:43px;height:43px;
+    display:grid;place-items:center;
+    border-radius:13px;
+    background:rgba(255,255,255,.9);
+    font-size:23px;
+    box-shadow:0 3px 10px rgba(0,0,0,.045);
+    margin-bottom:13px;
+}
+.highlight-copy strong{
+    display:block;
+    color:#294633;
+    font-size:13px;
+}
+.highlight-copy small{
+    display:block;
+    max-width:210px;
+    margin-top:5px;
+    color:#75857a;
+    font-size:11px;
+    line-height:1.5;
+}
+.highlight-number{
+    position:absolute;
+    top:15px;right:14px;
+    color:#9aafa0;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+.home-note{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    margin-top:14px;
+    padding:15px 17px;
+    border:1px solid #e3efe6;
+    border-radius:15px;
+    background:#f4faf5;
+}
+.home-note-icon{
+    width:42px;height:42px;
+    flex:0 0 42px;
+    display:grid;place-items:center;
+    border-radius:13px;
+    background:#fff;
+    font-size:22px;
+}
+.home-note strong{display:block;color:#31563c;font-size:12px}
+.home-note small{display:block;margin-top:4px;color:#75857a;font-size:11px;line-height:1.5}
+.company{
+    box-shadow:0 12px 28px rgba(20,78,47,.15);
+}
+@media(max-width:650px){
+    .hero{min-height:0;align-items:flex-start}
+    .hero-art{
+        width:92px;height:92px;min-width:92px;
+        border-radius:25px;font-size:55px;
+        align-self:center;
+    }
+    .hero:after{width:155px;height:155px;right:-15px}
+    .home-highlights{padding:18px;border-radius:19px}
+    .highlights-heading h2{font-size:18px}
+    .highlights-heading p{font-size:12px;max-width:235px;line-height:1.5}
+    .sun-orbit{flex-basis:65px;width:65px;height:65px}
+    .orbit-sun{font-size:30px}
+    .orbit-leaf{font-size:17px}
+    .highlight-grid{grid-template-columns:1fr;gap:9px}
+    .highlight-card{
+        min-height:100px;
+        display:grid;
+        grid-template-columns:45px 1fr;
+        grid-template-rows:auto auto;
+        align-items:center;
+        column-gap:12px;
+        padding:13px;
+    }
+    .highlight-symbol{grid-column:1;grid-row:1 / 3;margin:0}
+    .highlight-copy{grid-column:2}
+    .highlight-copy strong{font-size:12px}
+    .highlight-copy small{font-size:10px}
+    .highlight-number{top:12px;right:12px}
+    .home-note{padding:12px}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+
+    <div class="brand">
+        <div class="logo">☀️</div>
+        <div>
+            <h2>SOLAR MANAGEMENT</h2>
+            <small>BUSINESS MANAGEMENT SYSTEM</small>
+        </div>
+    </div>
+
+    <!-- CENTER WORKSPACE DROPDOWN -->
+    <div class="dropdown">
+
+        <button class="drop-trigger" id="dropTrigger"
+                onclick="toggleMenu()">
+
+            <span class="trigger-left">
+                <span class="trigger-icon">📂</span>
+                <span id="triggerText">Select Your Workspace</span>
+            </span>
+
+            <span class="chevron">⌄</span>
+
+        </button>
+
+        <div class="mega-menu" id="megaMenu">
+
+            <div class="menu-heading">
+                <strong>🚀 Choose Your Workspace</strong>
+                <small>Select a module to continue your work</small>
+            </div>
+
+            <div class="menu-grid">
+
+                <button class="menu-card"
+                        onclick="selectPage('payment')">
+                    <div class="menu-icon icon-green">💳</div>
+                    <strong>Consumer Payment</strong>
+                    <small>Manage consumer payments</small>
+                </button>
+
+                <button class="menu-card"
+                        onclick="selectPage('estimate')">
+                    <div class="menu-icon icon-blue">📦</div>
+                    <strong>Material Estimate</strong>
+                    <small>Material and project costing</small>
+                </button>
+
+                <button class="menu-card wide"
+                        onclick="selectPage('invoice')">
+                    <div class="menu-icon icon-orange">🧾</div>
+                    <div>
+                        <strong>Solar Invoice</strong>
+                        <small>Create professional invoices and billing records</small>
+                    </div>
+                    <span class="menu-arrow">➜</span>
+                </button>
+
+            </div>
+
+            <div class="menu-footer">
+                ☀️ CHAKRABORTY ELECTRICALS
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- HOME RIGHT SIDE -->
+    <button class="home-btn active" id="homeBtn"
+            onclick="showPage('home')">
+        🏠 HOME
+    </button>
+
+</header>
+
+<!-- Click outside the dropdown to dismiss it, including clicks over iframe pages -->
+<div class="menu-backdrop" id="menuBackdrop" aria-hidden="true" onclick="closeMenu()"></div>
+
+
+<!-- HOME -->
+<main class="home-page" id="homePage">
+
+    <section class="hero">
+
+        <div>
+            <span class="hero-tag">🌱 SMART SOLAR BUSINESS</span>
+
+            <h1>Welcome to Your<br>Solar Management Hub</h1>
+
+            <p>
+                Manage your solar business easily.
+                Create estimates, manage consumer payments
+                and generate professional invoices from one place.
+                Select your workspace from the top menu to get started.
+            </p>
+        </div>
+
+        <div class="hero-art">☀️</div>
+
+    </section>
+
+
+    <h2 class="info-heading">🌍 Solar Energy & Technology</h2>
+
+    <section class="energy-panel">
+
+        <div class="energy-grid">
+
+            <div class="energy-item">
+                <span>☀️</span>
+                <strong>Solar Power</strong>
+            </div>
+
+            <div class="energy-item">
+                <span>🔋</span>
+                <strong>Battery Storage</strong>
+            </div>
+
+            <div class="energy-item">
+                <span>⚡</span>
+                <strong>Clean Electricity</strong>
+            </div>
+
+            <div class="energy-item">
+                <span>🌱</span>
+                <strong>Green Energy</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- HOME DASHBOARD HIGHLIGHTS -->
+    <section class="home-highlights">
+        <div class="highlights-heading">
+            <div>
+                <span class="section-kicker">YOUR BUSINESS AT A GLANCE</span>
+                <h2>⚡ Everything in One Workspace</h2>
+                <p>Simple tools to keep your solar projects organised.</p>
+            </div>
+            <div class="sun-orbit" aria-hidden="true">
+                <span class="orbit-ring"></span>
+                <span class="orbit-sun">☀️</span>
+                <span class="orbit-leaf">🌱</span>
+            </div>
+        </div>
+        <div class="highlight-grid">
+            <div class="highlight-card highlight-payment">
+                <div class="highlight-symbol">💳</div>
+                <div class="highlight-copy">
+                    <strong>Consumer Payments</strong>
+                    <small>Track and manage customer payment records.</small>
+                </div>
+                <span class="highlight-number">01</span>
+            </div>
+            <div class="highlight-card highlight-estimate">
+                <div class="highlight-symbol">📦</div>
+                <div class="highlight-copy">
+                    <strong>Material Planning</strong>
+                    <small>Prepare estimates and organise project costs.</small>
+                </div>
+                <span class="highlight-number">02</span>
+            </div>
+            <div class="highlight-card highlight-invoice">
+                <div class="highlight-symbol">🧾</div>
+                <div class="highlight-copy">
+                    <strong>Professional Invoices</strong>
+                    <small>Create clear and professional billing records.</small>
+                </div>
+                <span class="highlight-number">03</span>
+            </div>
+        </div>
+        <div class="home-note">
+            <span class="home-note-icon">🌞</span>
+            <div>
+                <strong>Powering a brighter tomorrow</strong>
+                <small>Choose a workspace from the top menu and continue where your work happens.</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="company">
+        <h2>CHAKRABORTY ELECTRICALS</h2>
+        <p>☀️ Solar Energy Solutions | ⚡ Smart Power Management</p>
+    </section>
+
+</main>
+
+
+<!-- THREE SEPARATE IFRAMES -->
+
+<iframe
+    id="paymentFrame"
+    class="page-frame"
+    src="solar_consumer_payment.html">
+</iframe>
+
+<iframe
+    id="estimateFrame"
+    class="page-frame"
+    src="solar_material_estimate.html">
+</iframe>
+
+<iframe
+    id="invoiceFrame"
+    class="page-frame"
+    src="solar_invoice.html">
+</iframe>
+
+
+<script>
+
+/* PAGE ELEMENTS */
+
+const pages = {
+    home: document.getElementById("homePage"),
+    payment: document.getElementById("paymentFrame"),
+    estimate: document.getElementById("estimateFrame"),
+    invoice: document.getElementById("invoiceFrame")
+};
+
+const megaMenu = document.getElementById("megaMenu");
+const dropTrigger = document.getElementById("dropTrigger");
+const triggerText = document.getElementById("triggerText");
+const homeBtn = document.getElementById("homeBtn");
+
+let currentPage = "home";
+
+
+/* DROPDOWN OPEN/CLOSE */
+
+function toggleMenu(){
+
+    const isOpen = megaMenu.classList.toggle("show");
+
+    dropTrigger.classList.toggle("open",isOpen);
+    document.body.classList.toggle("menu-open",isOpen);
+
+}
+
+function closeMenu(){
+
+    megaMenu.classList.remove("show");
+    dropTrigger.classList.remove("open");
+    document.body.classList.remove("menu-open");
+
+}
+
+
+/* SELECT MODULE */
+
+function selectPage(page){
+
+    showPage(page);
+    closeMenu();
+
+}
+
+
+/* SHOW / HIDE WITHOUT RELOADING IFRAMES */
+
+function showPage(page){
+
+    if(!pages[page]) return;
+
+    // Hide all pages
+    Object.keys(pages).forEach(key=>{
+
+        if(key === "home"){
+            pages.home.style.display = "none";
+        }else{
+            pages[key].classList.remove("show");
+        }
+
+    });
+
+
+    // Show selected page
+    if(page === "home"){
+
+        pages.home.style.display = "block";
+        document.body.classList.remove("in-page");
+
+    }else{
+
+        pages[page].classList.add("show");
+        document.body.classList.add("in-page");
+
+    }
+
+
+    currentPage = page;
+
+
+    // Update home button
+    homeBtn.classList.toggle("active",page === "home");
+
+
+    // Update dropdown text
+    const names = {
+        home:"Select Workspace",
+        payment:"💳 Consumer Payment",
+        estimate:"📦 Material Estimate",
+        invoice:"🧾 Solar Invoice"
+    };
+
+    triggerText.textContent = names[page];
+
+    // Highlight the currently selected workspace card.
+    document.querySelectorAll(".menu-card").forEach(card=>{
+        card.classList.remove("active");
+    });
+    const activeCard = {
+        payment: document.querySelector('.menu-card[onclick="selectPage(\'payment\')"]'),
+        estimate: document.querySelector('.menu-card[onclick="selectPage(\'estimate\')"]'),
+        invoice: document.querySelector('.menu-card[onclick="selectPage(\'invoice\')"]')
+    }[page];
+    if(activeCard) activeCard.classList.add("active");
+
+    document.title = page === "home"
+        ? "Solar Business Management"
+        : names[page];
+
+}
+
+
+/* CLICK OUTSIDE TO CLOSE MENU */
+
+document.addEventListener("click",function(event){
+
+    const dropdown = document.querySelector(".dropdown");
+
+    if(!dropdown.contains(event.target)){
+        closeMenu();
+    }
+
+});
+
+
+/* ESC KEY CLOSE */
+
+document.addEventListener("keydown",function(event){
+
+    if(event.key === "Escape"){
+        closeMenu();
+    }
+
+});
+
+
+/* INITIAL HOME */
+
+showPage("home");
+
+</script>
+
+</body>
+</html>
