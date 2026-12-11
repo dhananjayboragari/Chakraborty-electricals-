@@ -1282,6 +1282,86 @@ th{
   .invoice-payment-edit-row{grid-template-columns:1fr!important}
 }
 </style>
+
+<style>
+.history-main-card{padding:20px!important}
+.history-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.history-heading h2{margin:0 0 5px!important;font-size:23px;color:#172554}
+.history-heading p{margin:0}
+.history-total-chip{display:flex;align-items:center;gap:12px;padding:10px 16px;border:1px solid #bfdbfe;border-radius:13px;background:linear-gradient(135deg,#eff6ff,#fff);color:#1e40af;font-size:13px;font-weight:800}
+.history-total-chip strong{display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;border-radius:10px;background:#1d4ed8;color:#fff;font-size:19px}
+.history-filter-panel{border:1px solid #dbe4f0;border-radius:16px;padding:16px;margin:14px 0;background:#fbfdff}
+.ccc-filter-panel{background:linear-gradient(135deg,#f0f7ff,#fff);border-color:#bfdbfe}
+.period-filter-panel{background:linear-gradient(135deg,#f8fafc,#fff);border-color:#dbe4f0}
+.history-panel-title{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.history-panel-title h3{font-size:16px;margin:0 0 3px;color:#1e293b}
+.history-panel-title p{font-size:12px;color:#64748b;margin:0}
+.history-panel-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#dbeafe;font-size:20px}
+.period-filter-panel .history-panel-icon{background:#e2e8f0}
+.history-filter-field label{display:block;font-size:12px;font-weight:800;color:#334155;margin:0 0 7px}
+.history-filter-field select,.history-filter-field input{min-height:46px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;padding:10px 12px;font-size:14px;width:100%;color:#172033}
+.history-filter-field select:focus,.history-filter-field input:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.history-filter-grid{display:grid;grid-template-columns:minmax(220px,2fr) minmax(140px,1fr) minmax(120px,.8fr);gap:13px;align-items:end}
+.history-filter-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:13px;border-top:1px dashed #cbd5e1}
+.history-result-count{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#334155;font-size:13px;font-weight:800}
+.history-result-count strong{display:grid;place-items:center;min-width:42px;height:38px;padding:0 10px;border-radius:11px;background:#dcfce7;color:#166534;font-size:20px}
+.history-result-count small{color:#64748b;font-weight:600;font-size:12px}
+.history-reset-btn{min-height:40px;font-weight:800}
+.history-toolbar{margin:16px 0 12px}
+.history-table-wrap{margin-top:10px}
+.history-table-wrap th{white-space:nowrap}
+.history-table-wrap td:nth-child(3){color:#1d4ed8;font-weight:700}
+@media(max-width:700px){.history-main-card{padding:13px!important}.history-filter-grid{grid-template-columns:1fr 1fr}.history-search-field{grid-column:1/-1}.history-filter-panel{padding:13px}.history-heading h2{font-size:20px}.history-result-count{gap:7px}.history-result-count small{width:100%}}
+@media(max-width:420px){.history-filter-grid{grid-template-columns:1fr}.history-search-field{grid-column:auto}.history-toolbar .btn{flex:1}.history-reset-btn{width:100%}}
+.history-filter-picker{display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0 8px;padding:12px 14px;border:1px solid #cbdcf5;border-radius:14px;background:linear-gradient(120deg,#eef5ff,#fff)}
+.history-filter-picker label{font-size:12px;font-weight:800;color:#1e3a8a}
+.history-filter-picker select{width:100%;min-height:48px;border:1px solid #b9cbe5;border-radius:11px;background:#fff;padding:10px 13px;font-size:15px;font-weight:700;color:#172554}
+.history-active-filter{margin:8px 0 10px;padding:13px 14px;background:#fff;border-color:#d7e2f0;box-shadow:0 4px 14px rgba(30,64,175,.06)}
+.history-active-filter .history-panel-title{margin-bottom:10px}
+.history-active-filter .history-panel-icon{width:34px;height:34px;font-size:17px}
+.history-active-filter .history-filter-field select,.history-active-filter .history-filter-field input{min-height:44px}
+.history-compact-actions{margin:8px 0 12px!important;padding:10px 12px!important;border:1px solid #dbe4f0;border-radius:12px;background:#f8fafc}
+.history-filter-content[hidden]{display:none!important}
+@media(max-width:600px){.history-main-card{padding:10px!important}.history-heading{margin-bottom:10px}.history-heading p{font-size:11px}.history-total-chip{padding:7px 10px}.history-total-chip strong{min-width:30px;height:30px;font-size:16px}.history-filter-picker{padding:10px;margin:9px 0 6px}.history-filter-picker select{min-height:44px}.history-active-filter{padding:11px;margin:6px 0}.history-panel-title p{font-size:11px}.history-compact-actions{gap:8px}.history-result-count{font-size:12px}.history-result-count strong{min-width:34px;height:32px;font-size:17px}.history-reset-btn{width:auto!important;min-height:36px;padding:7px 10px!important}.history-toolbar{margin:10px 0}.history-toolbar .btn{font-size:12px;padding:8px 10px}}
+</style>
+
+<style>
+/* Invoice History: refined compact mobile-first appearance */
+#historySection .history-main-card{max-width:1120px;margin:0 auto;padding:clamp(13px,2.4vw,24px)!important;border:1px solid #e3eaf4;border-radius:20px;background:linear-gradient(155deg,#fff 0%,#fbfdff 100%);box-shadow:0 12px 32px rgba(30,55,90,.08)}
+#historySection .history-heading{align-items:center;margin-bottom:13px}
+#historySection .history-heading h2{font-size:clamp(19px,2.5vw,24px);letter-spacing:-.35px;color:#172b4d}
+#historySection .history-heading p{font-size:12px;color:#718096;line-height:1.5}
+#historySection .history-total-chip{padding:7px 11px;border-radius:13px;border-color:#d9e7ff;background:linear-gradient(135deg,#edf5ff,#f8fbff);box-shadow:0 3px 10px rgba(37,99,235,.06)}
+#historySection .history-total-chip strong{min-width:33px;height:33px;border-radius:10px;background:linear-gradient(145deg,#2563eb,#1746b8);box-shadow:0 3px 8px rgba(37,99,235,.2)}
+#historySection .history-filter-picker{margin:10px 0 8px;padding:12px 13px;border-radius:15px;border:1px solid #dce8f8;background:linear-gradient(125deg,#f0f6ff 0%,#fbfdff 72%,#fff 100%);box-shadow:inset 0 1px 0 #fff}
+#historySection .history-filter-picker label{font-size:12px;color:#254779;letter-spacing:.15px}
+#historySection .history-filter-picker select{min-height:46px;border:1px solid #c8d8ed;border-radius:12px;padding:10px 13px;font-size:14px;font-weight:700;color:#203653;box-shadow:0 2px 5px rgba(31,61,104,.04)}
+#historySection .history-active-filter{margin:8px 0;padding:13px;border:1px solid #e1eaf5;border-radius:15px;background:#fff;box-shadow:0 5px 16px rgba(31,61,104,.055)}
+#historySection .history-panel-title{margin-bottom:10px}
+#historySection .history-panel-title h3{font-size:14px;color:#233b5d}
+#historySection .history-panel-title p{font-size:11px;line-height:1.45}
+#historySection .history-panel-icon{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#e1edff,#f0f6ff);box-shadow:inset 0 0 0 1px #e1eaff}
+#historySection .history-filter-field label{font-size:11px;color:#52647d}
+#historySection .history-filter-field select,#historySection .history-filter-field input{min-height:45px;border:1px solid #d8e2ef;border-radius:11px;font-size:14px;background:#fbfdff}
+#historySection .history-filter-actions{margin:9px 0 11px!important;padding:10px 12px!important;border:1px solid #e2eaf3;border-radius:14px;background:#f8faff}
+#historySection .history-result-count{font-size:12px;color:#40536e}
+#historySection .history-result-count strong{min-width:35px;height:34px;border-radius:10px;background:linear-gradient(145deg,#dcfce9,#e9fff1);color:#137345}
+#historySection .history-result-count small{font-size:11px}
+#historySection .history-reset-btn{border:1px solid #d7e2f0!important;border-radius:10px!important;background:#fff!important;color:#38516f!important;box-shadow:0 2px 6px rgba(25,50,80,.04)}
+#historySection .history-table-wrap{margin-top:10px;border:1px solid #e3eaf3;border-radius:14px;overflow-x:auto;background:#fff;box-shadow:0 4px 14px rgba(31,61,104,.04)}
+#historySection .history-table-wrap table{margin:0;min-width:590px}
+#historySection .history-table-wrap th{padding:12px 11px;background:#f3f7fc;color:#53657d;font-size:11px;font-weight:800;border-bottom:1px solid #e3eaf3}
+#historySection .history-table-wrap td{padding:11px;font-size:12px;border-bottom:1px solid #edf1f6}
+#historySection .history-table-wrap tbody tr:hover{background:#f8fbff}
+@media(max-width:600px){#historySection .history-main-card{padding:11px!important;border-radius:16px}#historySection .history-heading{gap:8px}#historySection .history-heading h2{font-size:19px}#historySection .history-heading p{font-size:10.5px}#historySection .history-total-chip{font-size:11px;padding:6px 8px;gap:7px}#historySection .history-total-chip strong{min-width:29px;height:29px;font-size:15px}#historySection .history-filter-picker{padding:10px 11px}#historySection .history-filter-picker select{min-height:43px;font-size:13px}#historySection .history-active-filter{padding:11px}#historySection .history-filter-field select,#historySection .history-filter-field input{min-height:43px;font-size:13px}#historySection .history-filter-actions{align-items:center}#historySection .history-reset-btn{font-size:11px!important;min-height:34px!important}}
+</style>
+
+<style>
+#historySection #historyFilterCard[hidden],#historySection .history-filter-content[hidden]{display:none!important}
+#historySection .history-financial-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#historySection .history-filter-picker select{cursor:pointer}
+@media(max-width:560px){#historySection .history-financial-grid{grid-template-columns:1fr;gap:9px}}
+</style>
 </head>
 
 <body>
@@ -2205,108 +2285,67 @@ Clear
 
 
 <!-- HISTORY -->
-
 <section id="historySection" class="section">
-
-
-<div class="card">
-
-<h2>
-Invoice History
-</h2>
-
-<div class="grid" style="margin:12px 0;align-items:end;">
-
-    <div class="col-4">
-        <label for="historySearchInput">Search Invoice</label>
-        <input id="historySearchInput" type="search" placeholder="Invoice No. / Customer Name / Phone Number">
+  <div class="card history-main-card">
+    <div class="history-heading">
+      <div>
+        <h2>🧾 Invoice History</h2>
+        <p class="muted">CCC, month, year অথবা customer details দিয়ে invoice খুঁজুন।</p>
+      </div>
+      <div class="history-total-chip"><span>📁 Total Saved</span><strong id="historyTotalCount">0</strong></div>
     </div>
 
-    <div class="col-3">
-        <label for="historyMonthFilter">Month</label>
-        <select id="historyMonthFilter">
-            <option value="">All Months</option>
-            <option value="01">January</option>
-            <option value="02">February</option>
-            <option value="03">March</option>
-            <option value="04">April</option>
-            <option value="05">May</option>
-            <option value="06">June</option>
-            <option value="07">July</option>
-            <option value="08">August</option>
-            <option value="09">September</option>
-            <option value="10">October</option>
-            <option value="11">November</option>
-            <option value="12">December</option>
-        </select>
+    <div class="history-filter-picker">
+      <label for="historyFilterType">⚙️ Select Filter</label>
+      <select id="historyFilterType" onchange="showHistoryFilterCard(this.value)">
+        <option value="">Choose a filter...</option>
+        <option value="ccc">🏢 CCC Wise</option>
+        <option value="financial">📊 Financial Year &amp; Month</option>
+        <option value="search">🔎 Search Invoices</option>
+      </select>
     </div>
 
-    <div class="col-2">
-        <label for="historyYearFilter">Year</label>
-        <select id="historyYearFilter">
-            <option value="">All Years</option>
-        </select>
+    <div id="historyFilterCard" class="history-filter-panel" hidden>
+      <div id="historyCCCPanel" class="history-filter-content" hidden>
+        <div class="history-panel-title"><span class="history-panel-icon">🏢</span><div><h3>CCC Wise Filter</h3><p>একটি CCC নির্বাচন করে সেই CCC-এর invoice দেখুন</p></div></div>
+        <div class="history-filter-field"><label for="historyCCCFilter">Customer Care Center (CCC)</label>
+          <select id="historyCCCFilter" onchange="applyHistoryFilters()"><option value="">All CCC</option></select>
+        </div>
+      </div>
+      <div id="historyFinancialPanel" class="history-filter-content" hidden>
+        <div class="history-panel-title"><span class="history-panel-icon">📊</span><div><h3>Financial Year Filter</h3><p>Financial Year নির্বাচন করলে সেই বছরের April থেকে March পর্যন্ত মাস দেখাবে</p></div></div>
+        <div class="history-financial-grid">
+          <div class="history-filter-field"><label for="historyFinancialYear">Financial Year</label>
+            <select id="historyFinancialYear" onchange="populateHistoryFinancialMonths();applyHistoryFilters()"><option value="">Select Financial Year</option></select>
+          </div>
+          <div class="history-filter-field"><label for="historyFinancialMonth">Month</label>
+            <select id="historyFinancialMonth" onchange="applyHistoryFilters()" disabled><option value="">Select Financial Year first</option></select>
+          </div>
+        </div>
+      </div>
+      <div id="historySearchPanel" class="history-filter-content" hidden>
+        <div class="history-panel-title"><span class="history-panel-icon">🔎</span><div><h3>Search Invoices</h3><p>Invoice No., Consumer, Phone বা Consumer ID দিয়ে খুঁজুন</p></div></div>
+        <div class="history-filter-field"><label for="historySearchInput">Search Invoice</label>
+          <input id="historySearchInput" type="search" placeholder="Invoice No. / Consumer / Phone / Consumer ID" oninput="applyHistoryFilters()">
+        </div>
+      </div>
     </div>
 
-    <div class="col-3 actions" style="gap:8px;">
-        <button class="btn btn-primary" type="button" onclick="applyHistoryFilters()">Search</button>
-        <button class="btn btn-light" type="button" onclick="resetHistoryFilters()">Reset</button>
+    <div class="history-filter-actions history-compact-actions">
+      <div class="history-result-count" aria-live="polite">
+        <span>📊 Filtered Invoices</span><strong id="historyFilteredCount">0</strong><small id="historyCountText">Showing 0 of 0 invoices</small>
+      </div>
+      <button class="btn btn-light history-reset-btn" type="button" onclick="resetHistoryFilters()">↺ Reset Filters</button>
     </div>
 
-</div>
-
-<div class="actions">
-
-<button
-class="btn btn-light"
-onclick="exportData()">
-
-Export Backup
-
-</button>
-
-
-<button
-class="btn btn-danger"
-onclick="clearAllData()">
-
-Clear All Local Data
-
-</button>
-
-</div>
-
-
-<div
-class="table-wrap"
-style="margin-top:15px">
-
-<table>
-
-<thead>
-
-<tr>
-
-<th>Invoice No.</th>
-<th>Date</th>
-<th>Consumer</th>
-<th class="num">Amount</th>
-<th>Action</th>
-
-</tr>
-
-</thead>
-
-<tbody id="historyTable"></tbody>
-
-</table>
-
-</div>
-
-</div>
-
+    <div class="table-wrap history-table-wrap">
+      <table>
+        <thead><tr><th>Invoice No.</th><th>Date</th><th>CCC</th><th>Consumer</th><th class="num">Amount</th><th>Action</th></tr></thead>
+        <tbody id="historyTable"></tbody>
+      </table>
+    </div>
+  </div>
 </section>
-
 
 
 <!-- SETTINGS -->
@@ -6603,185 +6642,186 @@ box-sizing:border-box;
 
 
 
-function populateHistoryYearFilter(){
-    const yearSelect = document.getElementById("historyYearFilter");
-    if(!yearSelect) return;
-
-    const selectedYear = yearSelect.value;
-    const years = [...new Set(invoices
-        .map(inv => String(inv.date || "").slice(0, 4))
-        .filter(year => /^\d{4}$/.test(year)))]
-        .sort((a, b) => Number(b) - Number(a));
-
-    yearSelect.innerHTML = '<option value="">All Years</option>' +
-        years.map(year => `<option value="${year}">${year}</option>`).join("");
-
-    if(years.includes(selectedYear)) yearSelect.value = selectedYear;
+function historyCCCKey(inv){
+    const customer = inv?.customer || {};
+    return String(customer.cccId || customer.cccName || "").trim();
 }
 
-function applyHistoryFilters(){
+function populateHistoryCCCFilter(){
+    const select = document.getElementById("historyCCCFilter");
+    if(!select) return;
+    const selected = select.value;
+    const map = new Map();
+    (invoices || []).forEach(inv => {
+        const customer = inv?.customer || {};
+        const key = historyCCCKey(inv);
+        if(!key) return;
+        const name = String(customer.cccName || key).trim();
+        if(!map.has(key)) map.set(key, name);
+    });
+    const entries = [...map.entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+    select.innerHTML = '<option value="">All CCC</option>' + entries.map(([key,name])=>
+        `<option value="${esc(key)}">${esc(name)}</option>`
+    ).join("");
+    if(entries.some(([key])=>key===selected)) select.value=selected;
+}
+
+const HISTORY_FY_MONTHS = [
+    {value:"04",label:"April"},{value:"05",label:"May"},{value:"06",label:"June"},
+    {value:"07",label:"July"},{value:"08",label:"August"},{value:"09",label:"September"},
+    {value:"10",label:"October"},{value:"11",label:"November"},{value:"12",label:"December"},
+    {value:"01",label:"January"},{value:"02",label:"February"},{value:"03",label:"March"}
+];
+
+function getInvoiceDateParts(dateValue){
+    const raw=String(dateValue || "").trim();
+    let match=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(match) return {year:Number(match[1]),month:Number(match[2]),day:Number(match[3])};
+    // Compatibility for older saved records that may use DD/MM/YYYY or DD-MM-YYYY.
+    match=raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+    if(match) return {year:Number(match[3]),month:Number(match[2]),day:Number(match[1])};
+    return null;
+}
+
+function getInvoiceFinancialYear(dateValue){
+    const parts=getInvoiceDateParts(dateValue);
+    if(!parts || parts.month<1 || parts.month>12) return "";
+    const start=parts.month>=4?parts.year:parts.year-1;
+    return `${start}-${start+1}`;
+}
+
+function populateHistoryFinancialYears(){
+    const select=document.getElementById("historyFinancialYear");
+    if(!select) return;
+    const selected=select.value;
+    // Financial years come only from saved invoices' Create Invoice dates.
+    const yearSet=new Set((Array.isArray(invoices)?invoices:[])
+        .map(inv=>getInvoiceFinancialYear(inv?.date)).filter(Boolean));
+    const years=[...yearSet].sort((a,b)=>Number(b.split("-")[0])-Number(a.split("-")[0]));
+    select.innerHTML='<option value="">Select Financial Year</option>'+years.map(fy=>{
+        const [a,b]=fy.split("-");
+        return `<option value="${fy}">${a}-${b}</option>`;
+    }).join("");
+    if(years.includes(selected)) select.value=selected;
+    else select.value="";
+}
+
+function populateHistoryFinancialMonths(){
+    const select=document.getElementById("historyFinancialMonth");
+    const yearSelect=document.getElementById("historyFinancialYear");
+    if(!select) return;
+    const selectedYear=yearSelect?.value || "";
+    const selected=select.value;
+    if(!selectedYear){
+        select.innerHTML='<option value="">Select Financial Year first</option>';
+        select.disabled=true;
+        return;
+    }
+    const startYear=Number(selectedYear.split("-")[0]);
+    const months=HISTORY_FY_MONTHS.map(m=>{
+        const calendarYear=Number(m.value)>=4?startYear:startYear+1;
+        return {value:`${calendarYear}-${m.value}`,label:`${m.label} ${calendarYear}`};
+    });
+    select.innerHTML='<option value="">All Months</option>'+months.map(m=>`<option value="${m.value}">${m.label}</option>`).join("");
+    select.disabled=false;
+    if(months.some(m=>m.value===selected)) select.value=selected;
+}
+
+function showHistoryFilterCard(type){
+    const card=document.getElementById("historyFilterCard");
+    const panels={ccc:"historyCCCPanel",financial:"historyFinancialPanel",search:"historySearchPanel"};
+    if(card) card.hidden=!type;
+    Object.entries(panels).forEach(([key,id])=>{
+        const panel=document.getElementById(id);
+        if(panel) panel.hidden=(key!==type);
+    });
+    if(type==="financial"){
+        populateHistoryFinancialYears();
+        populateHistoryFinancialMonths();
+    }
     renderHistory();
 }
+
+function applyHistoryFilters(){ renderHistory(); }
 
 function resetHistoryFilters(){
-    const search = document.getElementById("historySearchInput");
-    const month = document.getElementById("historyMonthFilter");
-    const year = document.getElementById("historyYearFilter");
-    if(search) search.value = "";
-    if(month) month.value = "";
-    if(year) year.value = "";
-    renderHistory();
+    const type=document.getElementById("historyFilterType"); if(type) type.value="";
+    ["historySearchInput","historyCCCFilter","historyFinancialYear","historyFinancialMonth"].forEach(id=>{
+        const el=document.getElementById(id); if(el) el.value="";
+    });
+    showHistoryFilterCard("");
 }
 
 function renderHistory(){
-
-    const tb =
-        document.getElementById(
-            "historyTable"
-        );
-
-    populateHistoryYearFilter();
-
-    if(!invoices.length){
-
-        tb.innerHTML =
-            `
-            <tr>
-
-                <td
-                colspan="5"
-                class="empty">
-
-                    No invoices saved yet.
-
-                </td>
-
-            </tr>
-            `;
-
-        return;
-
+    const tb=document.getElementById("historyTable");
+    if(!tb) return;
+    const filterType=document.getElementById("historyFilterType")?.value || "";
+    const card=document.getElementById("historyFilterCard");
+    if(card) card.hidden=!filterType;
+    const panels={ccc:"historyCCCPanel",financial:"historyFinancialPanel",search:"historySearchPanel"};
+    Object.entries(panels).forEach(([key,id])=>{const el=document.getElementById(id);if(el)el.hidden=key!==filterType;});
+    populateHistoryCCCFilter();
+    if(filterType==="financial"){
+        populateHistoryFinancialYears();
+        populateHistoryFinancialMonths();
     }
+    const searchText=(document.getElementById("historySearchInput")?.value || "").trim().toLowerCase();
+    const selectedCCC=document.getElementById("historyCCCFilter")?.value || "";
+    const selectedFY=document.getElementById("historyFinancialYear")?.value || "";
+    const selectedMonth=document.getElementById("historyFinancialMonth")?.value || "";
+    const allInvoices=Array.isArray(invoices)?invoices:[];
 
-
-    // Filter by the invoice creation date (invoice.date), then keep latest invoice number first.
-    const searchText = (document.getElementById("historySearchInput")?.value || "").trim().toLowerCase();
-    const selectedMonth = document.getElementById("historyMonthFilter")?.value || "";
-    const selectedYear = document.getElementById("historyYearFilter")?.value || "";
-
-    const filteredInvoices = invoices.filter(inv => {
-        const createdDate = String(inv.date || "");
-        const year = createdDate.slice(0, 4);
-        const month = createdDate.slice(5, 7);
-        const searchHaystack = [
-            inv.no,
-            inv.customer?.name,
-            inv.customer?.mobile
-        ].map(value => String(value || "").toLowerCase()).join(" ");
-
-        return (!searchText || searchHaystack.includes(searchText)) &&
-            (!selectedMonth || month === selectedMonth) &&
-            (!selectedYear || year === selectedYear);
+    const filteredInvoices=allInvoices.filter(inv=>{
+        const customer=inv?.customer || {};
+        const createdDate=String(inv?.date || "");
+        const dateParts=getInvoiceDateParts(createdDate);
+        const invoiceMonthKey=dateParts?`${dateParts.year}-${String(dateParts.month).padStart(2,"0")}`:"";
+        const searchHaystack=[inv?.no,customer.name,customer.mobile,customer.consumerId,customer.cccName]
+            .map(value=>String(value || "").toLowerCase()).join(" ");
+        if(filterType==="ccc") return !selectedCCC || historyCCCKey(inv)===selectedCCC;
+        if(filterType==="financial") return (!selectedFY || getInvoiceFinancialYear(createdDate)===selectedFY) && (!selectedMonth || invoiceMonthKey===selectedMonth);
+        if(filterType==="search") return !searchText || searchHaystack.includes(searchText);
+        return true;
     });
+
+    const totalEl=document.getElementById("historyTotalCount");
+    const filteredEl=document.getElementById("historyFilteredCount");
+    const countText=document.getElementById("historyCountText");
+    if(totalEl) totalEl.textContent=allInvoices.length;
+    if(filteredEl) filteredEl.textContent=filteredInvoices.length;
+    if(countText) countText.textContent=`Showing ${filteredInvoices.length} of ${allInvoices.length} invoices`;
 
     if(!filteredInvoices.length){
-        tb.innerHTML = `<tr><td colspan="5" class="empty">No matching invoices found.</td></tr>`;
+        tb.innerHTML=`<tr><td colspan="6" class="empty">${allInvoices.length ? "No matching invoices found. Try changing or resetting the filters." : "No invoices saved yet."}</td></tr>`;
         return;
     }
 
-    // Invoice History: show the highest/latest invoice number first
-    const sortedInvoices = [...filteredInvoices].sort((a, b) => {
-        const getParts = (inv) => {
-            const no = String(inv.no || "");
-            const match = no.match(/^SOL\/(\d{4}-\d{4})\/(\d+)$/i);
-            return {
-                fy: match ? match[1] : String(inv.fy || ""),
-                serial: Number(inv.serial) || (match ? Number(match[2]) : 0),
-                date: String(inv.date || "")
-            };
+    const sortedInvoices=[...filteredInvoices].sort((a,b)=>{
+        const getParts=inv=>{
+            const no=String(inv.no || "");
+            const match=no.match(/^SOL\/(\d{4}-\d{4})\/(\d+)$/i);
+            return {fy:match?match[1]:String(inv.fy || ""),serial:Number(inv.serial)||(match?Number(match[2]):0),date:String(inv.date || "")};
         };
-        const A = getParts(a);
-        const B = getParts(b);
-        return B.fy.localeCompare(A.fy) || B.serial - A.serial || B.date.localeCompare(A.date);
+        const A=getParts(a),B=getParts(b);
+        return B.fy.localeCompare(A.fy)||B.serial-A.serial||B.date.localeCompare(A.date);
     });
 
-    tb.innerHTML =
-        sortedInvoices
-        .map(
-            x => `
-
-            <tr>
-
-                <td>
-
-                    <span class="badge">
-
-                        ${esc(x.no)}
-
-                    </span>
-
-                </td>
-
-
-                <td>
-                    ${formatDate(x.date)}
-                </td>
-
-
-                <td>
-                    ${esc(
-                        x.customer.name
-                    )}
-                </td>
-
-
-                <td class="num">
-
-                    ${money(
-                        x.totals.total
-                    )}
-
-                </td>
-
-
-                <td>
-
-                    <button
-                    class="btn btn-primary"
-                    style="padding:6px 9px"
-                    onclick="viewSaved('${x.no}')">
-
-                        View
-
-                    </button>
-
-  <button
-class="btn btn-primary"
-style="padding:5px 8px"
-onclick="editInvoice('${x.id}')">
-Edit
-</button>
-
-
-                    <button
-                    class="btn btn-danger"
-                    style="padding:6px 9px"
-                    onclick="deleteInvoice('${x.no}')">
-
-                        Delete
-
-                    </button>
-
-                </td>
-
-            </tr>
-
-            `
-        )
-        .join("");
-
+    tb.innerHTML=sortedInvoices.map(x=>{
+        const customer=x.customer || {};
+        return `<tr>
+          <td><span class="badge">${esc(x.no || "—")}</span></td>
+          <td>${formatDate(x.date)}</td>
+          <td>${esc(customer.cccName || "—")}</td>
+          <td>${esc(customer.name || "—")}</td>
+          <td class="num">${money(x.totals?.total || 0)}</td>
+          <td>
+            <button class="btn btn-primary" style="padding:6px 9px" onclick="viewSaved('${String(x.no || "").replace(/'/g,"\\'")}')">View</button>
+            <button class="btn btn-primary" style="padding:5px 8px" onclick="editInvoice('${String(x.id || "").replace(/'/g,"\\'")}')">Edit</button>
+            <button class="btn btn-danger" style="padding:6px 9px" onclick="deleteInvoice('${String(x.no || "").replace(/'/g,"\\'")}')">Delete</button>
+          </td>
+        </tr>`;
+    }).join("");
 }
-
 
 
 function viewSaved(no){
