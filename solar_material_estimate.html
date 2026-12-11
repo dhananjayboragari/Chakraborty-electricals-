@@ -151,6 +151,8 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
 .layout>div>section.panel:nth-child(2){border-top:4px solid #18a58e}
 .side-grid .panel{border-top:4px solid #8b72d9}
 .panel-head h2{letter-spacing:-.2px}
+.saved-estimate-count{display:inline-flex;align-items:center;justify-content:center;min-width:34px;margin-left:7px;padding:4px 10px;border-radius:999px;background:#e9f1ff;color:#1d55a2;font-size:11px;font-weight:900;vertical-align:middle;font-variant-numeric:tabular-nums}
+
 .metric:first-child .metric-icon{background:#eaf2ff}.metric:nth-child(2) .metric-icon{background:#e8f8f2}
 @media(max-width:650px){.consumer-filter-fields{grid-template-columns:1fr}.consumer-detail-boxes{grid-template-columns:1fr}.consumer-panel .panel-head{align-items:center}}
 </style>
@@ -244,7 +246,7 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
     </div>
     <aside class="side-grid">
       <section class="panel">
-        <div class="panel-head"><div><h2>🗂️ Saved Estimates</h2><p>Search saved estimates across all consumers</p></div></div>
+        <div class="panel-head"><div><h2>🗂️ Saved Estimates <span id="savedEstimateCount" class="saved-estimate-count">0</span></h2><p>Search saved estimates across all consumers</p></div></div>
         <div class="saved-filter-grid"><div class="field"><label>🏢 Filter by CCC Office</label><select id="savedCCCFilter"><option value="">All CCC Offices</option></select></div><div class="field"><label>🔎 Search estimates</label><input id="estimateSearch" placeholder="Name / phone / address / Consumer ID"></div></div>
         <div class="side-list" id="savedList" style="margin-top:11px"><div class="empty">Select a consumer to view estimates.</div></div>
       </section>
@@ -653,10 +655,22 @@ function startNewConsumerEstimate(){
 function renderSaved(){
   const q=$('estimateSearch').value.trim().toLowerCase();
   const ccc=$('savedCCCFilter').value;
-  const list=allEstimates.filter(e=>(!ccc||String(e.cccId||getCCCId(consumers.find(c=>c.id===e._consumerDocId)||{}))===ccc)&&(!q||[
-    e.id,e.title,e.consumerName,e.mobile,e.address,e.consumerNumber,e.consumerId,
-    ...(e.materials||[]).map(m=>m.description)
-  ].some(v=>String(v||'').toLowerCase().includes(q))));
+  const selectedCCC=cccCenters.find(c=>c.id===ccc);
+  const selectedCCCName=String(selectedCCC?.name||'').trim().toLowerCase();
+  const list=allEstimates.filter(e=>{
+    const owner=consumers.find(c=>c.id===e._consumerDocId)||{};
+    const estimateCCCId=String(e.cccId||e.ccc_id||getCCCId(owner)||'').trim().toLowerCase();
+    const estimateCCCName=String(e.cccName||e.ccc||getCCC(owner)||'').trim().toLowerCase();
+    const matchesCCC=!ccc||estimateCCCId===String(ccc).trim().toLowerCase()||
+      estimateCCCName===selectedCCCName||estimateCCCId===selectedCCCName;
+    const matchesSearch=!q||[
+      e.id,e.title,e.consumerName,e.mobile,e.address,e.consumerNumber,e.consumerId,
+      ...(e.materials||[]).map(m=>m.description)
+    ].some(v=>String(v||'').toLowerCase().includes(q));
+    return matchesCCC&&matchesSearch;
+  });
+  $('savedEstimateCount').textContent=String(list.length);
+  $('savedEstimateCount').title=`${list.length} saved estimate${list.length===1?'':'s'} matching the current filters`;
   $('savedList').innerHTML='';
   if(!list.length){
     $('savedList').innerHTML='<div class="empty">No saved estimates found. Search by name, phone, address or Consumer ID.</div>';
@@ -863,6 +877,16 @@ $('consumerPickerMenu').addEventListener('click',event=>{
   $('consumerSelect').value=card.dataset.consumerId;
   $('consumerPickerMenu').hidden=true;
   $('consumerSelect').dispatchEvent(new Event('change'));
+});
+// Close the custom consumer dropdown whenever the user clicks/taps outside it.
+document.addEventListener('click',event=>{
+  if(!event.target.closest('.consumer-picker-field')){
+    $('consumerPickerMenu').hidden=true;
+  }
+});
+// Escape also closes the open dropdown for keyboard and mobile convenience.
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape') $('consumerPickerMenu').hidden=true;
 });
 
 ['consumerNameBox','consumerPhoneBox','consumerIdBox','consumerAddressBox'].forEach(id=>$(id).addEventListener('input',()=>{
