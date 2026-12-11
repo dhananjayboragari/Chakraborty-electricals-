@@ -3105,6 +3105,32 @@ function findConsumerRecordForInvoice(invoice){
         billToConsumers.find(c => name && String(c.consumerName || c.name || "").trim().replace(/\s+/g, " ").toLocaleLowerCase() === name) || null;
 }
 
+// Resolve CCC from the invoice snapshot first, then reconnect the saved Consumer Payment record.
+// Older invoices may not contain customer.cccId / customer.cccName, so support legacy CCC fields too.
+function resolveInvoiceCCCInfo(invoice){
+    const customer = invoice?.customer || {};
+    const consumer = findConsumerRecordForInvoice(invoice);
+    const candidates = [
+        customer.cccId, customer.cccName, customer.cccCode, customer.ccc,
+        consumer?.cccId, consumer?.cccName, consumer?.cccCode, consumer?.ccc
+    ].map(v => String(v || "").trim()).filter(Boolean);
+    const norm = v => String(v || "").trim().replace(/\s+/g," ").toLocaleLowerCase();
+
+    let ccc = null;
+    // Prefer exact Firestore document ID, then match saved name/code aliases.
+    for(const value of candidates){
+        ccc = billToCCCs.find(c => String(c.id || "") === value);
+        if(ccc) break;
+    }
+    if(!ccc){
+        const keys = new Set(candidates.map(norm));
+        ccc = billToCCCs.find(c => [c.name,c.code,c.cccName,c.cccCode,c.id].some(v => keys.has(norm(v))));
+    }
+    const name = ccc?.name || customer.cccName || consumer?.cccName ||
+        (consumer?.ccc && typeof consumer.ccc === "string" ? consumer.ccc : "") || "";
+    return {id:ccc?.id || "", name:String(name || "").trim(), consumer};
+}
+
 async function refreshConsumerPayments(){
     try{
         const selectedId = document.getElementById("billToConsumer").value;
@@ -4275,9 +4301,10 @@ document.getElementById("sellerTAN").value =
     ========================= */
 
     // Keep the saved Bill To identity intact and reconnect its original Consumer Payment record.
-    const savedConsumer = findConsumerRecordForInvoice(invoice);
+    const cccInfo = resolveInvoiceCCCInfo(invoice);
+    const savedConsumer = cccInfo.consumer;
     const cccSelect = document.getElementById("billToCCC");
-    cccSelect.value = invoice.customer?.cccId || savedConsumer?.cccId || "";
+    cccSelect.value = cccInfo.id;
     // Avoid a stale previous dropdown choice triggering manual/new-invoice reset during edit loading.
     document.getElementById("billToConsumer").value = "";
     filterBillToConsumers();
@@ -6643,8 +6670,8 @@ box-sizing:border-box;
 
 
 function historyCCCKey(inv){
-    const customer = inv?.customer || {};
-    return String(customer.cccId || customer.cccName || "").trim();
+    const info = resolveInvoiceCCCInfo(inv);
+    return String(info.id || info.name || inv?.customer?.cccId || inv?.customer?.cccName || "").trim();
 }
 
 function populateHistoryCCCFilter(){
@@ -6653,10 +6680,10 @@ function populateHistoryCCCFilter(){
     const selected = select.value;
     const map = new Map();
     (invoices || []).forEach(inv => {
-        const customer = inv?.customer || {};
+        const info = resolveInvoiceCCCInfo(inv);
         const key = historyCCCKey(inv);
         if(!key) return;
-        const name = String(customer.cccName || key).trim();
+        const name = String(info.name || key).trim();
         if(!map.has(key)) map.set(key, name);
     });
     const entries = [...map.entries()].sort((a,b)=>a[1].localeCompare(b[1]));
@@ -6776,7 +6803,8 @@ function renderHistory(){
         const createdDate=String(inv?.date || "");
         const dateParts=getInvoiceDateParts(createdDate);
         const invoiceMonthKey=dateParts?`${dateParts.year}-${String(dateParts.month).padStart(2,"0")}`:"";
-        const searchHaystack=[inv?.no,customer.name,customer.mobile,customer.consumerId,customer.cccName]
+        const cccInfo=resolveInvoiceCCCInfo(inv);
+        const searchHaystack=[inv?.no,customer.name,customer.mobile,customer.consumerId,customer.cccName,cccInfo.name]
             .map(value=>String(value || "").toLowerCase()).join(" ");
         if(filterType==="ccc") return !selectedCCC || historyCCCKey(inv)===selectedCCC;
         if(filterType==="financial") return (!selectedFY || getInvoiceFinancialYear(createdDate)===selectedFY) && (!selectedMonth || invoiceMonthKey===selectedMonth);
@@ -6808,10 +6836,11 @@ function renderHistory(){
 
     tb.innerHTML=sortedInvoices.map(x=>{
         const customer=x.customer || {};
+        const cccInfo=resolveInvoiceCCCInfo(x);
         return `<tr>
           <td><span class="badge">${esc(x.no || "—")}</span></td>
           <td>${formatDate(x.date)}</td>
-          <td>${esc(customer.cccName || "—")}</td>
+          <td>${esc(cccInfo.name || customer.cccName || "—")}</td>
           <td>${esc(customer.name || "—")}</td>
           <td class="num">${money(x.totals?.total || 0)}</td>
           <td>
