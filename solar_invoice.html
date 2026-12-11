@@ -6705,7 +6705,7 @@ function getInvoiceDateParts(dateValue){
     let match=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if(match) return {year:Number(match[1]),month:Number(match[2]),day:Number(match[3])};
     // Compatibility for older saved records that may use DD/MM/YYYY or DD-MM-YYYY.
-    match=raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+    match=raw.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);
     if(match) return {year:Number(match[3]),month:Number(match[2]),day:Number(match[1])};
     return null;
 }
@@ -6737,23 +6737,38 @@ function populateHistoryFinancialMonths(){
     const select=document.getElementById("historyFinancialMonth");
     const yearSelect=document.getElementById("historyFinancialYear");
     if(!select) return;
-    const selectedYear=yearSelect?.value || "";
-    const selected=select.value;
-    if(!selectedYear){
-        select.innerHTML='<option value="">Select Financial Year first</option>';
+    const selectedFY=yearSelect?.value || "";
+    const previouslySelected=select.value;
+
+    if(!selectedFY){
+        select.innerHTML='<option value="">All Months</option>';
         select.disabled=true;
         return;
     }
-    const startYear=Number(selectedYear.split("-")[0]);
-    const months=HISTORY_FY_MONTHS.map(m=>{
-        const calendarYear=Number(m.value)>=4?startYear:startYear+1;
-        return {value:`${calendarYear}-${m.value}`,label:`${m.label} ${calendarYear}`};
-    });
-    select.innerHTML='<option value="">All Months</option>'+months.map(m=>`<option value="${m.value}">${m.label}</option>`).join("");
-    select.disabled=false;
-    if(months.some(m=>m.value===selected)) select.value=selected;
-}
 
+    // Show only months that actually contain saved invoices in the selected FY.
+    // Display month names only; keep calendar year in the option value for exact filtering.
+    const monthMap=new Map();
+    (Array.isArray(invoices)?invoices:[]).forEach(inv=>{
+        const parts=getInvoiceDateParts(inv?.date);
+        if(!parts || getInvoiceFinancialYear(inv?.date)!==selectedFY) return;
+        const key=`${parts.year}-${String(parts.month).padStart(2,"0")}`;
+        const monthInfo=HISTORY_FY_MONTHS.find(m=>Number(m.value)===parts.month);
+        if(monthInfo) monthMap.set(key,{value:key,label:monthInfo.label,month:parts.month});
+    });
+
+    const availableMonths=[...monthMap.values()].sort((a,b)=>{
+        const financialOrder=m=>m>=4?m:m+12;
+        return financialOrder(a.month)-financialOrder(b.month);
+    });
+
+    select.innerHTML='<option value="">All Months</option>'+availableMonths.map(m=>
+        `<option value="${m.value}">${m.label}</option>`
+    ).join("");
+    select.disabled=availableMonths.length===0;
+    if(availableMonths.some(m=>m.value===previouslySelected)) select.value=previouslySelected;
+    else select.value="";
+}
 function showHistoryFilterCard(type){
     const card=document.getElementById("historyFilterCard");
     const panels={ccc:"historyCCCPanel",financial:"historyFinancialPanel",search:"historySearchPanel"};
