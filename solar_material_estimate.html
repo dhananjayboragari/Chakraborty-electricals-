@@ -889,8 +889,8 @@ function buildExportPages(){
 
 function exportSingleTable(items){
   return `<table class="pdf-single-table"><colgroup>
-    <col style="width:5%"><col style="width:34%"><col style="width:7%"><col style="width:7%">
-    <col style="width:10%"><col style="width:13%"><col style="width:7%"><col style="width:17%">
+    <col style="width:4%"><col style="width:31%"><col style="width:6%"><col style="width:6%">
+    <col style="width:9%"><col style="width:13%"><col style="width:7%"><col style="width:24%">
     </colgroup><thead><tr><th>Sl</th><th>Material Description</th><th>Per</th><th>Qty</th><th>Rate</th><th>Amount</th><th>GST</th><th>Total</th></tr></thead><tbody>${
     items.map(x=>`<tr><td>${x.sl}</td><td>${exportCell(x.description)}</td><td>${exportCell(x.per)}</td><td>${exportCell(x.quantity)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td><td>${x.gst}%</td><td>${money(x.total)}</td></tr>`).join('')
   }</tbody></table>`;
@@ -922,9 +922,9 @@ html,body{margin:0!important;padding:0!important;background:#fff!important}
 .estimate-export-subtitle{font-size:8px;font-weight:700;letter-spacing:1.3px;color:#54708f;margin-top:2px}
 .estimate-export-details{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:6px 8px;margin-bottom:7px;background:#f3f7fc;border:1px solid #d9e3ef;border-radius:5px;font-size:8px;line-height:1.1;overflow-wrap:anywhere}
 .estimate-export-address{grid-column:1/-1}
-.pdf-single-table{width:100%;border-collapse:collapse;table-layout:fixed;box-sizing:border-box;font-size:7.5px}
-.pdf-single-table th{background:#eaf0f8;color:#263f60;font-size:7px;font-weight:700;padding:3px 2px;border:1px solid #b9c8da;text-align:left;line-height:1.05;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
-.pdf-single-table td{padding:2px 2px;border:1px solid #d3dce7;font-size:7px;line-height:1.05;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.pdf-single-table{display:table;width:100%;max-width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;box-sizing:border-box;font-size:7px}
+.pdf-single-table th{background:#eaf0f8;color:#263f60;font-size:6.5px;font-weight:700;padding:2px 1px;border:1px solid #b9c8da;text-align:left;line-height:1.02;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
+.pdf-single-table td{padding:1.5px 1px;border:1px solid #d3dce7;font-size:6.4px;line-height:1.02;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
 .pdf-single-table tbody tr:nth-child(even){background:#f6f9fd}
 .estimate-export-total{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:7px;padding:5px 7px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:5px;font-size:8px;flex-wrap:wrap}
 .estimate-export-total strong{font-size:10px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:8px;right:22px;color:#74849a;font-size:7px}
@@ -1395,7 +1395,7 @@ document.getElementById('appPopup').addEventListener('click', event => {
  body.printing-estimate #printExport{display:block!important;width:100%!important}
  body.printing-estimate #printExport .estimate-export-page{
    width:200mm!important;max-width:200mm!important;height:287mm!important;min-height:287mm!important;
-   margin:0!important;padding:6mm 5mm!important;box-sizing:border-box!important;
+   margin:0!important;padding:5mm 4mm!important;box-sizing:border-box!important;
    box-shadow:none!important;overflow:hidden!important;page-break-after:always;break-after:page
  }
  body.printing-estimate #printExport .estimate-export-page:last-child{page-break-after:auto;break-after:auto}
