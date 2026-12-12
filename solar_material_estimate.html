@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solar Material Estimate | Chakraborty Electricals</title>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
 :root{--navy:#10243e;--blue:#2457e6;--cyan:#17b8a6;--bg:#f3f6fc;--line:#e2e8f0;--ink:#172033;--muted:#667085;--green:#07845a;--orange:#d97706;--red:#c43232}
 *{box-sizing:border-box}
@@ -889,14 +890,14 @@ function buildExportPages(){
 
 function exportSingleTable(items){
   return `<table class="pdf-single-table"><colgroup>
-    <col style="width:4%"><col style="width:31%"><col style="width:6%"><col style="width:6%">
-    <col style="width:9%"><col style="width:13%"><col style="width:7%"><col style="width:24%">
+    <col style="width:4%"><col style="width:30%"><col style="width:6%"><col style="width:6%">
+    <col style="width:10%"><col style="width:15%"><col style="width:6%"><col style="width:23%">
     </colgroup><thead><tr><th>Sl</th><th>Material Description</th><th>Per</th><th>Qty</th><th>Rate</th><th>Amount</th><th>GST</th><th>Total</th></tr></thead><tbody>${
     items.map(x=>`<tr><td>${x.sl}</td><td>${exportCell(x.description)}</td><td>${exportCell(x.per)}</td><td>${exportCell(x.quantity)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td><td>${x.gst}%</td><td>${money(x.total)}</td></tr>`).join('')
   }</tbody></table>`;
 }
 function buildPdfPages(){
-  const rows=exportRows(),identity=exportIdentity(),sums=calc(),pageSize=45;
+  const rows=exportRows(),identity=exportIdentity(),sums=calc(),pageSize=35;
   const pageCount=Math.max(1,Math.ceil(rows.length/pageSize)),pages=[];
   for(let p=0;p<pageCount;p++){
     const chunk=rows.slice(p*pageSize,(p+1)*pageSize);
@@ -922,9 +923,9 @@ html,body{margin:0!important;padding:0!important;background:#fff!important}
 .estimate-export-subtitle{font-size:8px;font-weight:700;letter-spacing:1.3px;color:#54708f;margin-top:2px}
 .estimate-export-details{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:6px 8px;margin-bottom:7px;background:#f3f7fc;border:1px solid #d9e3ef;border-radius:5px;font-size:8px;line-height:1.1;overflow-wrap:anywhere}
 .estimate-export-address{grid-column:1/-1}
-.pdf-single-table{display:table;width:100%;max-width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;box-sizing:border-box;font-size:7px}
-.pdf-single-table th{background:#eaf0f8;color:#263f60;font-size:6.5px;font-weight:700;padding:2px 1px;border:1px solid #b9c8da;text-align:left;line-height:1.02;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
-.pdf-single-table td{padding:1.5px 1px;border:1px solid #d3dce7;font-size:6.4px;line-height:1.02;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
+.pdf-single-table{display:table;width:100%;height:900px;max-width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;box-sizing:border-box;font-size:9.5px}
+.pdf-single-table th{background:#eaf0f8;color:#263f60;font-size:9.5px;font-weight:700;padding:6px 3px;border:1px solid #b9c8da;text-align:left;line-height:1.12;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
+.pdf-single-table td{padding:5px 3px;border:1px solid #d3dce7;font-size:9px;line-height:1.18;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
 .pdf-single-table tbody tr:nth-child(even){background:#f6f9fd}
 .estimate-export-total{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:7px;padding:5px 7px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:5px;font-size:8px;flex-wrap:wrap}
 .estimate-export-total strong{font-size:10px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:8px;right:22px;color:#74849a;font-size:7px}
@@ -973,16 +974,29 @@ async function exportImage(type){
   }catch(e){say('Image export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
 }
-function printEstimate(){
-  const host=$('printExport'),identity=exportIdentity();
-  const rawName=(identity.cid&&identity.cid!=='—'?identity.cid:identity.name)||'consumer';
-  const safeName=String(rawName).trim().replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,55)||'consumer';
-  const oldTitle=document.title;
-  host.innerHTML=pdfExportStyles()+buildPdfPages().join('');
-  document.title=safeName;
-  document.body.classList.add('printing-estimate');
-  const cleanup=()=>{document.body.classList.remove('printing-estimate');host.innerHTML='';document.title=oldTitle;window.removeEventListener('afterprint',cleanup);};
-  window.addEventListener('afterprint',cleanup);window.print();setTimeout(cleanup,1500);
+async function printEstimate(){
+  if(!window.html2canvas||!window.jspdf?.jsPDF){say('PDF library did not load; check internet and try again.','err');return;}
+  let wrapper=null;
+  try{
+    const pages=buildPdfPages(),identity=exportIdentity();
+    const rawName=(identity.cid&&identity.cid!=='—'?identity.cid:identity.name)||'consumer';
+    const safeName=String(rawName).trim().replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,55)||'consumer';
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+    for(let i=0;i<pages.length;i++){
+      wrapper=document.createElement('div');
+      wrapper.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;padding:0;width:794px;z-index:-1;';
+      wrapper.innerHTML=pdfExportStyles()+pages[i];document.body.appendChild(wrapper);
+      const page=wrapper.querySelector('.estimate-export-page');
+      const canvas=await html2canvas(page,{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794,windowHeight:1123});
+      if(i>0)pdf.addPage('a4','portrait');
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.98),'JPEG',0,0,210,297,undefined,'FAST');
+      wrapper.remove();wrapper=null;
+    }
+    pdf.save(`${safeName}.pdf`);
+    say(`PDF saved as ${safeName}.pdf (${pages.length} page${pages.length===1?'':'s'}).`,'ok');
+  }catch(e){say('PDF export failed: '+e.message,'err');}
+  finally{if(wrapper?.parentNode)wrapper.remove();}
 }
 
  $('consumerSearch').addEventListener('input',()=>{   renderConsumerOptions();    const q=$('consumerSearch').value.trim().toLowerCase();   if(!q) return;    const matches=consumers.filter(c=>{     const name=String(       c.consumerName||c.name||c.customerName||       c.consumer_name||c.customer_name||''     ).trim().toLowerCase();      const id=String(       c.consumerId||c.consumerID||c.customerId||       c.consumerNo||c.consumerNumber||c.consumer_id||       c.customer_id||c.beneficiaryId||''     ).trim().toLowerCase();      return name===q || id===q;   });    if(matches.length===1){     $('consumerSelect').value=matches[0].id;     $('consumerSelect').dispatchEvent(new Event('change'));   } });
