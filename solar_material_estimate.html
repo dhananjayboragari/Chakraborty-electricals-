@@ -867,38 +867,40 @@ function exportTable(items){
   }</tbody></table>`;
 }
 function buildExportPages(){
-  const rows=exportRows(),identity=exportIdentity(),sums=calc(),perColumn=12,pageSize=24;
+  const rows=exportRows(),identity=exportIdentity(),sums=calc(),pageSize=35,halfSize=18;
   const pageCount=Math.max(1,Math.ceil(rows.length/pageSize)),pages=[];
   for(let p=0;p<pageCount;p++){
     const chunk=rows.slice(p*pageSize,(p+1)*pageSize);
+    const left=chunk.slice(0,halfSize),right=chunk.slice(halfSize);
     pages.push(`<section class="estimate-export-page">
-      <div class="estimate-export-head"><div class="estimate-export-company">M/S CHAKRABORTY ELECTRICALS</div><div class="estimate-export-subtitle">SOLAR MATERIAL ESTIMATE</div></header>
+      <div class="estimate-export-head"><div class="estimate-export-company">M/S CHAKRABORTY ELECTRICALS</div><div class="estimate-export-subtitle">SOLAR MATERIAL ESTIMATE</div></div>
       <div class="estimate-export-details"><div><b>Consumer:</b> ${exportCell(identity.name)}</div><div><b>Mobile:</b> ${exportCell(identity.phone)}</div>
       <div><b>Consumer ID:</b> ${exportCell(identity.cid)}</div><div><b>CCC Office:</b> ${exportCell(identity.ccc)}</div>
       <div class="estimate-export-address"><b>Address:</b> ${exportCell(identity.address)}</div></div>
-      <div class="estimate-export-columns"><div>${exportTable(chunk.slice(0,perColumn))}</div><div>${exportTable(chunk.slice(perColumn))}</div></div>
+      <div class="export-two-tables">${exportTable(left)}${right.length?exportTable(right):'<div class="export-empty-table"></div>'}</div>
       ${p===pageCount-1?`<div class="estimate-export-total"><span>Material Amount: <b>${money(sums.subtotal)}</b></span><span>GST Total: <b>${money(sums.gstTotal)}</b></span><strong>GRAND TOTAL: ${money(sums.grandTotal)}</strong></div>`:''}
       <div class="estimate-export-page-no">Page ${p+1} of ${pageCount}</div></section>`);
   }
   return pages;
 }
 function exportStyles(){return `<style>
-.estimate-export-page{width:1120px;min-height:790px;padding:34px 38px;background:#fff;color:#17263d;font:12px/1.35 Arial,sans-serif;box-sizing:border-box;position:relative;margin:0 auto 18px;page-break-after:always;break-after:page}
+.estimate-export-page{width:1120px;height:790px;padding:24px 30px;background:#fff;color:#17263d;font:12px/1.25 Arial,sans-serif;box-sizing:border-box;position:relative;margin:0 auto 18px;overflow:hidden;page-break-after:always;break-after:page}
 .estimate-export-page:last-child{page-break-after:auto;break-after:auto}
-.estimate-export-head{text-align:center;border-bottom:3px solid #244f86;padding:0 0 12px;margin-bottom:13px}
-.estimate-export-company{font-size:23px;font-weight:800;letter-spacing:.5px;color:#17365c}
-.estimate-export-subtitle{font-size:12px;font-weight:700;letter-spacing:2px;color:#54708f;margin-top:4px}
-.estimate-export-details{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;padding:11px 14px;margin-bottom:14px;background:#f3f7fc;border:1px solid #d9e3ef;border-radius:8px;font-size:12px}
+.estimate-export-head{text-align:center;border-bottom:3px solid #244f86;padding:0 0 7px;margin-bottom:8px}
+.estimate-export-company{font-size:21px;font-weight:800;letter-spacing:.4px;color:#17365c}
+.estimate-export-subtitle{font-size:10px;font-weight:700;letter-spacing:1.7px;color:#54708f;margin-top:2px}
+.estimate-export-details{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:7px 10px;margin-bottom:9px;background:#f3f7fc;border:1px solid #d9e3ef;border-radius:6px;font-size:10px}
 .estimate-export-address{grid-column:1/-1}
-.estimate-export-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
-.export-grid-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:9px}
-.export-grid-table th{background:#eaf0f8;color:#263f60;font-size:8px;text-transform:none;letter-spacing:0;padding:7px 4px;border:1px solid #b9c8da;white-space:normal}
-.export-grid-table td{padding:7px 4px;border:1px solid #d3dce7;font-size:9px;vertical-align:top;overflow-wrap:anywhere}
-.export-grid-table tbody tr:nth-child(even){background:#f8fafd}
-.export-grid-table th:nth-child(1){width:6%}.export-grid-table th:nth-child(2){width:27%}.export-grid-table th:nth-child(3){width:8%}.export-grid-table th:nth-child(4){width:7%}
-.export-grid-table th:nth-child(5){width:12%}.export-grid-table th:nth-child(6){width:14%}.export-grid-table th:nth-child(7){width:8%}.export-grid-table th:nth-child(8){width:18%}
-.estimate-export-total{display:flex;justify-content:flex-end;gap:22px;align-items:center;margin-top:17px;padding:12px 14px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:8px;font-size:12px}
-.estimate-export-total strong{font-size:15px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:15px;right:38px;color:#74849a;font-size:9px}
+.export-two-tables{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;width:100%}
+.export-grid-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:8px}
+.export-grid-table th{background:#eaf0f8;color:#263f60;font-size:7.5px;font-weight:700;padding:5px 3px;border:1px solid #b9c8da;text-align:left;white-space:nowrap}
+.export-grid-table td{padding:4px 3px;border:1px solid #d3dce7;font-size:7.5px;line-height:1.15;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.export-grid-table tbody tr:nth-child(even){background:#f6f9fd}
+.export-grid-table th:nth-child(1){width:5%}.export-grid-table th:nth-child(2){width:27%}.export-grid-table th:nth-child(3){width:8%}.export-grid-table th:nth-child(4){width:7%}
+.export-grid-table th:nth-child(5){width:12%}.export-grid-table th:nth-child(6){width:15%}.export-grid-table th:nth-child(7){width:8%}.export-grid-table th:nth-child(8){width:18%}
+.export-empty-table{min-height:1px}
+.estimate-export-total{display:flex;justify-content:flex-end;gap:16px;align-items:center;margin-top:10px;padding:8px 10px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:6px;font-size:10px}
+.estimate-export-total strong{font-size:13px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:10px;right:30px;color:#74849a;font-size:8px}
 </style>`;}
 async function exportImage(type){
   if(!window.html2canvas)throw new Error('Image library did not load; check internet.');
@@ -1329,10 +1331,10 @@ document.getElementById('appPopup').addEventListener('click', event => {
 <style>
 #printExport{display:none}
 @media print{
- @page{size:A4 landscape;margin:8mm}
+ @page{size:A4 landscape;margin:5mm}
  body.printing-estimate>*:not(#printExport){display:none!important}
  body.printing-estimate #printExport{display:block!important}
- body.printing-estimate #printExport .estimate-export-page{width:100%;min-height:0;height:190mm;margin:0;padding:7mm 8mm;box-shadow:none;overflow:hidden}
+ body.printing-estimate #printExport .estimate-export-page{width:100%;min-height:0;height:190mm;margin:0;padding:5mm 6mm;box-shadow:none;overflow:hidden}
 }
 </style>
 </body>
