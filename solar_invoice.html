@@ -3062,33 +3062,59 @@ function clearBillToFields(){
 }
 
 function resetInvoiceForManualConsumer(){
-    // Switching away from an Invoice History edit starts a genuinely new invoice.
-    if(!editingInvoiceId) return;
+    // Every manual-consumer selection starts a clean invoice, whether the
+    // previous form was a saved-invoice edit or an unfinished new invoice.
     editingInvoiceId = null;
+
+    // Reset save/update state.
+    const saveBtn = document.querySelector('[onclick="saveInvoice()"]');
+    if(saveBtn) saveBtn.textContent = "✓ Save Invoice";
+
+    // Remove every previously added invoice item and clear the item-entry form.
     items = [];
     renderItems();
     clearItemForm();
+
+    // Reset invoice identity and date.
+    document.getElementById("invoiceDate").value = todayISO();
+    document.getElementById("invoiceNo").value = "";
+    document.getElementById("financialYear").value = "";
+    document.getElementById("placeSupply").value = "West Bengal";
+
+    // Clear all Bill To / consumer details without changing the selected CCC
+    // or the New / Manual Consumer dropdown choice.
+    clearBillToFields();
+    document.getElementById("customerState").value = "West Bengal";
+    document.getElementById("stateCode").value = "19";
+
+    // Reset all invoice payment options and payment-entry rows.
     setPaymentModeSelection([]);
     document.getElementById("paymentRef").value = "";
     document.getElementById("reverseCharge").value = "No";
-    document.getElementById("invoiceNotes").value = "Goods once sold will be subject to applicable terms and conditions. This is a computer-generated invoice.";
     document.getElementById("showPaymentDetails").checked = false;
+    const paymentDropdown = document.getElementById("paymentModeDropdown");
+    if(paymentDropdown) paymentDropdown.open = false;
     invoicePaymentEntries = [];
     renderInvoicePaymentEntries();
-    document.getElementById("placeSupply").value = "West Bengal";
-    document.getElementById("invoiceNo").value = "";
+
+    // Restore the standard default notes for a fresh invoice.
+    document.getElementById("invoiceNotes").value =
+        "Goods once sold will be subject to applicable terms and conditions. This is a computer-generated invoice.";
+
+    // Generate the next invoice number only after the old edit state is cleared.
     updateInvoiceNo();
-    const saveBtn = document.querySelector('[onclick="saveInvoice()"]');
-    if(saveBtn) saveBtn.textContent = "✓ Save Invoice";
 }
 
 function setManualBillTo(){
     resetInvoiceForManualConsumer();
-    clearBillToFields();
     setBillToFieldsVisible(true);
-    document.getElementById("billToHint").textContent = "✍️ New / Manual Consumer selected — নতুন Consumer-এর তথ্য এখানে লিখুন।";
+    document.getElementById("billToHint").textContent =
+        "✍️ New / Manual Consumer selected — নতুন Consumer-এর তথ্য এখানে লিখুন।";
     ["customerName","customerMobile","customerConsumerId","customerAddress","customerGSTIN","customerState","stateCode"]
-        .forEach(id => { const field=document.getElementById(id); if(field) field.readOnly=false; });
+        .forEach(id => {
+            const field = document.getElementById(id);
+            if(field) field.readOnly = false;
+        });
 }
 
 function findConsumerRecordForInvoice(invoice){
