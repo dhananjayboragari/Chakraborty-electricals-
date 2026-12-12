@@ -863,8 +863,8 @@ function exportIdentity(){
 function exportCell(v){return esc(v===undefined||v===null||v===''?'—':v);}
 function exportTable(items){
   return `<div class="export-half"><table class="export-grid-table"><colgroup>
-    <col style="width:5%"><col style="width:30%"><col style="width:7%"><col style="width:6%">
-    <col style="width:11%"><col style="width:15%"><col style="width:7%"><col style="width:19%">
+    <col style="width:4%"><col style="width:45%"><col style="width:5%"><col style="width:5%">
+    <col style="width:9%"><col style="width:13%"><col style="width:5%"><col style="width:14%">
     </colgroup><thead><tr><th>Sl</th><th>Material Description</th><th>Per</th><th>Qty</th><th>Rate</th><th>Amount</th><th>GST</th><th>Total</th></tr></thead><tbody>${
     items.map(x=>`<tr><td>${x.sl}</td><td class="export-desc">${exportCell(x.description)}</td><td>${exportCell(x.per)}</td><td>${exportCell(x.quantity)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td><td>${x.gst}%</td><td>${money(x.total)}</td></tr>`).join('')
   }</tbody></table></div>`;
@@ -898,7 +898,7 @@ function exportStyles(){return `<style>
 .export-half{flex:0 0 49.5%;width:49.5%;min-width:0;max-width:49.5%;overflow:hidden;box-sizing:border-box}
 .export-grid-table{display:table;border-collapse:collapse;width:100%;max-width:100%;min-width:0;table-layout:fixed;box-sizing:border-box;font-size:7px}
 .export-grid-table th{background:#eaf0f8;color:#263f60;font-size:6.7px;font-weight:700;padding:3px 2px;border:1px solid #b9c8da;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.05;box-sizing:border-box}
-.export-grid-table td{padding:2.5px 2px;border:1px solid #d3dce7;font-size:6.6px;line-height:1.08;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0;box-sizing:border-box}
+.export-grid-table td{padding:2px 2px;border:1px solid #d3dce7;font-size:6.6px;line-height:1.08;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0;box-sizing:border-box}
 .export-grid-table tbody tr:nth-child(even){background:#f6f9fd}
 .export-empty-table{flex:0 0 49.5%;width:49.5%}
 .estimate-export-total{display:flex;justify-content:flex-end;gap:16px;align-items:center;margin-top:9px;padding:7px 10px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:6px;font-size:10px;flex-wrap:wrap}
@@ -1336,7 +1336,7 @@ document.getElementById('appPopup').addEventListener('click', event => {
 <style>
 #printExport{display:none}
 @media print{
- @page{size:A4 landscape;margin:5mm}
+ @page{size:A4 landscape;margin:5mm;}
  html,body{margin:0!important;padding:0!important;width:100%!important}
  body.printing-estimate>*:not(#printExport){display:none!important}
  body.printing-estimate #printExport{display:block!important;width:100%!important}
