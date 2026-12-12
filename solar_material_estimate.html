@@ -461,7 +461,16 @@ async function loadGoodsMaster(){
     const seeded=await getDocs(collection(db,GOODS));
     goodsMaster=seeded.docs.map(d=>({id:d.id,...d.data()}));
   }else{
-    goodsMaster=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.description||'').localeCompare(String(b.description||'')));
+    const loaded=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const unique=new Map();
+    loaded.forEach(g=>{
+      const key=String(g.description||'').trim().replace(/\\s+/g,' ').toLowerCase();
+      if(!key)return;
+      const previous=unique.get(key);
+      const stamp=x=>x?.updatedAt?.seconds||x?.createdAt?.seconds||0;
+      if(!previous||stamp(g)>=stamp(previous))unique.set(key,g);
+    });
+    goodsMaster=[...unique.values()].sort((a,b)=>String(a.description||'').localeCompare(String(b.description||'')));
   }
   renderGoodsOptions();renderGoodsList();
 }
@@ -503,7 +512,7 @@ function displayConsumer(c){
   $('consumerPhoneBox').value=d.phone;
   $('consumerIdBox').value=d.cid;
   $('consumerAddressBox').value=d.addr;
-  $('exportConsumer').innerHTML=`Consumer: ${esc(d.name||'—')}<br>Mobile: ${esc(d.phone||'—')}<br>Consumer ID: ${esc(d.cid||'—')}<br>Address: ${esc(d.addr||'—')}`;
+  $('exportConsumer').innerHTML=`Consumer: ${esc(d.name||'—')}<br>Mobile: ${esc(d.phone||'—')}<br>Consumer ID: ${esc(d.cid||'—')}<br>Address: ${esc(d.addr||'—')}<br>CCC Office: ${esc(getCCC(c)||'—')}`;
 }
 
 function getCCCId(c){return String(c?.cccId||c?.ccc_id||'').trim();}
@@ -643,7 +652,7 @@ function startNewConsumerEstimate(){
   $('consumerInfo').style.display='none';
   $('consumerDetailBoxes').style.display='grid';
   ['consumerNameBox','consumerPhoneBox','consumerIdBox','consumerAddressBox'].forEach(id=>$(id).value='');
-  $('exportConsumer').innerHTML='Consumer: —<br>Mobile: —<br>Consumer ID: —<br>Address: —';
+  $('exportConsumer').innerHTML=`Consumer: —<br>Mobile: —<br>Consumer ID: —<br>Address: —<br>CCC Office: ${esc(cccNameById[$('cccFilter').value]||'—')}`;
   $('rows').replaceChildren();
   const currentGoods=goodsMaster.length?goodsMaster.map(g=>({description:g.description||'',per:g.per||'',quantity:'',rate:num(g.rate),gst:num(g.gst)})):template();
   currentGoods.forEach(addRow);
@@ -741,7 +750,7 @@ function openEstimate(id){
   $('consumerPhoneBox').value=e.mobile||consumerFields(activeConsumer||{}).phone;
   $('consumerIdBox').value=e.consumerNumber||consumerFields(activeConsumer||{}).cid;
   $('consumerAddressBox').value=e.address||consumerFields(activeConsumer||{}).addr;
-  $('exportConsumer').innerHTML=`Consumer: ${esc($('consumerNameBox').value||'—')}<br>Mobile: ${esc($('consumerPhoneBox').value||'—')}<br>Consumer ID: ${esc($('consumerIdBox').value||'—')}<br>Address: ${esc($('consumerAddressBox').value||'—')}`;
+  $('exportConsumer').innerHTML=`Consumer: ${esc($('consumerNameBox').value||'—')}<br>Mobile: ${esc($('consumerPhoneBox').value||'—')}<br>Consumer ID: ${esc($('consumerIdBox').value||'—')}<br>Address: ${esc($('consumerAddressBox').value||'—')}<br>CCC Office: ${esc(e.cccName||e.ccc||getCCC(activeConsumer||{})||'—')}`;
   $('rows').innerHTML='';
   (e.materials||[]).forEach(addRow);
   $('estimateSelect').value=id;
@@ -838,32 +847,82 @@ function restore(){
   say('Original material list restored successfully.','ok');
 }
 
-/* High-resolution image export with white padding around the estimate. */
+/* Shared clean export layout: two compact material columns per page. */
+function exportRows(){
+  return [...$('rows').rows].map((r,i)=>{
+    const qty=r.querySelector('.qty').value,rate=r.querySelector('.rate').value,gst=r.querySelector('.gst').value;
+    const amount=num(qty)*num(rate);
+    return {sl:i+1,description:r.querySelector('.desc').value.trim(),per:r.querySelector('.unit').value.trim(),quantity:qty,rate:num(rate),amount,gst:num(gst),total:amount+(amount*num(gst)/100)};
+  }).filter(x=>x.description||x.per||x.quantity||x.rate);
+}
+function exportIdentity(){
+  return {name:$('consumerNameBox').value.trim()||'—',phone:$('consumerPhoneBox').value.trim()||'—',
+    cid:$('consumerIdBox').value.trim()||'—',address:$('consumerAddressBox').value.trim()||'—',
+    ccc:newConsumerMode?(cccNameById[$('cccFilter').value]||'—'):(getCCC(activeConsumer||{})||'—')};
+}
+function exportCell(v){return esc(v===undefined||v===null||v===''?'—':v);}
+function exportTable(items){
+  return `<table class="export-grid-table"><thead><tr><th>Sl</th><th>Material Description</th><th>Per</th><th>Qty</th><th>Rate</th><th>Amount</th><th>GST</th><th>Total</th></tr></thead><tbody>${
+    items.map(x=>`<tr><td>${x.sl}</td><td class="export-desc">${exportCell(x.description)}</td><td>${exportCell(x.per)}</td><td>${exportCell(x.quantity)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td><td>${x.gst}%</td><td>${money(x.total)}</td></tr>`).join('')
+  }</tbody></table>`;
+}
+function buildExportPages(){
+  const rows=exportRows(),identity=exportIdentity(),sums=calc(),perColumn=12,pageSize=24;
+  const pageCount=Math.max(1,Math.ceil(rows.length/pageSize)),pages=[];
+  for(let p=0;p<pageCount;p++){
+    const chunk=rows.slice(p*pageSize,(p+1)*pageSize);
+    pages.push(`<section class="estimate-export-page">
+      <div class="estimate-export-head"><div class="estimate-export-company">M/S CHAKRABORTY ELECTRICALS</div><div class="estimate-export-subtitle">SOLAR MATERIAL ESTIMATE</div></header>
+      <div class="estimate-export-details"><div><b>Consumer:</b> ${exportCell(identity.name)}</div><div><b>Mobile:</b> ${exportCell(identity.phone)}</div>
+      <div><b>Consumer ID:</b> ${exportCell(identity.cid)}</div><div><b>CCC Office:</b> ${exportCell(identity.ccc)}</div>
+      <div class="estimate-export-address"><b>Address:</b> ${exportCell(identity.address)}</div></div>
+      <div class="estimate-export-columns"><div>${exportTable(chunk.slice(0,perColumn))}</div><div>${exportTable(chunk.slice(perColumn))}</div></div>
+      ${p===pageCount-1?`<div class="estimate-export-total"><span>Material Amount: <b>${money(sums.subtotal)}</b></span><span>GST Total: <b>${money(sums.gstTotal)}</b></span><strong>GRAND TOTAL: ${money(sums.grandTotal)}</strong></div>`:''}
+      <div class="estimate-export-page-no">Page ${p+1} of ${pageCount}</div></section>`);
+  }
+  return pages;
+}
+function exportStyles(){return `<style>
+.estimate-export-page{width:1120px;min-height:790px;padding:34px 38px;background:#fff;color:#17263d;font:12px/1.35 Arial,sans-serif;box-sizing:border-box;position:relative;margin:0 auto 18px;page-break-after:always;break-after:page}
+.estimate-export-page:last-child{page-break-after:auto;break-after:auto}
+.estimate-export-head{text-align:center;border-bottom:3px solid #244f86;padding:0 0 12px;margin-bottom:13px}
+.estimate-export-company{font-size:23px;font-weight:800;letter-spacing:.5px;color:#17365c}
+.estimate-export-subtitle{font-size:12px;font-weight:700;letter-spacing:2px;color:#54708f;margin-top:4px}
+.estimate-export-details{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;padding:11px 14px;margin-bottom:14px;background:#f3f7fc;border:1px solid #d9e3ef;border-radius:8px;font-size:12px}
+.estimate-export-address{grid-column:1/-1}
+.estimate-export-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.export-grid-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:9px}
+.export-grid-table th{background:#eaf0f8;color:#263f60;font-size:8px;text-transform:none;letter-spacing:0;padding:7px 4px;border:1px solid #b9c8da;white-space:normal}
+.export-grid-table td{padding:7px 4px;border:1px solid #d3dce7;font-size:9px;vertical-align:top;overflow-wrap:anywhere}
+.export-grid-table tbody tr:nth-child(even){background:#f8fafd}
+.export-grid-table th:nth-child(1){width:6%}.export-grid-table th:nth-child(2){width:27%}.export-grid-table th:nth-child(3){width:8%}.export-grid-table th:nth-child(4){width:7%}
+.export-grid-table th:nth-child(5){width:12%}.export-grid-table th:nth-child(6){width:14%}.export-grid-table th:nth-child(7){width:8%}.export-grid-table th:nth-child(8){width:18%}
+.estimate-export-total{display:flex;justify-content:flex-end;gap:22px;align-items:center;margin-top:17px;padding:12px 14px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:8px;font-size:12px}
+.estimate-export-total strong{font-size:15px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:15px;right:38px;color:#74849a;font-size:9px}
+</style>`;}
 async function exportImage(type){
   if(!window.html2canvas)throw new Error('Image library did not load; check internet.');
-  const original=$('exportArea');
   let wrapper=null;
   try{
-    wrapper=document.createElement('div');
-    wrapper.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;padding:48px;width:max-content;max-width:1400px;box-sizing:border-box;z-index:-1;';
-    const clone=original.cloneNode(true);
-    clone.style.margin='0';
-    clone.style.background='#fff';
-    clone.style.boxSizing='border-box';
-    const exportConsumer=clone.querySelector('#exportConsumer');if(exportConsumer)exportConsumer.style.display='block';
-    wrapper.appendChild(clone);
-    document.body.appendChild(wrapper);
-    const canvas=await html2canvas(wrapper,{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false});
-    const a=document.createElement('a');
-    a.download='Solar-Material-Estimate-'+(activeConsumer?.consumerId||activeConsumer?.consumerID||activeConsumer?.id||'consumer')+'.'+type;
-    a.href=canvas.toDataURL(type==='jpg'?'image/jpeg':'image/png',0.98);
-    a.click();
-    say('Image exported successfully.','ok');
-  }catch(e){
-    say('Image export failed: '+e.message,'err');
-  }finally{
-    if(wrapper&&wrapper.parentNode)wrapper.parentNode.removeChild(wrapper);
-  }
+    const pages=buildExportPages();
+    for(let i=0;i<pages.length;i++){
+      wrapper=document.createElement('div');wrapper.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;padding:0;width:1120px;z-index:-1;';
+      wrapper.innerHTML=exportStyles()+pages[i];document.body.appendChild(wrapper);
+      const canvas=await html2canvas(wrapper.querySelector('.estimate-export-page'),{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      const a=document.createElement('a'),identity=exportIdentity(),safeName=(identity.cid!=='—'?identity.cid:identity.name).replace(/[^a-z0-9_-]+/gi,'-').slice(0,45)||'consumer';
+      a.download=`Solar-Material-Estimate-${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`;
+      a.href=canvas.toDataURL(type==='jpg'?'image/jpeg':'image/png',0.96);a.click();
+      wrapper.remove();wrapper=null;await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    say(`${type.toUpperCase()} export completed in ${pages.length} page${pages.length===1?'':'s'}.`,'ok');
+  }catch(e){say('Image export failed: '+e.message,'err');}
+  finally{if(wrapper?.parentNode)wrapper.remove();}
+}
+function printEstimate(){
+  const host=$('printExport');host.innerHTML=exportStyles()+buildExportPages().join('');
+  document.body.classList.add('printing-estimate');
+  const cleanup=()=>{document.body.classList.remove('printing-estimate');host.innerHTML='';window.removeEventListener('afterprint',cleanup);};
+  window.addEventListener('afterprint',cleanup);window.print();setTimeout(cleanup,1200);
 }
 
  $('consumerSearch').addEventListener('input',()=>{   renderConsumerOptions();    const q=$('consumerSearch').value.trim().toLowerCase();   if(!q) return;    const matches=consumers.filter(c=>{     const name=String(       c.consumerName||c.name||c.customerName||       c.consumer_name||c.customer_name||''     ).trim().toLowerCase();      const id=String(       c.consumerId||c.consumerID||c.customerId||       c.consumerNo||c.consumerNumber||c.consumer_id||       c.customer_id||c.beneficiaryId||''     ).trim().toLowerCase();      return name===q || id===q;   });    if(matches.length===1){     $('consumerSelect').value=matches[0].id;     $('consumerSelect').dispatchEvent(new Event('change'));   } });
@@ -890,7 +949,7 @@ document.addEventListener('keydown',event=>{
 });
 
 ['consumerNameBox','consumerPhoneBox','consumerIdBox','consumerAddressBox'].forEach(id=>$(id).addEventListener('input',()=>{
-  $('exportConsumer').innerHTML=`Consumer: ${esc($('consumerNameBox').value||'—')}<br>Mobile: ${esc($('consumerPhoneBox').value||'—')}<br>Consumer ID: ${esc($('consumerIdBox').value||'—')}<br>Address: ${esc($('consumerAddressBox').value||'—')}`;
+  $('exportConsumer').innerHTML=`Consumer: ${esc($('consumerNameBox').value||'—')}<br>Mobile: ${esc($('consumerPhoneBox').value||'—')}<br>Consumer ID: ${esc($('consumerIdBox').value||'—')}<br>Address: ${esc($('consumerAddressBox').value||'—')}<br>CCC Office: ${esc(e.cccName||e.ccc||getCCC(activeConsumer||{})||'—')}`;
 }));
 
 $('cccFilter').addEventListener('change',()=>{if(newConsumerMode)return;renderConsumerOptions();$('consumerSelect').value='';displayConsumer(null);activeConsumer=null;activeId=null;estimates=[];$('estimateSelect').innerHTML='<option value="">Select a consumer first</option>';$('rows').replaceChildren();setMode(false);calc();});
@@ -911,7 +970,7 @@ $('estimateSearch').addEventListener('input',renderSaved);
 $('savedCCCFilter').addEventListener('change',renderSaved);
 $('jpgBtn').addEventListener('click',()=>exportImage('jpg'));
 $('pngBtn').addEventListener('click',()=>exportImage('png'));
-$('pdfBtn').addEventListener('click',()=>window.print());
+$('pdfBtn').addEventListener('click',printEstimate);
 $('logoutBtn').addEventListener('click',async()=>{
   await signOut(auth);
   location.href='index.html';
@@ -1266,6 +1325,16 @@ document.getElementById('appPopup').addEventListener('click', event => {
 }
 </style>
 
+<div id="printExport" aria-hidden="true"></div>
+<style>
+#printExport{display:none}
+@media print{
+ @page{size:A4 landscape;margin:8mm}
+ body.printing-estimate>*:not(#printExport){display:none!important}
+ body.printing-estimate #printExport{display:block!important}
+ body.printing-estimate #printExport .estimate-export-page{width:100%;min-height:0;height:190mm;margin:0;padding:7mm 8mm;box-shadow:none;overflow:hidden}
+}
+</style>
 </body>
 </html>
 
