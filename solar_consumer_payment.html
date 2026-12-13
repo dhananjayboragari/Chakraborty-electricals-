@@ -1762,6 +1762,7 @@ import {
     collection,
     addDoc,
     getDocs,
+    getDoc,
     doc,
     updateDoc,
     deleteDoc,
@@ -1810,6 +1811,19 @@ const COLLECTION =
 
 let consumers = [];
 let currentUser = null;
+const ADMIN_EMAIL = "dhananjayboragari@gmail.com";
+let isAdmin = false;
+let currentPermissions = { view:false, add:false, edit:false, delete:false };
+
+function can(action){
+    return isAdmin || currentPermissions[action] === true;
+}
+
+function requirePermission(action){
+    if(can(action)) return true;
+    toast("আপনার এই কাজের অনুমতি নেই", "error");
+    return false;
+}
 
 
 /* ================= HELPERS ================= */
@@ -1859,10 +1873,37 @@ onAuthStateChanged(
         }
 
         currentUser = user;
+        isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
+        currentPermissions = { view:false, add:false, edit:false, delete:false };
 
-        $("userEmail").textContent =
-            user.email || "Logged in";
+        if(!isAdmin){
+            try{
+                const profileSnap = await getDoc(doc(db, "users", user.uid));
+                const profile = profileSnap.exists() ? profileSnap.data() : {};
+                if(String(profile.role || "").toLowerCase() === "admin") isAdmin = true;
+                const perms = profile.pagePermissions?.solar_consumer_payment
+                    || profile.solarPagePermissions?.solar_consumer_payment
+                    || {};
+                currentPermissions = {
+                    view: perms.view === true,
+                    add: perms.add === true,
+                    edit: perms.edit === true,
+                    delete: perms.delete === true
+                };
+            }catch(permissionError){
+                console.error("Permission load failed:", permissionError);
+            }
+        }
 
+        $("userEmail").textContent = user.email || "Logged in";
+        $("addBtn").style.display = can("add") ? "inline-flex" : "none";
+        if(!can("view")){
+            toast("এই পেজ দেখার অনুমতি আপনার নেই", "error");
+            $("consumerTable").innerHTML = "";
+            $("emptyState").textContent = "আপনার View permission নেই";
+            $("emptyState").style.display = "block";
+            return;
+        }
         await loadConsumers();
 
     }
@@ -2209,34 +2250,9 @@ function render(){
 
             <td data-label="Action">
 
-                <button
-                    class="action-btn"
-                    onclick="
-                        window.viewConsumer('${c.id}')
-                    "
-                >
-                    👁
-                </button>
-
-
-                <button
-                    class="action-btn"
-                    onclick="
-                        window.editConsumer('${c.id}')
-                    "
-                >
-                    ✏
-                </button>
-
-
-                <button
-                    class="action-btn delete"
-                    onclick="
-                        window.deleteConsumer('${c.id}')
-                    "
-                >
-                    🗑
-                </button>
+                ${can("view") ? `<button class="action-btn" onclick="window.viewConsumer('${c.id}')">👁</button>` : ""}
+                ${can("edit") ? `<button class="action-btn" onclick="window.editConsumer('${c.id}')">✏</button>` : ""}
+                ${can("delete") ? `<button class="action-btn delete" onclick="window.deleteConsumer('${c.id}')">🗑</button>` : ""}
 
             </td>
 
@@ -2458,6 +2474,7 @@ function calculatePercentages(){
 
 $("addBtn").onclick = () => {
 
+    if(!requirePermission("add")) return;
     resetForm();
 
     $("modalTitle").textContent =
@@ -2497,6 +2514,9 @@ function resetForm(){
 
 $("saveBtn").onclick =
 async () => {
+
+    const editing = !!$("editId").value;
+    if(!requirePermission(editing ? "edit" : "add")) return;
 
     const form =
         $("consumerForm");
@@ -2757,6 +2777,7 @@ async () => {
 window.editConsumer =
 function(id){
 
+    if(!requirePermission("edit")) return;
     const c =
         consumers.find(
             x => x.id === id
@@ -2903,6 +2924,7 @@ function(id){
 window.viewConsumer =
 function(id){
 
+    if(!requirePermission("view")) return;
     const c =
         consumers.find(
             x => x.id === id
@@ -3321,6 +3343,7 @@ function milestone(
 window.deleteConsumer =
 async function(id){
 
+    if(!requirePermission("delete")) return;
     const c =
         consumers.find(
             x => x.id === id
