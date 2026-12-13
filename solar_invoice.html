@@ -2621,6 +2621,82 @@ let billToConsumers = [];
 let invoicePaymentEntries = [];
 let billToCCCs = [];
 
+// ==============================
+// SOLAR INVOICE PAGE PERMISSIONS
+// ==============================
+const ADMIN_EMAIL = "dhananjayboragari@gmail.com";
+const INVOICE_PAGE_KEY = "solar_invoice";
+let currentUser = null;
+let currentUserProfile = {};
+let isAdmin = false;
+let invoicePermissions = {view:false, add:false, edit:false};
+let allowedCCCIds = [];
+
+function hasInvoicePermission(action){
+    return isAdmin || invoicePermissions[action] === true;
+}
+
+function getUserPagePermissions(profile){
+    return profile?.pagePermissions || profile?.solarPagePermissions ||
+        profile?.page_permissions || profile?.permissions?.pagePermissions || {};
+}
+
+function getUserCCCIds(profile){
+    const value = profile?.cccPermissions ?? profile?.ccc_permissions ?? [];
+    return Array.isArray(value) ? value.map(v=>String(v)) : [];
+}
+
+async function loadInvoiceUserPermissions(user){
+    currentUser = user || null;
+    isAdmin = !!user && String(user.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    currentUserProfile = {};
+    if(user){
+        const profileSnap = await db.collection('users').doc(user.uid).get();
+        currentUserProfile = profileSnap.exists ? (profileSnap.data() || {}) : {};
+    }
+    const pageMap = getUserPagePermissions(currentUserProfile);
+    const page = pageMap?.[INVOICE_PAGE_KEY] || {};
+    invoicePermissions = {
+        view: isAdmin || page.view === true,
+        add: isAdmin || page.add === true,
+        edit: isAdmin || page.edit === true
+    };
+    allowedCCCIds = isAdmin ? [] : getUserCCCIds(currentUserProfile);
+    applyInvoicePermissionsToUI();
+}
+
+function applyInvoicePermissionsToUI(){
+    const navButtons = [...document.querySelectorAll('.nav button')];
+    const navFor = id => navButtons.find(b => (b.getAttribute('onclick') || '').includes(id));
+    const invoiceNav = navFor('invoiceSection');
+    const productsNav = navFor('productsSection');
+    const historyNav = navFor('historySection');
+    const settingsNav = navFor('settingsSection');
+    if(invoiceNav) invoiceNav.style.display = (hasInvoicePermission('add') || hasInvoicePermission('edit')) ? '' : 'none';
+    if(historyNav) historyNav.style.display = hasInvoicePermission('view') ? '' : 'none';
+    if(settingsNav) settingsNav.style.display = isAdmin ? '' : 'none';
+    if(productsNav) productsNav.style.display = hasInvoicePermission('view') ? '' : 'none';
+
+    const productForm = document.querySelector('#productsSection .card .grid');
+    if(productForm) productForm.style.display = isAdmin ? '' : 'none';
+    const saveInvoiceBtn = document.querySelector('[onclick="saveInvoice()"]');
+    const newInvoiceBtn = document.querySelector('[onclick="newInvoice()"]');
+    if(saveInvoiceBtn) saveInvoiceBtn.style.display = (hasInvoicePermission('add') || hasInvoicePermission('edit')) ? '' : 'none';
+    if(newInvoiceBtn) newInvoiceBtn.style.display = hasInvoicePermission('add') ? '' : 'none';
+
+    const settingsSave = document.querySelector('[onclick="saveSettings()"]');
+    if(settingsSave) settingsSave.style.display = isAdmin ? '' : 'none';
+    const clearAll = document.querySelector('[onclick="clearAllData()"]');
+    if(clearAll) clearAll.style.display = isAdmin ? '' : 'none';
+}
+
+function invoiceCCCAllowed(invoice){
+    if(isAdmin) return true;
+    const customer = invoice?.customer || {};
+    const cccId = String(customer.cccId || '').trim();
+    return !!cccId && allowedCCCIds.includes(cccId);
+}
+
 // Multi-select Invoice Payment Mode dropdown
 function addPaymentModeOption(mode){
     const value = String(mode || "").trim();
@@ -2825,15 +2901,21 @@ function showToast(msg){
 
 
 async function loadInvoices(){
-
-    const snap = await db
-        .collection("solar_invoice")
-        .get();
-
-    invoices = snap.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-    }));
+    let docs = [];
+    if(isAdmin){
+        const snap = await db.collection("solar_invoice").get();
+        docs = snap.docs;
+    }else{
+        if(!allowedCCCIds.length){ invoices = []; return; }
+        for(let i=0;i<allowedCCCIds.length;i+=30){
+            const chunk = allowedCCCIds.slice(i,i+30);
+            const snap = await db.collection("solar_invoice")
+                .where("customer.cccId", "in", chunk).get();
+            docs.push(...snap.docs);
+        }
+    }
+    invoices = docs.map(doc => ({id:doc.id, ...doc.data()}));
+    if(!isAdmin) invoices = invoices.filter(invoiceCCCAllowed);
 }
 
 
@@ -2896,6 +2978,18 @@ async function loadAllFirebaseData(){
 
 
 function showSection(id,btn){
+    if(id === "invoiceSection" && !(hasInvoicePermission("add") || hasInvoicePermission("edit"))){
+        showToast("আপনার Invoice Add/Edit Permission নেই।"); return;
+    }
+    if(id === "historySection" && !hasInvoicePermission("view")){
+        showToast("আপনার Invoice View Permission নেই।"); return;
+    }
+    if(id === "productsSection" && !hasInvoicePermission("view")){
+        showToast("আপনার Permission নেই।"); return;
+    }
+    if(id === "settingsSection" && !isAdmin){
+        showToast("শুধু Admin Settings পরিবর্তন করতে পারবেন।"); return;
+    }
 
     document
         .querySelectorAll(".section")
@@ -2965,32 +3059,58 @@ function updateInvoiceNo(){
 /* ================= BILL TO: SOLAR CONSUMER DIRECTORY ================= */
 async function loadBillToDirectory(){
     try{
-        const [consumerSnap, cccSnap] = await Promise.all([
-            db.collection("solar_consumer_payment").get(),
-            db.collection("solar_ccc_settings").get()
-        ]);
-        billToConsumers = consumerSnap.docs.map(d => ({id:d.id, ...d.data()}));
-        billToCCCs = cccSnap.docs.map(d => ({id:d.id, ...d.data()}))
+        let cccDocs = [];
+        if(isAdmin){
+            const cccSnap = await db.collection("solar_ccc_settings").get();
+            cccDocs = cccSnap.docs;
+        }else{
+            for(const id of allowedCCCIds){
+                const snap = await db.collection("solar_ccc_settings").doc(id).get();
+                if(snap.exists) cccDocs.push(snap);
+            }
+        }
+        billToCCCs = cccDocs.map(d=>({id:d.id,...d.data()}))
             .sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+
+        let consumerDocs = [];
+        if(isAdmin){
+            const consumerSnap = await db.collection("solar_consumer_payment").get();
+            consumerDocs = consumerSnap.docs;
+        }else if(allowedCCCIds.length){
+            // Query only CCCs assigned to this sub-user. Firestore Rules must
+            // also permit solar_invoice viewers to read these assigned consumers.
+            for(let i=0;i<allowedCCCIds.length;i+=30){
+                const chunk = allowedCCCIds.slice(i,i+30);
+                const snap = await db.collection("solar_consumer_payment")
+                    .where("cccId", "in", chunk).get();
+                consumerDocs.push(...snap.docs);
+            }
+        }
+        billToConsumers = consumerDocs.map(d=>({id:d.id,...d.data()}));
+
         const cccSelect = document.getElementById("billToCCC");
         const previousCCC = cccSelect.value;
         cccSelect.innerHTML = '<option value="">All CCC / Select CCC</option>';
-        billToCCCs.forEach(c => {
-            const option = document.createElement("option");
-            option.value = c.id;
-            option.textContent = (c.name || "Unnamed CCC") + (c.code ? " ("+c.code+")" : "");
+        billToCCCs.forEach(c=>{
+            const option=document.createElement("option");
+            option.value=c.id;
+            option.textContent=(c.name||"Unnamed CCC")+(c.code?" ("+c.code+")":"");
             cccSelect.appendChild(option);
         });
-        if ([...cccSelect.options].some(o=>o.value===previousCCC)) cccSelect.value=previousCCC;
+        if([...cccSelect.options].some(o=>o.value===previousCCC)) cccSelect.value=previousCCC;
+        else if(!isAdmin && allowedCCCIds.length===1) cccSelect.value=allowedCCCIds[0];
         filterBillToConsumers();
-    } catch(error) {
-        console.error("Bill To consumer directory load failed:", error);
-        showToast("Consumer directory load failed: " + (error.message || error));
+    }catch(error){
+        console.error("Bill To consumer directory load failed:",error);
+        showToast("Consumer directory load failed: "+(error.code||error.message||error));
     }
 }
 
 function filterBillToConsumers(){
     const cccId = document.getElementById("billToCCC").value;
+    if(!isAdmin && cccId && !allowedCCCIds.includes(cccId)){
+        document.getElementById("billToCCC").value = allowedCCCIds[0] || "";
+    }
     const select = document.getElementById("billToConsumer");
     const previous = select.value;
 
@@ -3223,26 +3343,29 @@ function selectBillToConsumer(){
 }
 
 async function init(){
-
-    document.getElementById(
-        "invoiceDate"
-    ).value = todayISO();
-
-    auth.onAuthStateChanged(async (user) => {
-
+    document.getElementById("invoiceDate").value = todayISO();
+    auth.onAuthStateChanged(async user=>{
         if(!user){
             showToast("Please login first");
             return;
         }
-
-        console.log("Logged in:", user.email);
-
-        await loadAllFirebaseData();
-        await loadBillToDirectory();
-
+        try{
+            await loadInvoiceUserPermissions(user);
+            if(!hasInvoicePermission("view")){
+                showToast("আপনার Solar Invoice Page View Permission নেই।");
+                document.querySelectorAll(".nav button").forEach(b=>b.style.display="none");
+                return;
+            }
+            console.log("Logged in:",user.email);
+            await loadAllFirebaseData();
+            await loadBillToDirectory();
+            refreshAll();
+        }catch(error){
+            console.error("Invoice permission/profile load failed:",error);
+            showToast("Permission/Profile load failed: "+(error.code||error.message||error));
+        }
     });
-
-  }
+}
 
 
 function applySettings(){
@@ -3330,6 +3453,7 @@ document.getElementById(
 
 
 async function saveSettings(){
+    if(!isAdmin){ showToast("শুধু Admin Business Settings পরিবর্তন করতে পারবেন।"); return; }
     settings = {
         name: document.getElementById("setName").value.trim(),
         gst: document.getElementById("setGST").value.trim(),
@@ -3391,6 +3515,7 @@ function clearProductForm() {
 
 
   function editProduct(id) {
+    if(!isAdmin){ showToast("শুধু Admin Product Edit করতে পারবেন।"); return; }
 
     const product = products.find(p => p.id === id);
 
@@ -3426,6 +3551,7 @@ function clearProductForm() {
 }
 
 async function deleteProduct(id){
+    if(!isAdmin){ showToast("শুধু Admin Product Delete করতে পারবেন।"); return; }
     if(!confirm("Delete this product?")) return;
 
     try{
@@ -3486,21 +3612,8 @@ function renderProducts(){
                 <td>${esc(p.desc)}</td>
 
                 <td>
-                <button class="btn btn-primary"
-style="padding:6px 9px"
-onclick="editProduct('${p.id}')">
-Edit
-</button>
-
-                    <button
-                    class="btn btn-danger"
-                    style="padding:6px 9px"
-                    onclick="deleteProduct('${p.id}')">
-
-                    Delete
-
-                    </button>
-
+                ${isAdmin ? `<button class="btn btn-primary" style="padding:6px 9px" onclick="editProduct('${p.id}')">Edit</button>
+                    <button class="btn btn-danger" style="padding:6px 9px" onclick="deleteProduct('${p.id}')">Delete</button>` : '<span class="muted">View only</span>'}
                 </td>
 
             </tr>
@@ -4156,8 +4269,16 @@ function getForm(){
 
 
 async function saveInvoice(){
+    if(editingInvoiceId){
+        if(!hasInvoicePermission("edit")){ showToast("আপনার Invoice Edit Permission নেই।"); return; }
+    }else if(!hasInvoicePermission("add")){
+        showToast("আপনার Invoice Add Permission নেই।"); return;
+    }
 
     const f = getForm();
+    if(!isAdmin && (!f.customer.cccId || !allowedCCCIds.includes(String(f.customer.cccId)))){
+        showToast("আপনার অনুমোদিত CCC নির্বাচন করুন।"); return;
+    }
 
     if(!f.customer.name){
         showToast("Consumer name is required");
@@ -4266,6 +4387,7 @@ return;
 
 
   function editInvoice(id){
+    if(!hasInvoicePermission("edit")){ showToast("আপনার Invoice Edit Permission নেই।"); return; }
 
     const invoice =
         invoices.find(
@@ -4275,6 +4397,9 @@ return;
     if(!invoice){
         showToast("Invoice not found");
         return;
+    }
+    if(!invoiceCCCAllowed(invoice)){
+        showToast("এই Invoice আপনার অনুমোদিত CCC-এর নয়।"); return;
     }
 
     /* =========================
@@ -4446,6 +4571,7 @@ document.getElementById("sellerTAN").value =
 }
 
 function newInvoice(){
+    if(!hasInvoicePermission("add")){ showToast("আপনার নতুন Invoice Add Permission নেই।"); return; }
 
     // Edit mode বন্ধ
     editingInvoiceId = null;
@@ -6886,8 +7012,8 @@ function renderHistory(){
           <td class="num">${money(x.totals?.total || 0)}</td>
           <td>
             <button class="btn btn-primary" style="padding:6px 9px" onclick="viewSaved('${String(x.no || "").replace(/'/g,"\\'")}')">View</button>
-            <button class="btn btn-primary" style="padding:5px 8px" onclick="editInvoice('${String(x.id || "").replace(/'/g,"\\'")}')">Edit</button>
-            <button class="btn btn-danger" style="padding:6px 9px" onclick="deleteInvoice('${String(x.no || "").replace(/'/g,"\\'")}')">Delete</button>
+            ${hasInvoicePermission("edit") ? `<button class="btn btn-primary" style="padding:5px 8px" onclick="editInvoice('${String(x.id || "").replace(/'/g,"\\'")}')">Edit</button>` : ''}
+            ${isAdmin ? `<button class="btn btn-danger" style="padding:6px 9px" onclick="deleteInvoice('${String(x.no || "").replace(/'/g,"\\'")}')">Delete</button>` : ''}
           </td>
         </tr>`;
     }).join("");
@@ -6905,7 +7031,7 @@ function viewSaved(no){
     if(!x) return;
 
     previewInvoiceId = x.id;
-    document.getElementById("previewEditBtn").style.display = "inline-block";
+    document.getElementById("previewEditBtn").style.display = hasInvoicePermission("edit") ? "inline-block" : "none";
 
     // Preview always uses the payment entries saved inside this invoice.
     const invoiceForPreview = x;
@@ -6924,6 +7050,7 @@ function viewSaved(no){
 
 
 function editPreviewInvoice(){
+    if(!hasInvoicePermission("edit")){ showToast("আপনার Invoice Edit Permission নেই।"); return; }
     if(!previewInvoiceId){
         showToast("This invoice is not saved yet");
         return;
@@ -6937,6 +7064,7 @@ function editPreviewInvoice(){
 
 
 async function deleteInvoice(no){
+    if(!isAdmin){ showToast("শুধু Admin Invoice Delete করতে পারবেন।"); return; }
     if(!confirm("Delete this invoice record?")) return;
 
     try{
@@ -7066,6 +7194,7 @@ function exportData(){
 
 
 async function clearAllData(){
+    if(!isAdmin){ showToast("শুধু Admin সব Data Delete করতে পারবেন।"); return; }
     if(!confirm("Delete all products and invoices from Firebase?")) return;
 
     try{
@@ -7133,6 +7262,7 @@ window.addEventListener(
 
 
   async function saveProduct() {
+    if(!isAdmin){ showToast("শুধু Admin Product Add/Edit করতে পারবেন।"); return; }
 
     const name = document.getElementById("pName").value.trim();
     const hsn = document.getElementById("pHSN").value.trim();
