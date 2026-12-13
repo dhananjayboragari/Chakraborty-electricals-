@@ -207,7 +207,7 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
   <div class="welcome">
     <div><div class="eyebrow">Estimate workspace</div><h1>Solar Material Estimate</h1><div class="muted">Default material list is pre-filled. Change quantities; edit, add or remove items whenever needed.</div></div>
     <div class="actions no-print">
-      <button class="goods-settings-action" id="goodsSettingsBtn"><span class="goods-settings-icon">⚙</span><span>Goods Settings</span><span class="goods-settings-arrow">›</span></button>
+      <button class="goods-settings-action" id="goodsSettingsBtn" style="display:none"><span class="goods-settings-icon">⚙</span><span>Goods Settings</span><span class="goods-settings-arrow">›</span></button>
     </div>
   </div>
   <div class="cards">
@@ -1093,12 +1093,12 @@ document.addEventListener('keydown',event=>{
 
 $('cccFilter').addEventListener('change',()=>{if(newConsumerMode)return;renderConsumerOptions();$('consumerSelect').value='';displayConsumer(null);activeConsumer=null;activeId=null;estimates=[];$('estimateSelect').innerHTML='<option value="">Select a consumer first</option>';$('rows').replaceChildren();setMode(false);calc();});
 $('estimateSelect').addEventListener('change',()=>{const id=$('estimateSelect').value;if(id)openEstimate(id);});
-$('goodsSettingsBtn').addEventListener('click',()=>{if(!isAdmin&&!can('add')&&!can('edit')){say('Goods Settings ব্যবহারের Permission আপনার নেই।','err');return;}openGoodsSettings();});
+$('goodsSettingsBtn').addEventListener('click',()=>{if(!isAdmin){say('শুধু Admin Goods Settings ব্যবহার করতে পারবেন।','err');return;}openGoodsSettings();});
 $('closeGoodsModal').addEventListener('click',closeGoodsSettings);
 // Intentionally do not close the Goods Settings modal on outside clicks.
   // It closes only when the user presses the ✕ Close button.
   $('goodsModal').addEventListener('click',e=>{e.stopPropagation();});
-$('goodsForm').addEventListener('submit',event=>{if(editingGoodsId?!can('edit'):!can('add')){event.preventDefault();say('Goods পরিবর্তনের Permission আপনার নেই।','err');return;}saveGoods(event);});
+$('goodsForm').addEventListener('submit',event=>{if(!isAdmin){event.preventDefault();say('শুধু Admin Goods Settings পরিবর্তন করতে পারবেন।','err');return;}saveGoods(event);});
 $('goodsSearch').addEventListener('input',renderGoodsList);
 $('addRowBtn').addEventListener('click',()=>{if(!requirePermission(activeId?'edit':'add'))return;addRow();applyEditorAccess();});
 $('saveBtn').addEventListener('click',saveEstimate);
@@ -1143,7 +1143,7 @@ onAuthStateChanged(auth,async u=>{
     }
     if(!can('view')){say('Solar Material Estimate পেজের View Permission আপনার নেই।','err');$('goodsSettingsBtn').style.display='none';setTimeout(()=>location.href='home.html',1400);return;}
     // Goods Master editing and deletion remain Admin-only; sub-users can still use the loaded goods list.
-    $('goodsSettingsBtn').style.display=(isAdmin||can('add')||can('edit'))?'':'none';
+    $('goodsSettingsBtn').style.display=isAdmin?'':'none';
     await loadCCCs();
     await loadConsumers();
     // Load the Firebase Goods Master BEFORE building the first Material List.
