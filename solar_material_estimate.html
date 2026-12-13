@@ -585,23 +585,43 @@ function renderConsumerOptions(){
 
 async function loadConsumers(){
   let docs=[];
-  if(isAdmin){
-    const snap=await getDocs(collection(db,C));
-    docs=snap.docs;
-  }else{
-    if(!cccPermissions.length){consumers=[];$('consumerCount').textContent='0';renderConsumerOptions();await loadAllEstimates();return;}
-    // Firestore Rules are not filters: constrain each query to CCC IDs assigned to this sub-user.
-    for(let i=0;i<cccPermissions.length;i+=30){
-      const ids=cccPermissions.slice(i,i+30);
-      const q=query(collection(db,C),where('cccId','in',ids));
-      const snap=await getDocs(q);docs.push(...snap.docs);
+  try{
+    if(isAdmin){
+      const snap=await getDocs(collection(db,C));
+      docs=snap.docs;
+    }else{
+      // Use the exact CCC document IDs saved by permission.html in users/{uid}.cccPermissions.
+      const ids=[...new Set((cccPermissions||[]).map(x=>String(x||'').trim()).filter(Boolean))];
+      if(!ids.length){
+        consumers=[];$('consumerCount').textContent='0';
+        renderCCCOptions();renderConsumerOptions();
+        await loadAllEstimates();
+        say('এই Sub-user-এর জন্য কোনো CCC Permission দেওয়া নেই। Permission পেজে CCC নির্বাচন করে Save করুন।','err');
+        return;
+      }
+      // Firestore Rules are not filters. Each query is restricted to assigned CCC IDs.
+      for(let i=0;i<ids.length;i+=30){
+        const group=ids.slice(i,i+30);
+        const q=query(collection(db,C),where('cccId','in',group));
+        const snap=await getDocs(q);
+        docs.push(...snap.docs);
+      }
     }
+    const unique=new Map();
+    docs.forEach(d=>unique.set(d.id,{id:d.id,...d.data()}));
+    consumers=[...unique.values()].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    $('consumerCount').textContent=consumers.length;
+    renderCCCOptions();renderConsumerOptions();
+    await loadAllEstimates();
+    if(!isAdmin && consumers.length===0){
+      say('আপনার অনুমোদিত CCC-তে Consumer পাওয়া যায়নি। Consumer-এর cccId এবং Permission-এর CCC ID একই কি না পরীক্ষা করুন।','err');
+    }
+  }catch(error){
+    console.error('Consumer data query failed:',error);
+    consumers=[];$('consumerCount').textContent='0';
+    renderCCCOptions();renderConsumerOptions();
+    throw new Error('Consumer data load failed ('+(error.code||'unknown')+'): '+(error.message||error));
   }
-  const unique=new Map();docs.forEach(d=>unique.set(d.id,{id:d.id,...d.data()}));
-  consumers=[...unique.values()].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-  $('consumerCount').textContent=consumers.length;
-  renderCCCOptions();renderConsumerOptions();
-  await loadAllEstimates();
 }
 async function loadAllEstimates(){
   allEstimates=[];
@@ -1106,10 +1126,20 @@ onAuthStateChanged(auth,async u=>{
       const profileSnap=await getDoc(doc(db,'users',u.uid));
       if(!profileSnap.exists())throw new Error('users/'+u.uid+' profile পাওয়া যায়নি।');
       const profile=profileSnap.data()||{};
-      const pages=profile.pagePermissions||profile.solarPagePermissions||{};
+      const pages=profile.pagePermissions||profile.solarPagePermissions||profile.page_permissions||profile.permissions?.pagePermissions||{};
       const page=pages[PAGE_KEY]||{};
-      pagePermissions={view:page.view===true,add:page.add===true,edit:page.edit===true,delete:page.delete===true};
-      cccPermissions=Array.isArray(profile.cccPermissions)?profile.cccPermissions.filter(id=>typeof id==='string'&&id.trim()):[];
+      const allowed=profile.cccPermissions||profile.ccc_permissions||[];
+      pagePermissions={
+        view:page.view===true||page.view===1||page.view==='true',
+        add:page.add===true||page.add===1||page.add==='true',
+        edit:page.edit===true||page.edit===1||page.edit==='true',
+        delete:page.delete===true||page.delete===1||page.delete==='true'
+      };
+      cccPermissions=Array.isArray(allowed)?[...new Set(allowed.map(item=>{
+        if(typeof item==='string')return item.trim();
+        if(item&&typeof item==='object')return String(item.id||item.cccId||item.value||'').trim();
+        return '';
+      }).filter(Boolean))]:[];
     }
     if(!can('view')){say('Solar Material Estimate পেজের View Permission আপনার নেই।','err');$('goodsSettingsBtn').style.display='none';setTimeout(()=>location.href='home.html',1400);return;}
     // Goods Master editing and deletion remain Admin-only; sub-users can still use the loaded goods list.
