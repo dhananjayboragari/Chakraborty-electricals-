@@ -1106,21 +1106,21 @@ body.menu-open .menu-backdrop{display:block}
 
             <div class="menu-grid">
 
-                <button class="menu-card"
+                <button class="menu-card" data-workspace="payment"
                         onclick="selectPage('payment')">
                     <div class="menu-icon icon-green">💳</div>
                     <strong>Consumer Payment</strong>
                     <small>Manage consumer payments</small>
                 </button>
 
-                <button class="menu-card"
+                <button class="menu-card" data-workspace="estimate"
                         onclick="selectPage('estimate')">
                     <div class="menu-icon icon-blue">📦</div>
                     <strong>Material Estimate</strong>
                     <small>Material and project costing</small>
                 </button>
 
-                <button class="menu-card wide"
+                <button class="menu-card wide" data-workspace="invoice"
                         onclick="selectPage('invoice')">
                     <div class="menu-icon icon-orange">🧾</div>
                     <div>
@@ -1301,6 +1301,20 @@ const triggerText = document.getElementById("triggerText");
 const homeBtn = document.getElementById("homeBtn");
 
 let currentPage = "home";
+let allowedWorkspaces = new Set();
+
+// Firebase permission loader calls this after checking the signed-in user.
+window.setWorkspacePermissions = function(workspaces){
+    allowedWorkspaces = new Set(workspaces || []);
+    document.querySelectorAll("[data-workspace]").forEach(card=>{
+        card.style.display = allowedWorkspaces.has(card.dataset.workspace) ? "" : "none";
+    });
+    const hasWorkspace = allowedWorkspaces.size > 0;
+    dropTrigger.disabled = !hasWorkspace;
+    dropTrigger.style.opacity = hasWorkspace ? "1" : ".55";
+    dropTrigger.style.cursor = hasWorkspace ? "pointer" : "not-allowed";
+    if(!hasWorkspace) closeMenu();
+};
 
 
 /* DROPDOWN OPEN/CLOSE */
@@ -1338,6 +1352,10 @@ function selectPage(page){
 function showPage(page){
 
     if(!pages[page]) return;
+    if(page !== "home" && !allowedWorkspaces.has(page)){
+        closeMenu();
+        return;
+    }
 
     // Hide all pages
     Object.keys(pages).forEach(key=>{
@@ -1428,6 +1446,69 @@ document.addEventListener("keydown",function(event){
 
 showPage("home");
 
+</script>
+
+
+<!-- FIREBASE PAGE PERMISSION CHECK: reads the same users/{uid}.pagePermissions
+     document saved by permission.html. Admin sees all three workspaces. -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBzsxNsxx3RwN94Sxxz_dXRQwMbll6Cg10",
+    authDomain: "chakraborty-ele-login.firebaseapp.com",
+    projectId: "chakraborty-ele-login",
+    appId: "1:414542805581:web:cfd13593767abbb51cba04"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const ADMIN_EMAIL = "dhananjayboragari@gmail.com";
+const PAGE_TO_WORKSPACE = {
+    solar_consumer_payment: "payment",
+    solar_material_estimate: "estimate",
+    solar_invoice: "invoice"
+};
+
+function applyPermissions(pagePermissions){
+    const allowed = [];
+    for(const [pageKey, workspace] of Object.entries(PAGE_TO_WORKSPACE)){
+        if(pagePermissions?.[pageKey]?.view === true) allowed.push(workspace);
+    }
+    window.setWorkspacePermissions(allowed);
+}
+
+onAuthStateChanged(auth, async user => {
+    if(!user){
+        window.location.href = "index.html";
+        return;
+    }
+
+    try{
+        if((user.email || "").toLowerCase() === ADMIN_EMAIL){
+            window.setWorkspacePermissions(["payment", "estimate", "invoice"]);
+            return;
+        }
+
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        if(!userSnap.exists()){
+            window.setWorkspacePermissions([]);
+            console.error("User permission document not found:", user.uid);
+            return;
+        }
+
+        const data = userSnap.data() || {};
+        const pagePermissions = data.pagePermissions || data.solarPagePermissions || data.page_permissions ||
+            (data.permissions && data.permissions.pagePermissions) || {};
+        applyPermissions(pagePermissions);
+    }catch(error){
+        window.setWorkspacePermissions([]);
+        console.error("Workspace permission load failed:", error);
+        document.getElementById("triggerText").textContent = "Permission Load Failed";
+    }
+});
 </script>
 
 </body>
