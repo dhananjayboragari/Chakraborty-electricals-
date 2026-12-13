@@ -274,7 +274,7 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
 <script type="module">
 import{initializeApp,getApps,getApp}from'https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js';
 import{getAuth,onAuthStateChanged,signOut}from'https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js';
-import{getFirestore,collection,getDocs,doc,addDoc,updateDoc,deleteDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+import{getFirestore,collection,getDocs,getDoc,query,where,doc,addDoc,updateDoc,deleteDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
 
 const firebaseConfig={
   apiKey:'AIzaSyBzsxNsxx3RwN94Sxxz_dXRQwMbll6Cg10',
@@ -290,6 +290,8 @@ const C='solar_consumer_payment',SUB='materialEstimates',CCC_COLLECTION='solar_c
 let cccCenters=[],cccNameById={};
 const $=id=>document.getElementById(id);
 let user=null,consumers=[],activeConsumer=null,estimates=[],allEstimates=[],activeId=null,newConsumerMode=false;
+const ADMIN_EMAIL='dhananjayboragari@gmail.com',PAGE_KEY='solar_material_estimate';
+let isAdmin=false,cccPermissions=[],pagePermissions={view:false,add:false,edit:false,delete:false};
 const GOODS='goodsMaster';
 let goodsMaster=[],editingGoodsId=null;
 
@@ -382,11 +384,23 @@ function calc(){
   $('footTotal').textContent=money(sub+tax);
   return{subtotal:sub,gstTotal:tax,grandTotal:sub+tax};
 }
+function can(action){return isAdmin||pagePermissions[action]===true;}
+function requirePermission(action){if(can(action))return true;say('এই কাজের Permission আপনার নেই। Admin-এর কাছে Permission যাচাই করুন।','err');return false;}
+function canEditCurrent(){return activeId?can('edit'):can('add');}
+function applyEditorAccess(){
+  const editable=canEditCurrent();
+  $('rows').querySelectorAll('input, .remove').forEach(el=>{el.disabled=!editable;});
+  $('addRowBtn').disabled=!editable;
+  $('saveTemplateBtn').disabled=!editable;
+  $('restoreBtn').disabled=!editable;
+}
 function setMode(isSaved){
-  $('saveBtn').style.display=isSaved?'none':'';
-  $('updateBtn').style.display=isSaved?'':'none';
-  $('saveBtn').disabled=isSaved;
-  $('updateBtn').disabled=!isSaved;
+  const canSave=can('add'),canUpdate=can('edit');
+  $('saveBtn').style.display=(!isSaved&&canSave)?'':'none';
+  $('updateBtn').style.display=(isSaved&&canUpdate)?'':'none';
+  $('saveBtn').disabled=isSaved||!canSave;
+  $('updateBtn').disabled=!isSaved||!canUpdate;
+  applyEditorAccess();
 }
 function newEstimate(){
   activeId=null;
@@ -428,7 +442,7 @@ function renderGoodsList(){
     <div><strong>${esc(g.per||'—')}</strong><br><small>Per</small></div>
     <div><strong>${money(g.rate)}</strong><br><small>Rate</small></div>
     <div><strong>${esc(g.gst??0)}%</strong><br><small>GST</small></div>
-    <div class="actions"><button type="button" class="soft edit-goods" data-id="${esc(g.id)}">Edit</button><button type="button" class="danger delete-goods" data-id="${esc(g.id)}">Delete</button></div>
+    <div class="actions">${can('edit')?`<button type="button" class="soft edit-goods" data-id="${esc(g.id)}">Edit</button>`:''}${isAdmin?`<button type="button" class="danger delete-goods" data-id="${esc(g.id)}">Delete</button>`:''}</div>
   </div>`).join('');
   $('goodsList').querySelectorAll('.edit-goods').forEach(btn=>btn.addEventListener('click',()=>{
     const g=goodsMaster.find(x=>x.id===btn.dataset.id);if(!g)return;
@@ -438,6 +452,7 @@ function renderGoodsList(){
     setTimeout(()=>$('goodsDescription').focus(),3100);
   }));
   $('goodsList').querySelectorAll('.delete-goods').forEach(btn=>btn.addEventListener('click',()=>{
+    if(!isAdmin){say('Goods Delete শুধু Admin করতে পারবেন।','err');return;}
     const g=goodsMaster.find(x=>x.id===btn.dataset.id);if(!g)return;
     showDeleteConfirm(
       `“${g.description}” Goods Settings থেকে মুছে ফেলবেন? আগে Save করা Estimate অক্ষত থাকবে।`,
@@ -456,11 +471,13 @@ function renderGoodsList(){
 }
 async function loadGoodsMaster(){
   const snap=await getDocs(collection(db,GOODS));
-  if(snap.empty){
+  if(snap.empty&&isAdmin){
     // First run only: migrate the existing built-in goods list to Firebase.
     for(const m of DEFAULT){await addDoc(collection(db,GOODS),{description:m.description,per:m.per||'',rate:num(m.rate),gst:num(m.gst),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedBy:user?.email||''});}
     const seeded=await getDocs(collection(db,GOODS));
     goodsMaster=seeded.docs.map(d=>({id:d.id,...d.data()}));
+  }else if(snap.empty){
+    goodsMaster=DEFAULT.map((g,i)=>({...g,id:'local-default-'+i}));
   }else{
     const loaded=snap.docs.map(d=>({id:d.id,...d.data()}));
     const unique=new Map();
@@ -480,6 +497,7 @@ function openGoodsSettings(){ $('goodsModal').classList.add('show');$('goodsModa
 function closeGoodsSettings(){ $('goodsModal').classList.remove('show');$('goodsModal').setAttribute('aria-hidden','true');resetGoodsForm(); }
 async function saveGoods(event){
   event.preventDefault();
+  if(editingGoodsId?!can('edit'):!can('add')){say('Goods পরিবর্তনের Permission আপনার নেই।','err');return;}
   const description=$('goodsDescription').value.trim();
   const per=$('goodsPer').value.trim();
   const rate=num($('goodsRate').value),gst=num($('goodsGst').value);
@@ -519,9 +537,19 @@ function displayConsumer(c){
 function getCCCId(c){return String(c?.cccId||c?.ccc_id||'').trim();}
 function getCCC(c){const id=getCCCId(c);return String(c?.cccName||c?.cccLabel||c?.ccc||c?.CCC||c?.ccc_name||cccNameById[id]||'').trim();}
 async function loadCCCs(){
-  const snap=await getDocs(collection(db,CCC_COLLECTION));
-  cccCenters=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
-  cccNameById=Object.fromEntries(cccCenters.map(c=>[c.id,c.name||'Unnamed CCC']));
+  let list=[];
+  if(isAdmin){
+    const snap=await getDocs(collection(db,CCC_COLLECTION));
+    list=snap.docs.map(d=>({id:d.id,...d.data()}));
+  }else{
+    // Sub-user reads only the CCC documents explicitly assigned in users/{uid}.cccPermissions.
+    for(const id of cccPermissions){
+      try{const snap=await getDoc(doc(db,CCC_COLLECTION,id));if(snap.exists())list.push({id:snap.id,...snap.data()});}
+      catch(err){console.warn('Assigned CCC could not be read:',id,err);}
+    }
+  }
+  cccCenters=list.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+  cccNameById=Object.fromEntries(cccCenters.map(c=>[c.id,c.name||c.cccName||'Unnamed CCC']));
   renderCCCOptions();
 }
 function renderCCCOptions(){
@@ -556,11 +584,23 @@ function renderConsumerOptions(){
 }
 
 async function loadConsumers(){
-  const snap=await getDocs(collection(db,C));
-  consumers=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  let docs=[];
+  if(isAdmin){
+    const snap=await getDocs(collection(db,C));
+    docs=snap.docs;
+  }else{
+    if(!cccPermissions.length){consumers=[];$('consumerCount').textContent='0';renderConsumerOptions();await loadAllEstimates();return;}
+    // Firestore Rules are not filters: constrain each query to CCC IDs assigned to this sub-user.
+    for(let i=0;i<cccPermissions.length;i+=30){
+      const ids=cccPermissions.slice(i,i+30);
+      const q=query(collection(db,C),where('cccId','in',ids));
+      const snap=await getDocs(q);docs.push(...snap.docs);
+    }
+  }
+  const unique=new Map();docs.forEach(d=>unique.set(d.id,{id:d.id,...d.data()}));
+  consumers=[...unique.values()].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
   $('consumerCount').textContent=consumers.length;
-  renderCCCOptions();
-  renderConsumerOptions();
+  renderCCCOptions();renderConsumerOptions();
   await loadAllEstimates();
 }
 async function loadAllEstimates(){
@@ -641,6 +681,7 @@ async function chooseConsumer(){
 }
 
 function startNewConsumerEstimate(){
+  if(!requirePermission('add'))return;
   const keepCCC=getCCCId(activeConsumer||{})||$('cccFilter').value;
   if(keepCCC)$('cccFilter').value=keepCCC;
   newConsumerMode=true;
@@ -696,8 +737,8 @@ function renderSaved(){
       Consumer ID: ${esc(e.consumerNumber||e.consumerId||'—')}<br>
       Estimate ID: ${esc(e.id)} · ${(e.materials||[]).length} material rows</small>
       <div class="actions">
-        <button class="soft open-estimate" type="button">✏️ Open / Edit</button>
-        <button class="danger delete-estimate" type="button">🗑 Delete</button>
+        <button class="soft open-estimate" type="button">${can('edit')?'✏️ Open / Edit':'View Estimate'}</button>
+        ${isAdmin?'<button class="danger delete-estimate" type="button">🗑 Delete</button>':''}
       </div>`;
     el.querySelector('.open-estimate').addEventListener('click',async()=>{
       const owner=consumers.find(c=>c.id===e._consumerDocId);
@@ -718,7 +759,8 @@ function renderSaved(){
 
   
     
-el.querySelector('.delete-estimate').addEventListener('click', () => {
+if(isAdmin){el.querySelector('.delete-estimate').addEventListener('click', () => {
+  if(!isAdmin){say('Estimate Delete শুধু Admin করতে পারবেন।','err');return;}
   showDeleteConfirm(
     'এই Estimate-টি মুছবেন? Consumer-এর মূল রেকর্ড মুছবে না।',
 
@@ -738,7 +780,7 @@ el.querySelector('.delete-estimate').addEventListener('click', () => {
       );
     }
   );
-});
+});}
 
     $('savedList').appendChild(el);
   });
@@ -756,7 +798,7 @@ function openEstimate(id){
   (e.materials||[]).forEach(addRow);
   $('estimateSelect').value=id;
   setMode(true);calc();
-  say('Saved estimate loaded. Edit any values and click Update Estimate.','ok');
+  say(can('edit')?'Saved estimate loaded. Edit any values and click Update Estimate.':'Saved estimate loaded in view-only mode.','ok');
   window.scrollTo({top:0,behavior:'smooth'});
   // After the information popup closes, place the cursor in the first estimate edit box.
   setTimeout(()=>{
@@ -779,6 +821,7 @@ function payload(){
 }
 
 async function saveEstimate(){
+  if(!requirePermission('add'))return;
   const name=$('consumerNameBox').value.trim();
   const phone=$('consumerPhoneBox').value.trim();
   const cid=$('consumerIdBox').value.trim();
@@ -823,6 +866,7 @@ async function saveEstimate(){
 }
 
 async function updateEstimate(){
+  if(!requirePermission('edit'))return;
   if(!activeConsumer||!activeId)return say('Open a saved estimate first.','err');
   const ms=materials();
   if(!ms.length||ms.some(m=>!m.description))return say('Please fill Description for every used row.','err');
@@ -1029,18 +1073,18 @@ document.addEventListener('keydown',event=>{
 
 $('cccFilter').addEventListener('change',()=>{if(newConsumerMode)return;renderConsumerOptions();$('consumerSelect').value='';displayConsumer(null);activeConsumer=null;activeId=null;estimates=[];$('estimateSelect').innerHTML='<option value="">Select a consumer first</option>';$('rows').replaceChildren();setMode(false);calc();});
 $('estimateSelect').addEventListener('change',()=>{const id=$('estimateSelect').value;if(id)openEstimate(id);});
-$('goodsSettingsBtn').addEventListener('click',openGoodsSettings);
+$('goodsSettingsBtn').addEventListener('click',()=>{if(!isAdmin&&!can('add')&&!can('edit')){say('Goods Settings ব্যবহারের Permission আপনার নেই।','err');return;}openGoodsSettings();});
 $('closeGoodsModal').addEventListener('click',closeGoodsSettings);
 // Intentionally do not close the Goods Settings modal on outside clicks.
   // It closes only when the user presses the ✕ Close button.
   $('goodsModal').addEventListener('click',e=>{e.stopPropagation();});
-$('goodsForm').addEventListener('submit',saveGoods);
+$('goodsForm').addEventListener('submit',event=>{if(editingGoodsId?!can('edit'):!can('add')){event.preventDefault();say('Goods পরিবর্তনের Permission আপনার নেই।','err');return;}saveGoods(event);});
 $('goodsSearch').addEventListener('input',renderGoodsList);
-$('addRowBtn').addEventListener('click',()=>addRow());
+$('addRowBtn').addEventListener('click',()=>{if(!requirePermission(activeId?'edit':'add'))return;addRow();applyEditorAccess();});
 $('saveBtn').addEventListener('click',saveEstimate);
 $('updateBtn').addEventListener('click',updateEstimate);
-$('saveTemplateBtn').addEventListener('click',saveTemplate);
-$('restoreBtn').addEventListener('click',restore);
+$('saveTemplateBtn').addEventListener('click',()=>{if(requirePermission(activeId?'edit':'add'))saveTemplate();});
+$('restoreBtn').addEventListener('click',()=>{if(requirePermission(activeId?'edit':'add'))restore();});
 $('estimateSearch').addEventListener('input',renderSaved);
 $('savedCCCFilter').addEventListener('change',renderSaved);
 $('jpgBtn').addEventListener('click',()=>exportImage('jpg'));
@@ -1055,8 +1099,22 @@ onAuthStateChanged(auth,async u=>{
   if(!u){location.href='index.html';return;}
   user=u;
   $('userEmail').textContent=u.email||'Logged in';
+  isAdmin=(u.email||'').toLowerCase()===ADMIN_EMAIL;
   try{
-    try{await loadCCCs();}catch(cccError){console.error('CCC settings load failed:',cccError);say('CCC list load failed: '+cccError.message,'err');}
+    if(isAdmin){pagePermissions={view:true,add:true,edit:true,delete:true};cccPermissions=[];}
+    else{
+      const profileSnap=await getDoc(doc(db,'users',u.uid));
+      if(!profileSnap.exists())throw new Error('users/'+u.uid+' profile পাওয়া যায়নি।');
+      const profile=profileSnap.data()||{};
+      const pages=profile.pagePermissions||profile.solarPagePermissions||{};
+      const page=pages[PAGE_KEY]||{};
+      pagePermissions={view:page.view===true,add:page.add===true,edit:page.edit===true,delete:page.delete===true};
+      cccPermissions=Array.isArray(profile.cccPermissions)?profile.cccPermissions.filter(id=>typeof id==='string'&&id.trim()):[];
+    }
+    if(!can('view')){say('Solar Material Estimate পেজের View Permission আপনার নেই।','err');$('goodsSettingsBtn').style.display='none';setTimeout(()=>location.href='home.html',1400);return;}
+    // Goods Master editing and deletion remain Admin-only; sub-users can still use the loaded goods list.
+    $('goodsSettingsBtn').style.display=(isAdmin||can('add')||can('edit'))?'':'none';
+    await loadCCCs();
     await loadConsumers();
     // Load the Firebase Goods Master BEFORE building the first Material List.
     // Previously newEstimate() ran first, so it used the fallback template;
