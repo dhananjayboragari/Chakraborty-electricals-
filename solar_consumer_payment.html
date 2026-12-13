@@ -342,54 +342,22 @@ td{
     background:linear-gradient(90deg,#2563eb,#16a34a);
 }
 
-
-.action-btn {
-    border: 0;
-    width: 66px;
-    min-height: 60px;
-    padding: 7px 4px;
-    border-radius: 10px;
-    background: #f1f5f9;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    cursor: pointer;
+.action-btn{
+    border:0;
+    width:33px;
+    height:33px;
+    border-radius:9px;
+    background:#f1f5f9;
+    margin-right:3px;
 }
 
-.consumer-action-buttons {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
+.action-btn:hover{
+    background:#dbeafe;
 }
 
-.action-emoji {
-    font-size: 22px;
-    line-height: 1.1;
+.action-btn.delete:hover{
+    background:#fee2e2;
 }
-
-.action-label {
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.2;
-}
-
-.action-view:hover {
-    background: #dbeafe;
-}
-
-.action-edit:hover {
-    background: #fef3c7;
-}
-
-.action-btn.delete:hover {
-    background: #fee2e2;
-}
-
 
 /* ================= EMPTY ================= */
 
@@ -518,117 +486,6 @@ td{
     resize:vertical;
 }
 
-/* SOLAR PANEL SERIAL NUMBERS */
-.serial-list{
-    display:flex;
-    flex-direction:column;
-    gap:9px;
-}
-.serial-tools{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    flex-wrap:wrap;
-    margin:0 0 10px;
-}
-.serial-count{
-    color:#475569;
-    font-size:12px;
-    font-weight:800;
-    background:#eff6ff;
-    border:1px solid #bfdbfe;
-    border-radius:9px;
-    padding:9px 11px;
-}
-.serial-copy-all{
-    border:0;
-    border-radius:9px;
-    padding:10px 13px;
-    background:#0f766e;
-    color:#fff;
-    font-weight:800;
-}
-.serial-copy-all:active{transform:scale(.98)}
-
-.serial-row{
-    display:flex;
-    align-items:center;
-    gap:8px;
-}
-.serial-row input{
-    flex:1;
-    min-width:0;
-}
-.serial-row .serial-number{
-    min-width:28px;
-    font-size:12px;
-    font-weight:800;
-    color:#2563eb;
-    text-align:center;
-}
-.serial-remove{
-    border:0;
-    border-radius:8px;
-    background:#fee2e2;
-    color:#b91c1c;
-    width:38px;
-    min-width:38px;
-    height:40px;
-    font-size:18px;
-}
-.serial-add{
-    margin-top:9px;
-    border:1px solid #bfdbfe;
-    background:#eff6ff;
-    color:#1d4ed8;
-    padding:9px 12px;
-    border-radius:9px;
-    font-weight:700;
-}
-
-
-/* WARRANTY SUMMARY IN CONSUMER TABLE */
-.table-warranty{min-width:180px;max-width:245px;font-size:11px;line-height:1.45}
-.table-warranty .warranty-line{display:block;margin:3px 0;padding:5px 7px;border-radius:7px;background:#f1f5f9;color:#334155;white-space:normal}
-.table-warranty .warranty-line.ok{background:#ecfdf5;color:#065f46}
-.table-warranty .warranty-line.warn{background:#fffbeb;color:#92400e}
-.table-warranty .warranty-line.expired{background:#fff1f2;color:#9f1239}
-.table-warranty .warranty-date{display:block;color:#64748b;font-size:10px;margin-bottom:3px}
-/* WARRANTY STATUS + COMPACT SERIAL UI */
-.warranty-status{margin-top:9px;padding:11px 13px;border-radius:12px;border:1px solid #bfdbfe;background:linear-gradient(135deg,#eff6ff,#f8fafc);color:#1e3a8a;font-size:12px;line-height:1.55}
-.warranty-status strong{font-size:13px}.warranty-status.ok{background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border-color:#a7f3d0;color:#065f46}.warranty-status.warn{background:linear-gradient(135deg,#fffbeb,#fff7ed);border-color:#fcd34d;color:#92400e}.warranty-status.expired{background:linear-gradient(135deg,#fff1f2,#fff7f7);border-color:#fecdd3;color:#9f1239}
-.serial-row{gap:5px}.serial-row .serial-number{min-width:20px;font-size:10px}.serial-row input{padding:8px 9px;font-size:12px;min-height:35px}.serial-remove{width:30px;min-width:30px;height:34px;font-size:16px}.serial-tools{gap:6px;margin-bottom:7px}.serial-count{font-size:10px;padding:6px 8px}.serial-copy-all{font-size:11px;padding:7px 9px}.serial-actions{display:none!important}
-.serial-options-trigger{border:0;border-radius:9px;padding:9px 12px;background:linear-gradient(135deg,#1d4ed8,#4f46e5);color:#fff;font-size:12px;font-weight:800;box-shadow:0 5px 12px #1d4ed833}
-.serial-options-modal{display:none;position:fixed;inset:0;z-index:100000;background:#0f172acc;backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}.serial-options-modal.show{display:flex}.serial-options-card{width:min(100%,380px);background:#fff;border-radius:20px;padding:18px;box-shadow:0 25px 70px #0005}.serial-options-card h3{margin:0 0 5px;color:#12336b;font-size:18px}.serial-options-card p{margin:0 0 14px;color:#64748b;font-size:12px}.serial-option-grid{display:grid;grid-template-columns:1fr;gap:9px}.serial-option-grid button{border:0;border-radius:12px;padding:13px;text-align:left;font-weight:800;font-size:13px;background:#eff6ff;color:#1d4ed8}.serial-option-grid button:first-child{background:#dbeafe}.serial-option-grid button:last-child{background:#ecfdf5;color:#047857}.serial-options-close{margin-top:12px;width:100%;padding:10px;border:0;border-radius:10px;background:#e2e8f0;color:#334155;font-weight:800}
-/* SMART BARCODE RESULT POPUP */
-.barcode-result-card{text-align:center;padding:24px 20px;animation:barcodePop .22s ease-out;}
-.barcode-result-icon{width:58px;height:58px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(135deg,#16a34a,#059669);color:#fff;font-size:30px;font-weight:900;box-shadow:0 8px 20px #16a34a40;}
-.barcode-result-title{font-size:20px;font-weight:800;color:#12336b;margin-bottom:7px;}
-.barcode-result-subtitle{font-size:13px;color:#64748b;line-height:1.5;}
-.barcode-result-value{margin-top:16px;padding:15px 12px;border:1px solid #bfdbfe;background:linear-gradient(135deg,#eff6ff,#f0fdf4);border-radius:12px;color:#12336b;font-size:19px;font-weight:800;overflow-wrap:anywhere;letter-spacing:.3px;}
-@keyframes barcodePop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-
-/* CAMERA BARCODE SCANNER */
-.serial-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;}
-.serial-scan-btn{border:0;border-radius:9px;padding:10px 13px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;}
-.serial-scan-btn:active{transform:scale(.98)}
-.scanner-overlay{display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.78);align-items:center;justify-content:center;padding:16px;}
-.scanner-overlay.show{display:flex;}
-.scanner-card{background:#fff;width:min(100%,480px);border-radius:16px;padding:16px;box-shadow:0 20px 60px #0005;}
-.scanner-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;font-size:17px;margin-bottom:12px;color:#12336b;}
-.scanner-close{border:0;background:#fee2e2;color:#b91c1c;border-radius:8px;width:36px;height:36px;font-size:22px;cursor:pointer;}
-#serialScannerVideo,#scannerCapturedImage{display:block;width:100%;max-height:60vh;min-height:220px;background:#0f172a;object-fit:contain;border-radius:10px;}
-#scannerCapturedImage{display:none;background:#0b1220;}
-.scanner-status{display:flex;align-items:center;gap:9px;min-height:24px;}
-.scanner-status .scan-spinner{width:17px;height:17px;border:2px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;animation:scanSpin .7s linear infinite;flex:0 0 auto;}
-@keyframes scanSpin{to{transform:rotate(360deg)}}
-.scanner-controls button:disabled{opacity:.65;cursor:wait;}
-.scanner-status{font-size:13px;color:#475569;line-height:1.5;margin:10px 0;}
-.scanner-controls{display:flex;gap:8px;flex-wrap:wrap;}
-.scanner-controls button{flex:1;min-width:120px;border:0;border-radius:9px;padding:11px;background:#2563eb;color:white;font-weight:700;cursor:pointer;}
-.scanner-controls .secondary{background:#e2e8f0;color:#1e293b;}
-
 .field input:focus,
 .field select:focus,
 .field textarea:focus{
@@ -717,22 +574,6 @@ td{
     margin-top:7px;
     background:white;
 }
-
-
-
-/* MULTI-MODE PAYMENT ENTRIES */
-.payment-entry-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.payment-entry-card{border:1px solid #cbd5e1;background:linear-gradient(135deg,#fff,#f8fbff);border-radius:13px;padding:13px}
-.payment-entry-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;font-weight:800;color:#1e3a8a}
-.payment-entry-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.payment-entry-fields .field{min-width:0}
-.payment-entry-fields label{font-size:10px}
-.payment-entry-fields input,.payment-entry-fields select{width:100%;min-width:0;padding:9px;font-size:12px}
-.payment-entry-fields .custom-mode{grid-column:1/-1}
-.payment-entry-remove{border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;padding:7px 9px;font-size:11px;font-weight:800}
-.payment-total-strip{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 14px;border:1px solid #a7f3d0;background:#ecfdf5;border-radius:12px;color:#065f46;font-size:12px}
-.payment-total-strip strong{font-size:17px}
-@media(max-width:700px){.payment-entry-list{grid-template-columns:1fr}.payment-entry-fields{grid-template-columns:1fr 1fr}}
 
 /* BANK */
 
@@ -875,19 +716,6 @@ td{
     border-left:4px solid #ef4444;
 }
 
-.toast.show{
-    opacity:1;
-    transform:translateY(0);
-}
-
-.toast.success{
-    border-left:4px solid #22c55e;
-}
-
-.toast.error{
-    border-left:4px solid #ef4444;
-}
-
 .hidden{
     display:none!important;
 }
@@ -932,6 +760,16 @@ td{
 
     .page-head{
         align-items:flex-start;
+        flex-wrap:wrap;
+    }
+
+    .top-right{
+        gap:6px;
+    }
+
+    .logout{
+        padding:8px 11px;
+        font-size:11px;
     }
 
     .page-head h2{
@@ -971,14 +809,6 @@ td{
         box-shadow:none;
         overflow:visible;
     }
-
-    table{min-width:0;width:100%;}
-    th:last-child, td[data-label="Action"]{min-width:0;width:100%;}
-    td[data-label="Action"]{display:block!important;visibility:visible!important;opacity:1!important;padding-top:12px;border-top:1px solid #eef2f7;margin-top:8px;}
-    td[data-label="Action"]:before{display:block!important;content:"Actions";}
-    .consumer-action-buttons{display:flex!important;visibility:visible!important;opacity:1!important;min-width:0;width:100%;justify-content:flex-start;flex-wrap:wrap;gap:8px;}
-    .consumer-action-buttons .action-btn{display:flex!important;visibility:visible!important;opacity:1!important;flex:1 1 75px;max-width:100px;min-height:54px;color:#0f172a;background:#f1f5f9;}
-    .consumer-action-buttons .action-label{display:block!important;visibility:visible!important;opacity:1!important;}
 
     table,
     thead,
@@ -1063,12 +893,6 @@ td{
 }
 
 @media(max-width:400px){
-    .serial-row{gap:5px;}
-    .serial-row .serial-number{min-width:22px;}
-    .serial-remove{width:34px;min-width:34px;}
-    .serial-actions button{flex:1;min-width:135px;}
-    .scanner-card{padding:12px;}
-    #serialScannerVideo,#scannerCapturedImage{min-height:180px;max-height:52vh;}
 
     .payment-grid,
     .payment-grid.cash-grid{
@@ -1081,331 +905,7 @@ td{
     }
 }
 
-
-.year-input-wrap{display:flex;align-items:stretch;width:100%;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff;min-height:42px}
-.year-input-wrap:focus-within{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f622}
-.year-input-wrap input{flex:1;min-width:0;width:100%;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:10px 12px!important;background:transparent!important}
-.year-input-wrap .year-unit{display:flex;align-items:center;padding:0 13px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:800;border-left:1px solid #dbeafe;white-space:nowrap}
-
-/* All database sections are separated into individual responsive cards */
-.form{gap:18px!important}
-.project-card{display:block;min-width:0;padding:20px;border:1px solid #dbe5f0;border-radius:20px;box-shadow:0 8px 24px rgba(15,35,65,.07);margin:0 0 18px;overflow:hidden}
-.project-card.consumer-card{border-top:5px solid #0f766e;background:linear-gradient(155deg,#fff 0%,#f2fffc 100%)}
-.project-card.panel-card{border-top:5px solid #16a34a;background:linear-gradient(155deg,#fff 0%,#f5fff8 100%)}
-.project-card.inverter-card{border-top:5px solid #2563eb;background:linear-gradient(155deg,#fff 0%,#f5f8ff 100%)}
-.project-card.warranty-card{border-top:5px solid #7c3aed;background:linear-gradient(155deg,#fff 0%,#faf7ff 100%)}
-.project-card.payment-details-card{border-top:5px solid #ea580c;background:linear-gradient(155deg,#fff 0%,#fff8f2 100%)}
-.project-card-heading{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid #e3eaf3}
-.project-card-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#ccfbf1}
-.panel-card .project-card-icon{background:#dcfce7}.inverter-card .project-card-icon{background:#dbeafe}.warranty-card .project-card-icon{background:#ede9fe}.payment-details-card .project-card-icon{background:#ffedd5}
-.project-card-heading h3{font-size:21px;line-height:1.3;font-weight:850;letter-spacing:-.3px;color:#142f59;margin:0}
-.project-card-heading p{font-size:13px;line-height:1.55;color:#64748b;margin:5px 0 0}
-.project-card .field{min-width:0;margin:0 0 16px}
-.project-card .field:last-child{margin-bottom:0}
-.project-card .field label{display:block;font-size:15px!important;line-height:1.45;font-weight:800!important;color:#203755!important;margin:0 0 8px!important}
-.project-card .field input,.project-card .field select,.project-card .field textarea{width:100%;min-width:0;min-height:48px;padding:12px 13px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font-size:15px;font-weight:500;outline:none;box-sizing:border-box}
-.project-card .field textarea{min-height:84px;resize:vertical}
-.project-card .field input:focus,.project-card .field select:focus,.project-card .field textarea:focus{border-color:#2563eb;box-shadow:0 0 0 3px #2563eb1c}
-.project-card .field small{font-size:12px!important;line-height:1.6!important;color:#64748b!important;margin-top:7px!important}
-.project-card .year-input-wrap{display:flex;align-items:stretch;width:100%;border:1.5px solid #cbd5e1;border-radius:12px;background:white;overflow:hidden;box-sizing:border-box}
-.project-card .year-input-wrap input{border:0!important;border-radius:0!important;box-shadow:none!important;min-width:0;flex:1}
-.project-card .year-input-wrap .year-unit{display:flex;align-items:center;padding:0 14px;background:#f1f5f9;border-left:1px solid #e2e8f0;color:#334155;font-size:14px;font-weight:800}
-.project-card .warranty-status{margin-top:9px;padding:11px 12px;border-radius:12px;font-size:12px;line-height:1.6;font-weight:650;overflow-wrap:anywhere}
-.project-card .serial-options-trigger{display:block;width:100%;min-height:46px;padding:12px;border-radius:12px;margin:8px 0 12px;font-size:13px;font-weight:800}
-.project-card .serial-row{gap:6px}.project-card .serial-row input{min-height:43px;font-size:13px;padding:9px}
-.project-card .section{padding:0;margin:16px 0 0;border:0;background:transparent;box-shadow:none}
-.project-card .section-title{font-size:16px;font-weight:850;margin:0 0 13px}
-.project-card .payment-type{margin-bottom:15px}
-.project-card .bank-box{padding:14px;border-radius:14px}
-.project-card .payment-grid{gap:12px}
-.project-card .payment-card{border-radius:14px}
-.project-card .payment-inner>.section:last-child{margin-bottom:0}
-.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.card-grid>.field{margin:0!important;min-width:0}
-.card-grid>.field.full{grid-column:1/-1}
-.payment-details-card .grid{margin-bottom:10px}
-@media(max-width:640px){.project-card{padding:15px;border-radius:17px;margin-bottom:14px}.project-card-heading{gap:10px;margin-bottom:15px}.project-card-icon{width:43px;height:43px;flex-basis:43px;font-size:22px;border-radius:13px}.project-card-heading h3{font-size:19px}.project-card-heading p{font-size:12px}.card-grid{grid-template-columns:minmax(0,1fr);gap:14px}.card-grid>.field.full{grid-column:auto}.project-card .field label{font-size:15px!important}.project-card .field input,.project-card .field select,.project-card .field textarea{font-size:16px;min-height:49px}.project-card .serial-actions{display:grid;grid-template-columns:1fr;gap:8px}.project-card .serial-actions button{width:100%;min-height:44px}.project-card .serial-tools{gap:8px;flex-wrap:wrap}.project-card .serial-copy-all{width:100%}.project-card .payment-grid{grid-template-columns:minmax(0,1fr)}}
-
-
-/* FIX: Keep the full consumer table horizontally scrollable on mobile.
-   This preserves the original View / Edit / Delete action column after data loads. */
-@media (max-width:700px){
-  .table-card{
-    display:block!important;
-    width:100%!important;
-    max-width:100%!important;
-    overflow-x:auto!important;
-    overflow-y:hidden!important;
-    -webkit-overflow-scrolling:touch;
-    background:#fff!important;
-    border:1px solid var(--border)!important;
-    border-radius:16px!important;
-  }
-  /* Force a genuinely wide table on phones so the Action column cannot
-     be squeezed into the viewport. Scroll horizontally inside .table-card. */
-  .table-card{
-    display:block!important;
-    position:relative!important;
-    width:100%!important;
-    max-width:100%!important;
-    overflow-x:scroll!important;
-    overflow-y:hidden!important;
-    touch-action:pan-x pan-y!important;
-    -webkit-overflow-scrolling:touch!important;
-    scrollbar-width:auto!important;
-  }
-  .table-card table{
-    display:table!important;
-    width:1450px!important;
-    min-width:1450px!important;
-    max-width:none!important;
-    table-layout:fixed!important;
-    border-collapse:separate!important;
-    border-spacing:0!important;
-  }
-  .table-card thead{display:table-header-group!important;}
-  .table-card tbody{display:table-row-group!important;}
-  .table-card tr{
-    display:table-row!important;
-    padding:0!important;
-    margin:0!important;
-    border:0!important;
-    border-radius:0!important;
-    box-shadow:none!important;
-    background:#fff!important;
-  }
-  .table-card th,
-  .table-card td{
-    display:table-cell!important;
-    min-width:90px;
-    padding:12px 10px!important;
-    vertical-align:middle!important;
-    white-space:normal!important;
-  }
-  .table-card thead th{
-    position:sticky;
-    top:0;
-    z-index:2;
-    background:#f8fafc!important;
-    white-space:nowrap!important;
-  }
-  .table-card td[data-label="Action"],
-  .table-card th:last-child{
-    display:table-cell!important;
-    visibility:visible!important;
-    opacity:1!important;
-    min-width:190px!important;
-    width:190px!important;
-  }
-  .table-card td[data-label="Action"]:before{display:none!important;content:none!important;}
-  .consumer-action-buttons{
-    display:flex!important;
-    visibility:visible!important;
-    opacity:1!important;
-    flex-direction:row!important;
-    flex-wrap:nowrap!important;
-    align-items:center!important;
-    gap:6px!important;
-    width:max-content!important;
-    min-width:180px!important;
-  }
-  .consumer-action-buttons .action-btn{
-    display:inline-flex!important;
-    visibility:visible!important;
-    opacity:1!important;
-    flex:0 0 auto!important;
-    align-items:center!important;
-    justify-content:center!important;
-    min-width:52px!important;
-    max-width:none!important;
-    min-height:42px!important;
-    padding:7px 9px!important;
-    color:#0f172a!important;
-    background:#f1f5f9!important;
-  }
-  .consumer-action-buttons .action-label{
-    display:inline!important;
-    visibility:visible!important;
-    opacity:1!important;
-  }
-}
-
-
-
-/* ================= DASHBOARD HEADER ACTIONS ================= */
-.page-head{align-items:center}
-.dashboard-actions{
-    display:flex;
-    align-items:stretch;
-    justify-content:flex-end;
-    gap:12px;
-    flex-wrap:wrap;
-}
-.dashboard-actions button{
-    position:relative;
-    display:flex;
-    align-items:center;
-    gap:11px;
-    min-height:62px;
-    padding:10px 15px;
-    border-radius:15px;
-    text-align:left;
-    cursor:pointer;
-    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
-}
-.dashboard-actions button:hover{transform:translateY(-2px)}
-.dashboard-actions button:active{transform:translateY(0) scale(.985)}
-.ccc-settings-action{
-    min-width:190px;
-    border:1px solid #b8e2d5;
-    color:#116653;
-    background:linear-gradient(135deg,#f2fcf8 0%,#e6f7f0 100%);
-    box-shadow:0 5px 15px rgba(15,118,95,.08),inset 0 1px 0 #fff;
-}
-.ccc-settings-action:hover{border-color:#65bda1;box-shadow:0 9px 20px rgba(15,118,95,.14)}
-.ccc-settings-action .action-icon{
-    width:40px;height:40px;flex:0 0 40px;
-    display:grid;place-items:center;
-    border-radius:12px;
-    color:#08765b;
-    background:linear-gradient(145deg,#fff,#d9f3e9);
-    border:1px solid #d3eee3;
-    font-size:21px;
-}
-.action-copy,.add-consumer-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
-.action-copy strong,.add-consumer-copy strong{font-size:13px;font-weight:800;white-space:nowrap}
-.action-copy small{font-size:10px;color:#5d8b7d;white-space:nowrap}
-.action-chevron{margin-left:auto;font-size:25px;line-height:1;color:#5c9f89}
-.add-consumer-action{
-    min-width:220px;
-    border:1px solid #1d65d8;
-    color:#fff;
-    background:linear-gradient(115deg,#1768d9 0%,#3154d9 55%,#5145c8 100%);
-    box-shadow:0 8px 19px rgba(37,99,235,.24),inset 0 1px 0 rgba(255,255,255,.2);
-}
-.add-consumer-action:hover{box-shadow:0 12px 25px rgba(37,99,235,.30)}
-.add-consumer-plus{
-    width:41px;height:41px;flex:0 0 41px;
-    display:grid;place-items:center;
-    border-radius:13px;
-    color:#2058c2;
-    background:#fff;
-    box-shadow:0 4px 11px rgba(12,34,90,.16);
-    font-size:27px;font-weight:500;line-height:1;
-}
-.add-consumer-copy small{font-size:10px;color:rgba(255,255,255,.78);white-space:nowrap}
-.add-consumer-arrow{margin-left:auto;font-size:20px;color:#fff;opacity:.9;transition:transform .18s}
-.add-consumer-action:hover .add-consumer-arrow{transform:translateX(3px)}
-@media(max-width:900px){
-    .page-head{align-items:flex-start;flex-direction:column}
-    .dashboard-actions{width:100%;justify-content:flex-start}
-}
-@media(max-width:520px){
-    .dashboard-actions{display:grid;grid-template-columns:1fr 1.15fr;gap:9px}
-    .dashboard-actions button{min-width:0;min-height:61px;padding:8px 9px;gap:8px;border-radius:13px}
-    .ccc-settings-action .action-icon,.add-consumer-plus{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:19px}
-    .action-copy strong,.add-consumer-copy strong{font-size:11px}
-    .action-copy small,.add-consumer-copy small{font-size:9px;white-space:normal;line-height:1.25}
-    .action-chevron,.add-consumer-arrow{font-size:17px}
-}
-@media(max-width:360px){
-    .dashboard-actions{grid-template-columns:1fr}
-    .dashboard-actions button{min-height:57px}
-}
-
 </style>
-
-<style id="mobile-horizontal-table-fix">
-/* DESKTOP/TABLET: retain the table and allow horizontal scrolling */
-.table-card{
-  display:block !important;
-  width:100% !important;
-  max-width:100% !important;
-  overflow-x:auto !important;
-  overflow-y:hidden !important;
-  -webkit-overflow-scrolling:touch !important;
-  overscroll-behavior-x:contain;
-  scrollbar-width:thin;
-}
-.table-card > table{
-  display:table !important;
-  width:100% !important;
-  min-width:1250px !important;
-  max-width:none !important;
-  table-layout:auto !important;
-  border-collapse:separate !important;
-  border-spacing:0 !important;
-}
-.table-card > table thead{display:table-header-group !important;}
-.table-card > table tbody{display:table-row-group !important;}
-.table-card > table tr{display:table-row !important;}
-.table-card > table th,
-.table-card > table td{display:table-cell !important;vertical-align:middle !important;}
-.table-card > table th:last-child,
-.table-card > table td:last-child{min-width:225px !important;width:225px !important;white-space:nowrap !important;}
-.table-card .consumer-action-buttons{display:flex !important;flex-wrap:nowrap !important;gap:7px !important;min-width:210px !important;}
-.table-card .action-btn{flex:0 0 62px !important;min-width:62px !important;}
-
-/* MOBILE: restore the original clean card layout, no wide-table forcing */
-@media (max-width:767px){
-  .table-card{
-    display:block !important;
-    overflow:visible !important;
-    background:transparent !important;
-    border:0 !important;
-    box-shadow:none !important;
-  }
-  .table-card > table{
-    display:block !important;
-    width:100% !important;
-    min-width:0 !important;
-    max-width:100% !important;
-    table-layout:auto !important;
-  }
-  .table-card > table thead{display:none !important;}
-  .table-card > table tbody{display:block !important;width:100% !important;}
-  .table-card > table tr{
-    display:block !important;
-    width:100% !important;
-    box-sizing:border-box !important;
-    background:#fff !important;
-    border:1px solid var(--border) !important;
-    border-radius:16px !important;
-    padding:13px !important;
-    margin:0 0 12px !important;
-    box-shadow:0 7px 20px rgba(15,23,42,.06) !important;
-  }
-  .table-card > table td{
-    display:block !important;
-    width:100% !important;
-    min-width:0 !important;
-    box-sizing:border-box !important;
-    padding:7px 0 !important;
-    border:0 !important;
-    white-space:normal !important;
-  }
-  .table-card > table td:before{
-    content:attr(data-label) !important;
-    display:block !important;
-    color:#94a3b8 !important;
-    font-size:9px !important;
-    text-transform:uppercase !important;
-    margin-bottom:3px !important;
-    font-weight:700 !important;
-  }
-  .table-card > table td:first-child:before{display:none !important;}
-  .table-card > table td:last-child{width:100% !important;min-width:0 !important;white-space:normal !important;}
-  .table-card .consumer-action-buttons{
-    display:flex !important;
-    flex-wrap:wrap !important;
-    justify-content:flex-start !important;
-    min-width:0 !important;
-    gap:8px !important;
-  }
-  .table-card .action-btn{flex:0 0 62px !important;min-width:62px !important;}
-}
-</style>
-
 </head>
 
 
@@ -1432,7 +932,7 @@ td{
             Checking login...
         </div>
 
-        <button class="logout" id="logoutBtn">
+        <button type="button" class="logout" id="logoutBtn">
             Logout
         </button>
 
@@ -1455,24 +955,9 @@ td{
 
         </div>
 
-        <div class="dashboard-actions">
-            <button class="ccc-settings-action" type="button" id="cccSettingsBtn">
-                <span class="action-icon">⚙</span>
-                <span class="action-copy">
-                    <strong>CCC Settings</strong>
-                    <small>Manage CCC details</small>
-                </span>
-                <span class="action-chevron">›</span>
-            </button>
-            <button class="add-consumer-action" id="addBtn" type="button">
-                <span class="add-consumer-plus">＋</span>
-                <span class="add-consumer-copy">
-                    <strong>Add Consumer</strong>
-                    <small>Create a new consumer record</small>
-                </span>
-                <span class="add-consumer-arrow">→</span>
-            </button>
-        </div>
+        <button type="button" class="primary-btn" id="addBtn">
+            ＋ Add Consumer
+        </button>
 
     </div>
 
@@ -1520,7 +1005,7 @@ td{
             </div>
 
             <div class="stat-label">
-                Grand Total Receipt
+                Total Received
             </div>
 
         </div>
@@ -1536,34 +1021,6 @@ td{
 
             <div class="stat-label">
                 Total Loan Amount
-            </div>
-
-        </div>
-
-        <div class="stat">
-
-            <div class="stat-icon">🏛️</div>
-
-            <div class="stat-value" id="totalBank">
-                ₹0
-            </div>
-
-            <div class="stat-label">
-                Total Bank Receipt
-            </div>
-
-        </div>
-
-        <div class="stat">
-
-            <div class="stat-icon">💵</div>
-
-            <div class="stat-value" id="totalCash">
-                ₹0
-            </div>
-
-            <div class="stat-label">
-                Total Cash Received
             </div>
 
         </div>
@@ -1602,25 +1059,19 @@ td{
         </div>
 
 
-        <select id="cccFilter"><option value="">All Customer Care Centers</option></select>
-
         <select id="modeFilter">
 
             <option value="">
                 All Payment Types
             </option>
 
-            <option value="Cash">Cash</option>
-            <option value="UPI">UPI</option>
-            <option value="Bank Transfer">Bank Transfer</option>
-            <option value="Bank Loan">Bank Loan</option>
-            <option value="Cheque">Cheque</option>
-            <option value="NEFT">NEFT</option>
-            <option value="RTGS">RTGS</option>
-            <option value="IMPS">IMPS</option>
-            <option value="DD (Demand Draft)">DD (Demand Draft)</option>
-            <option value="Card Payment">Card Payment</option>
-            <option value="Other">Other</option>
+            <option value="Cash">
+                Cash
+            </option>
+
+            <option value="Bank Loan">
+                Bank Loan
+            </option>
 
         </select>
 
@@ -1655,13 +1106,12 @@ td{
                 <tr>
 
                     <th>Consumer</th>
-                    <th>CCC</th><th>Solar</th>
+                    <th>Solar</th>
                     <th>Estimate</th>
                     <th>Payment</th>
                     <th>Received</th>
                     <th>Progress</th>
                     <th>Due</th>
-                    <th>Warranty</th>
                     <th>Action</th>
 
                 </tr>
@@ -1704,7 +1154,7 @@ td{
             Add Solar Consumer
         </h3>
 
-        <button class="close" id="closeForm">
+        <button type="button" class="close" id="closeForm">
             ×
         </button>
 
@@ -1712,151 +1162,526 @@ td{
 
 
     <form class="form" id="consumerForm">
-<input type="hidden" id="editId">
-<div class="project-card consumer-card">
-  <div class="project-card-heading"><span class="project-card-icon">👤</span><div><h3>Consumers Details</h3><p>Consumer name, mobile number, ID and address</p></div></div>
-  <div class="grid card-grid"><div class="field full">
-<label>Customer Care Center (CCC) *</label>
-<select id="consumerCCC" required><option value="">Select CCC</option></select>
-</div><div class="field">
-<label>
+
+        <input type="hidden" id="editId">
+
+
+        <!-- CONSUMER -->
+
+        <div class="section">
+
+            <div class="section-title">
+                <span></span>
+                Consumer Information
+            </div>
+
+
+            <div class="grid">
+
+                <div class="field">
+
+                    <label>
                         Consumer Name *
                     </label>
-<input id="consumerName" required=""/>
-</div><div class="field">
-<label>
+
+                    <input
+                        id="consumerName"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>
                         Mobile Number *
                     </label>
-<input id="mobile" required="" type="tel"/>
-</div><div class="field">
-<label>
+
+                    <input
+                        id="mobile"
+                        type="tel"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>
                         Consumer ID
                     </label>
-<input id="consumerId" placeholder="CE-2026-001"/>
-</div><div class="field full">
-<label>
+
+                    <input
+                        id="consumerId"
+                        placeholder="CE-2026-001"
+                    >
+
+                </div>
+
+
+                <div class="field full">
+
+                    <label>
                         Address
                     </label>
-<textarea id="address"></textarea>
-</div></div>
-</div>
-<div class="project-card panel-card">
-  <div class="project-card-heading"><span class="project-card-icon">☀️</span><div><h3>Panel Details</h3><p>Solar capacity, panel model, serial numbers and barcode tools</p></div></div>
-  <div class="grid card-grid"><div class="field">
-<label>
+
+                    <textarea id="address"></textarea>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SOLAR -->
+
+        <div class="section">
+
+            <div class="section-title">
+                <span></span>
+                Solar Project Details
+            </div>
+
+
+            <div class="grid">
+
+                <div class="field">
+
+                    <label>
                         Solar Capacity (kW)
                     </label>
-<input id="solarCapacity" step="0.001" type="number"/>
-</div><div class="field">
-<label>
+
+                    <input
+                        id="solarCapacity"
+                        type="number"
+                        step="0.01"
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>
                         Panel Details
                     </label>
-<input id="panelDetails" placeholder="Tata TOPCon 590W"/>
-</div><div class="field full">
-<label>Solar Panel Serial No. / Barcode</label>
-<div class="serial-tools">
-<span class="serial-count" id="panelSerialCount">Total Serial No.: 0</span>
-<button class="serial-copy-all" id="copyAllPanelSerialsBtn" type="button">📋 Select All &amp; Copy</button>
-</div>
-<div class="serial-list" id="panelSerialList"></div>
-<button class="serial-options-trigger" data-serial-options="panel" type="button">＋ Serial Tools · Scan / Upload / Add</button>
-<div class="serial-actions">
-<button class="serial-scan-btn" id="openSerialScannerBtn" type="button">📷 Scan with Camera</button>
-<button class="serial-add" id="uploadBarcodeImageBtn" type="button">🖼️ Upload Barcode Image</button>
-<input accept="image/*" id="barcodeImageInput" style="display:none" type="file"/>
-<button class="serial-add" id="addSerialBtn" type="button">＋ Add Serial Number</button>
-</div>
-<small style="display:block;margin-top:8px;color:#64748b;font-size:11px;line-height:1.5;">
-                        📷 Scan with Camera চাপলে মোবাইলের ক্যামেরা খুলবে। Barcode scan হলে Serial No. নিজে থেকে বসবে এবং পরেরটির জন্য নতুন ঘর তৈরি হবে। চাইলে keyboard দিয়েও লিখতে বা ভুল ঠিক করতে পারবেন।
-                    </small>
-</div></div>
-</div>
-<div class="project-card inverter-card">
-  <div class="project-card-heading"><span class="project-card-icon">⚡</span><div><h3>Inverter Details</h3><p>Inverter brand, model and serial number</p></div></div>
-  <div class="grid card-grid"><div class="field">
-<label>
-                        Inverter Brand / Details
+
+                    <input
+                        id="panelDetails"
+                        placeholder="Tata TOPCon 590W"
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>
+                        Inverter Details
                     </label>
-<input id="inverterDetails" placeholder="Tata Power / 3.3 kW On Grid"/>
-</div><div class="field">
-<label>Inverter Model No.</label>
-<input autocomplete="off" id="inverterModelNo" placeholder="Enter inverter model number" type="text"/>
-<small style="display:block;margin-top:5px;color:#64748b;font-size:11px;">ইনভার্টারের স্টিকার/নেমপ্লেটে লেখা Model No. এখানে লিখুন।</small>
-</div><div class="field full">
-<label>Inverter Serial No. / Barcode</label>
-<div class="serial-tools">
-<span class="serial-count" id="inverterSerialCount">Total Serial No.: 0</span>
-<button class="serial-copy-all" id="copyAllInverterSerialsBtn" type="button">📋 Select All &amp; Copy</button>
-</div>
-<div class="serial-list" id="inverterSerialList"></div>
-<button class="serial-options-trigger" data-serial-options="inverter" type="button">＋ Serial Tools · Scan / Upload / Add</button>
-<div class="serial-actions">
-<button class="serial-scan-btn" id="openInverterScannerBtn" type="button">📷 Scan Inverter Barcode</button>
-<button class="serial-add" id="uploadInverterBarcodeImageBtn" type="button">🖼️ Upload Inverter Barcode Image</button>
-<button class="serial-add" id="addInverterSerialBtn" type="button">＋ Add Inverter Serial</button>
-</div>
-<small style="display:block;margin-top:8px;color:#64748b;font-size:11px;line-height:1.5;">Inverter-এর Serial Number ক্যামেরা দিয়ে scan করুন, ছবি upload করুন অথবা হাতে লিখুন। Scan হলে সুন্দর confirmation popup দেখাবে।</small>
-</div></div>
-</div>
-<div class="project-card warranty-card">
-  <div class="project-card-heading"><span class="project-card-icon">🛡️</span><div><h3>Warranty &amp; Free Maintenance</h3><p>Installation date, warranty periods and remaining time</p></div></div>
-  <div class="grid card-grid"><div class="field">
-<label>Installation Date</label>
-<input id="installDate" type="date"/>
-<small style="display:block;margin-top:5px;color:#64748b;font-size:11px;">যেদিন সোলার সিস্টেম ইনস্টল হয়েছে সেই তারিখ দিন।</small>
-</div><div class="field">
-<label>Panel Warranty</label>
-<div class="year-input-wrap"><input autocomplete="off" id="panelWarrantyYears" inputmode="decimal" min="0" placeholder="যেমন 25" step="0.1" type="number"/><span class="year-unit">Years</span></div>
-<div class="warranty-status" id="panelWarrantyStatus">Installation Date ও Warranty year লিখলে বাকি সময় দেখাবে।</div>
-</div><div class="field">
-<label>Inverter Warranty</label>
-<div class="year-input-wrap"><input autocomplete="off" id="inverterWarrantyYears" inputmode="decimal" min="0" placeholder="যেমন 5" step="0.1" type="number"/><span class="year-unit">Years</span></div>
-<div class="warranty-status" id="inverterWarrantyStatus">Installation Date ও Warranty year লিখলে বাকি সময় দেখাবে।</div>
-</div><div class="field">
-<label>Free Maintenance</label>
-<div class="year-input-wrap"><input autocomplete="off" id="freeMaintenanceYears" inputmode="decimal" min="0" placeholder="যেমন 4" step="0.1" type="number"/><span class="year-unit">Years</span></div>
-<div class="warranty-status" id="freeMaintenanceStatus">Installation Date ও Free Maintenance সময় দিলে বাকি সময় দেখাবে।</div>
-</div></div>
-</div>
-<div class="project-card payment-details-card">
-  <div class="project-card-heading"><span class="project-card-icon">💳</span><div><h3>Payment Details</h3><p>Estimate cost, payment method, bank loan and installment schedule</p></div></div>
-  <div class="grid card-grid"><div class="field">
-<label>
+
+                    <input
+                        id="inverterDetails"
+                        placeholder="5kW On Grid"
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>
                         Total Estimate Cost *
                     </label>
-<input id="totalAmount" min="0" required="" type="number"/>
-</div></div>
-  <div class="payment-inner">
-    <div class="section-title"><span></span>Payment Entries</div>
-    <p style="font-size:11px;color:#64748b;margin:0 0 10px">প্রতিটি পেমেন্টের জন্য আলাদা Payment Mode, Amount ও Date নির্বাচন করুন। একই Consumer একাধিক পদ্ধতিতে পেমেন্ট করতে পারবেন।</p>
-    <div id="paymentEntriesList" class="payment-entry-list"></div>
-    <button type="button" class="serial-add" id="addPaymentEntry">＋ Add Payment</button>
-    <div class="payment-total-strip"><span>Total Payment Received</span><strong id="paymentEntriesTotal">₹0</strong></div>
-    <div class="bank-box hidden" id="bankBox">
-      <div class="section-title">🏦 Bank Loan Details</div>
-      <div class="grid">
-        <div class="field"><label>Bank Name</label><input id="bankName"/></div>
-        <div class="field"><label>Loan Amount</label><input id="loanAmount" min="0" type="number"/></div>
-        <div class="field"><label>Loan Applied Date</label><input id="loanAppliedDate" type="date"/></div>
-        <div class="field"><label>Loan Sanction Date</label><input id="loanSanctionDate" type="date"/></div>
-        <div class="field"><label>Loan Reference No.</label><input id="loanReference"/></div>
-      </div>
-    </div>
-<div class="section-title">
-<span></span>
+
+                    <input
+                        id="totalAmount"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYMENT TYPE -->
+
+        <div class="section">
+
+            <div class="section-title">
+                <span></span>
+                Payment Type
+            </div>
+
+
+            <div class="payment-type">
+
+                <label
+                    class="type-option active"
+                    id="cashOption"
+                >
+
+                    <input
+                        type="radio"
+                        name="paymentType"
+                        value="Cash"
+                        checked
+                    >
+
+                    <div class="type-title">
+                        💵 Cash Payment
+                    </div>
+
+                    <div class="type-desc">
+                        60% + 40%
+                    </div>
+
+                </label>
+
+
+                <label
+                    class="type-option"
+                    id="loanOption"
+                >
+
+                    <input
+                        type="radio"
+                        name="paymentType"
+                        value="Bank Loan"
+                    >
+
+                    <div class="type-title">
+                        🏦 Bank Loan
+                    </div>
+
+                    <div class="type-desc">
+                        60% + 30% + 10%
+                    </div>
+
+                </label>
+
+            </div>
+
+
+            <!-- BANK DETAILS -->
+
+            <div
+                class="bank-box hidden"
+                id="bankBox"
+            >
+
+                <div class="section-title">
+                    🏦 Bank Loan Details
+                </div>
+
+
+                <div class="grid">
+
+                    <div class="field">
+
+                        <label>
+                            Bank Name
+                        </label>
+
+                        <input id="bankName">
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>
+                            Loan Amount
+                        </label>
+
+                        <input
+                            id="loanAmount"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            min="0"
+                        >
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>
+                            Loan Applied Date
+                        </label>
+
+                        <input
+                            id="loanAppliedDate"
+                            type="date"
+                        >
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>
+                            Loan Sanction Date
+                        </label>
+
+                        <input
+                            id="loanSanctionDate"
+                            type="date"
+                        >
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>
+                            Loan Reference No.
+                        </label>
+
+                        <input id="loanReference">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYMENT SCHEDULE -->
+
+        <div class="section">
+
+            <div class="section-title">
+
+                <span></span>
+
+                Payment Schedule
+
+            </div>
+
+
+            <!-- CASH -->
+
+            <div id="cashPayments">
+
+                <div class="payment-grid cash-grid">
+
+                    <div class="payment-card">
+
+                        <h4>
+                            1st Payment
+                            <span class="percent">60%</span>
+                        </h4>
+
+                        <div
+                            class="calculated"
+                            id="cashP1Calculated"
+                        >
+                            Calculated: ₹0
+                        </div>
+
+                        <input
+                            id="cashP1Amount"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Actual Amount"
+                        >
+
+                        <input
+                            id="cashP1Date"
+                            type="date"
+                        >
+
+                    </div>
+
+
+                    <div class="payment-card">
+
+                        <h4>
+                            2nd Payment
+                            <span class="percent">40%</span>
+                        </h4>
+
+                        <div
+                            class="calculated"
+                            id="cashP2Calculated"
+                        >
+                            Calculated: ₹0
+                        </div>
+
+                        <input
+                            id="cashP2Amount"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Actual Amount"
+                        >
+
+                        <input
+                            id="cashP2Date"
+                            type="date"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- BANK -->
+
+            <div
+                id="loanPayments"
+                class="hidden"
+            >
+
+                <div class="payment-grid">
+
+                    <div class="payment-card">
+
+                        <h4>
+                            1st Payment
+                            <span class="percent">60%</span>
+                        </h4>
+
+                        <div
+                            class="calculated"
+                            id="loanP1Calculated"
+                        >
+                            Calculated: ₹0
+                        </div>
+
+                        <input
+                            id="loanP1Amount"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Actual Amount"
+                        >
+
+                        <input
+                            id="loanP1Date"
+                            type="date"
+                        >
+
+                    </div>
+
+
+                    <div class="payment-card">
+
+                        <h4>
+                            2nd Payment
+                            <span class="percent">30%</span>
+                        </h4>
+
+                        <div
+                            class="calculated"
+                            id="loanP2Calculated"
+                        >
+                            Calculated: ₹0
+                        </div>
+
+                        <input
+                            id="loanP2Amount"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Actual Amount"
+                        >
+
+                        <input
+                            id="loanP2Date"
+                            type="date"
+                        >
+
+                    </div>
+
+
+                    <div class="payment-card">
+
+                        <h4>
+                            3rd Payment
+                            <span class="percent">10%</span>
+                        </h4>
+
+                        <div
+                            class="calculated"
+                            id="loanP3Calculated"
+                        >
+                            Calculated: ₹0
+                        </div>
+
+                        <input
+                            id="loanP3Amount"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Actual Amount"
+                        >
+
+                        <input
+                            id="loanP3Date"
+                            type="date"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p style="
+                font-size:10px;
+                color:#64748b;
+                margin-top:10px;
+            ">
+                Calculated amount is based on Total Estimate Cost.
+                Actual Amount can be changed if the received amount is different.
+            </p>
+
+        </div>
+
+
+        <!-- NOTES -->
+
+        <div class="section">
+
+            <div class="section-title">
+                <span></span>
                 Notes
             </div>
-<div class="field">
-<textarea id="notes" placeholder="Payment or installation remarks..."></textarea>
-</div>
-</div>
-</div>
-</form>
+
+            <div class="field">
+
+                <textarea
+                    id="notes"
+                    placeholder="Payment or installation remarks..."
+                ></textarea>
+
+            </div>
+
+        </div>
+
+    </form>
 
 
     <div class="modal-footer">
 
         <button
+            type="button"
             class="secondary-btn"
             id="cancelForm"
         >
@@ -1864,6 +1689,7 @@ td{
         </button>
 
         <button
+            type="button"
             class="primary-btn"
             id="saveBtn"
         >
@@ -1876,31 +1702,6 @@ td{
 
 </div>
 
-
-<!-- ================= CUSTOMER CARE CENTER SETTINGS ================= -->
-<div class="modal-bg" id="cccSettingsModal">
-  <div class="modal" style="max-width:720px">
-    <div class="modal-head">
-      <h3>Customer Care Center Settings</h3>
-      <button class="close" type="button" id="closeCCCSettings">×</button>
-    </div>
-    <div style="padding:22px">
-      <input type="hidden" id="cccEditId">
-      <div class="grid card-grid">
-        <div class="field"><label>CCC Name *</label><input id="cccName" placeholder="Enter CCC name" required></div>
-        <div class="field"><label>CCC Code</label><input id="cccCode" placeholder="Enter CCC code"></div>
-        <div class="field"><label>Contact Number</label><input id="cccPhone" type="tel" placeholder="Enter contact number"></div>
-        <div class="field"><label>Address</label><input id="cccAddress" placeholder="Enter CCC address"></div>
-      </div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin:16px 0">
-        <button class="secondary-btn" type="button" onclick="document.getElementById('cccEditId').value='';document.getElementById('cccName').value='';document.getElementById('cccCode').value='';document.getElementById('cccPhone').value='';document.getElementById('cccAddress').value='';document.getElementById('saveCCCBtn').textContent='Save CCC'">Clear</button>
-        <button class="primary-btn" type="button" id="saveCCCBtn">Save CCC</button>
-      </div>
-      <h4>Saved Customer Care Centers</h4>
-      <div id="cccList"><p class="empty">No CCC saved yet.</p></div>
-    </div>
-  </div>
-</div>
 
 <!-- ======================================================
      DETAILS MODAL
@@ -1917,6 +1718,7 @@ td{
         </h3>
 
         <button
+            type="button"
             class="close"
             id="closeDetails"
         >
@@ -1936,50 +1738,12 @@ td{
 </div>
 
 
-<div class="serial-options-modal" id="serialOptionsModal" role="dialog" aria-modal="true" aria-label="Serial number tools"><div class="serial-options-card"><h3 id="serialOptionsTitle">Serial Number Tools</h3><p>আপনার প্রয়োজনীয় কাজটি বেছে নিন। Scan হলে serial যাচাই করে যোগ করতে পারবেন।</p><div class="serial-option-grid"><button type="button" id="serialOptionScan">📷 Barcode Scan with Camera</button><button type="button" id="serialOptionUpload">🖼️ Upload Barcode Photo</button><button type="button" id="serialOptionAdd">＋ Add Serial Number Manually</button></div><button type="button" class="serial-options-close" id="serialOptionsClose">Close</button></div></div>
-
-<div class="scanner-overlay" id="serialScannerModal" role="dialog" aria-modal="true" aria-label="Scan solar panel barcode">
-    <div class="scanner-card">
-        <div class="scanner-head">
-            <span id="scannerModalTitle">📷 Scan Solar Panel Barcode / QR</span>
-            <button type="button" class="scanner-close" id="closeSerialScannerBtn" aria-label="Close scanner">×</button>
-        </div>
-        <video id="serialScannerVideo" playsinline muted></video>
-        <img id="scannerCapturedImage" alt="Captured barcode image">
-        <div class="scanner-status" id="serialScannerStatus" aria-live="polite"></div>
-        <div class="scanner-controls">
-            <button type="button" class="secondary" id="cancelSerialScannerBtn">বন্ধ করুন</button>
-            <button type="button" id="switchSerialCameraBtn">🔄 Camera</button>
-            <button type="button" id="toggleScannerTorchBtn" class="secondary">🔦 Flashlight: Auto</button>
-        </div>
-        <div class="scanner-controls" style="margin-top:8px">
-            <button type="button" id="captureBarcodePhotoBtn">📸 ছবি তুলুন ও Barcode পড়ুন</button>
-            <button type="button" class="secondary" id="chooseBarcodePhotoBtn">🖼️ Gallery / Camera Photo</button>
-        </div>
-    </div>
-</div>
-
-<div class="scanner-overlay" id="barcodeResultModal" role="dialog" aria-modal="true" aria-label="Scanned serial number confirmation">
-  <div class="scanner-card barcode-result-card">
-    <div class="barcode-result-icon">✓</div>
-    <div class="barcode-result-title">Barcode Successfully Scanned</div>
-    <div class="barcode-result-subtitle">নিচের Serial Number-টি যাচাই করে OK চাপুন</div>
-    <div class="barcode-result-value" id="barcodeResultValue"></div>
-    <div class="scanner-controls" style="margin-top:16px">
-      <button type="button" class="secondary" id="barcodeResultCancel">Cancel</button>
-      <button type="button" id="barcodeResultOk">✓ OK, Add Serial</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 
 <!-- ======================================================
      FIREBASE
 ====================================================== -->
-
-<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 
 <script type="module">
 
@@ -1998,9 +1762,6 @@ import {
     collection,
     addDoc,
     getDocs,
-    getDoc,
-    query,
-    where,
     doc,
     updateDoc,
     deleteDoc,
@@ -2045,15 +1806,10 @@ const db =
 
 const COLLECTION =
     "solar_consumer_payment";
-const CCC_COLLECTION = "solar_ccc_settings";
 
 
 let consumers = [];
-let cccCenters = [];
 let currentUser = null;
-let currentProfile = {};
-let isCurrentAdmin = false;
-let permittedCCCIds = [];
 
 
 /* ================= HELPERS ================= */
@@ -2103,198 +1859,102 @@ onAuthStateChanged(
         }
 
         currentUser = user;
-        isCurrentAdmin = (user.email || "").toLowerCase() === "dhananjayboragari@gmail.com";
 
         $("userEmail").textContent =
             user.email || "Logged in";
 
-        try {
-            const profileSnap = await getDoc(doc(db, "users", user.uid));
-            currentProfile = profileSnap.exists() ? profileSnap.data() : {};
-            permittedCCCIds = Array.isArray(currentProfile.cccPermissions)
-                ? [...new Set(currentProfile.cccPermissions.filter(x => typeof x === "string" && x))]
-                : [];
-        } catch (profileError) {
-            console.error("User permission profile load failed", profileError);
-            toast("User permission load failed: " + profileError.message, "error");
-            return;
-        }
-
-        $("cccSettingsBtn").style.display = isCurrentAdmin ? "" : "none";
-
-        await loadCCCs();
         await loadConsumers();
 
     }
 );
 
 
-/* ================= CUSTOMER CARE CENTERS ================= */
-async function loadCCCs(){
- try{
-  if (isCurrentAdmin) {
-   const snap = await getDocs(collection(db, CCC_COLLECTION));
-   cccCenters = snap.docs.map(d => ({id:d.id, ...d.data()}));
-  } else {
-   const docs = await Promise.all(permittedCCCIds.map(id => getDoc(doc(db, CCC_COLLECTION, id))));
-   cccCenters = docs.filter(d => d.exists()).map(d => ({id:d.id, ...d.data()}));
-  }
-  cccCenters.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  refreshCCCDropdowns();
-  renderCCCSettings();
-  if (!isCurrentAdmin && !permittedCCCIds.length) toast("No CCC access assigned. Ask Admin to assign CCC permission.", "error");
- }catch(error){console.error("CCC load failed",error);toast("CCC load failed: "+error.message,"error");}
-}
-function refreshCCCDropdowns(){
- const form=$("consumerCCC"), filter=$("cccFilter");
- const oldForm=form.value, oldFilter=filter.value;
- form.innerHTML='<option value="">Select CCC</option>';
- filter.innerHTML='<option value="">All Customer Care Centers</option>';
- cccCenters.forEach(c=>{
-  const label=(c.name||"Unnamed CCC")+(c.code?" ("+c.code+")":"");
-  form.add(new Option(label,c.id));
-  filter.add(new Option(label,c.id));
- });
- if([...form.options].some(o=>o.value===oldForm))form.value=oldForm;
- if([...filter.options].some(o=>o.value===oldFilter))filter.value=oldFilter;
-}
-function renderCCCSettings(){
- const box=$("cccList");
- if(!cccCenters.length){box.innerHTML='<p class="empty">No CCC saved yet.</p>';return;}
- box.innerHTML=cccCenters.map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #e2e8f0;border-radius:12px;margin:8px 0"><div><strong>${esc(c.name||"-")}</strong><div style="font-size:12px;color:#64748b">${esc(c.code||"No code")} · ${esc(c.phone||"No phone")}<br>${esc(c.address||"")}</div></div><div style="display:flex;gap:7px"><button type="button" class="secondary-btn" onclick="window.editCCC('${c.id}')">Edit</button><button type="button" class="secondary-btn" onclick="window.deleteCCC('${c.id}')">Delete</button></div></div>`).join("");
-}
-$("cccSettingsBtn").addEventListener("click",()=>{$("cccSettingsModal").classList.add("show");renderCCCSettings();});
-$("closeCCCSettings").addEventListener("click",()=>{$("cccSettingsModal").classList.remove("show");});
-function resetCCCForm(){["cccEditId","cccName","cccCode","cccPhone","cccAddress"].forEach(id=>$(id).value="");$("saveCCCBtn").textContent="Save CCC";}
-$("saveCCCBtn").addEventListener("click",async()=>{
- const name=$("cccName").value.trim(); if(!name){toast("Enter CCC name","error");return;}
- const id=$("cccEditId").value;
- const data={name,code:$("cccCode").value.trim(),phone:$("cccPhone").value.trim(),address:$("cccAddress").value.trim(),updatedAt:serverTimestamp()};
- try{
-  $("saveCCCBtn").disabled=true;
-  if(id) await updateDoc(doc(db,CCC_COLLECTION,id),data);
-  else await addDoc(collection(db,CCC_COLLECTION),{...data,createdAt:serverTimestamp(),createdBy:currentUser?.email||""});
-  resetCCCForm();await loadCCCs();toast(id?"CCC updated successfully":"CCC saved successfully","success");
- }catch(e){toast("CCC save failed: "+e.message,"error");}
- finally{$("saveCCCBtn").disabled=false;}
-});
-window.editCCC=function(id){const c=cccCenters.find(x=>x.id===id);if(!c)return;$("cccEditId").value=id;$("cccName").value=c.name||"";$("cccCode").value=c.code||"";$("cccPhone").value=c.phone||"";$("cccAddress").value=c.address||"";$("saveCCCBtn").textContent="Update CCC";};
-window.deleteCCC=async function(id){if(!confirm("Delete this CCC? Existing consumers will keep their saved CCC information."))return;try{await deleteDoc(doc(db,CCC_COLLECTION,id));await loadCCCs();toast("CCC deleted","success");}catch(e){toast("CCC delete failed: "+e.message,"error");}};
-
 /* ================= LOAD ================= */
 
 async function loadConsumers(){
-    try {
-        let loadedDocs = [];
-        if (isCurrentAdmin) {
-            const snap = await getDocs(collection(db, COLLECTION));
-            loadedDocs = snap.docs;
-        } else if (permittedCCCIds.length) {
-            const chunks = [];
-            for (let i = 0; i < permittedCCCIds.length; i += 30) chunks.push(permittedCCCIds.slice(i, i + 30));
-            const snaps = await Promise.all(chunks.map(ids =>
-                getDocs(query(collection(db, COLLECTION), where("cccId", "in", ids)))
-            ));
-            const byId = new Map();
-            snaps.forEach(snap => snap.docs.forEach(item => byId.set(item.id, item)));
-            loadedDocs = [...byId.values()];
-        }
-        consumers = loadedDocs.map(item => ({id:item.id, ...item.data()}));
-        consumers.sort((a, b) => {
-            const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-            const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-            return bTime - aTime;
-        });
-        render();
-    } catch(error) {
-        console.error("Consumer data load failed", error);
-        toast("Consumer data load failed: " + error.message, "error");
+
+    try{
+
+        const snap =
+            await getDocs(
+                collection(
+                    db,
+                    COLLECTION
+                )
+            );
+
         consumers = [];
+
+        snap.forEach(item => {
+
+            consumers.push({
+
+                id: item.id,
+                ...item.data()
+
+            });
+
+        });
+
+
+        /* ================= NEWEST CONSUMER FIRST ================= */
+
+        consumers.sort((a, b) => {
+
+            const aTime =
+                a.createdAt?.toMillis
+                ? a.createdAt.toMillis()
+                : 0;
+
+            const bTime =
+                b.createdAt?.toMillis
+                ? b.createdAt.toMillis()
+                : 0;
+
+            return bTime - aTime;
+
+        });
+
+
         render();
+
+    }catch(error){
+
+        console.error(error);
+
+        toast(
+            "Data load failed: " +
+            error.message,
+            "error"
+        );
+
     }
+
 }
+
 
 /* ================= RECEIVED ================= */
 
-function getPaymentEntries(c){
-    if(Array.isArray(c?.paymentEntries)) return c.paymentEntries;
-    const p = c?.payments || {};
-    const legacy = [];
-    const addLegacy = (label,item,mode) => {
-        if(item && (num(item.amount) || item.date)) legacy.push({mode,amount:num(item.amount),date:item.date||"",label});
-    };
-    addLegacy("1st Payment",p.cashFirst,"Cash");
-    addLegacy("2nd Payment",p.cashSecond,"Cash");
-    addLegacy("1st Payment",p.loanFirst,"Bank Loan");
-    addLegacy("2nd Payment",p.loanSecond,"Bank Loan");
-    addLegacy("3rd Payment",p.loanThird,"Bank Loan");
-    return legacy;
-}
 function getReceived(c){
-    return getPaymentEntries(c).reduce((sum,p)=>sum+num(p.amount),0);
-}
-function paymentModeOptions(selected=""){
-    const modes=["Cash","UPI","Bank Transfer","Bank Loan","Cheque","NEFT","RTGS","IMPS","DD (Demand Draft)","Card Payment","Other"];
-    return modes.map(mode=>`<option value="${esc(mode)}" ${selected===mode?"selected":""}>${esc(mode)}</option>`).join("");
-}
-function renderPaymentEntries(entries=[]){
-    const list=$("paymentEntriesList");
-    if(!list) return;
-    list.innerHTML=entries.map((entry,index)=>`
-      <div class="payment-entry-card" data-payment-index="${index}">
-        <div class="payment-entry-head"><span>${index+1}${index===0?"st":index===1?"nd":index===2?"rd":"th"} Payment</span>
-          <button type="button" class="payment-entry-remove" onclick="removePaymentEntry(${index})">✕ Remove</button>
-        </div>
-        <div class="payment-entry-fields">
-          <div class="field"><label>Payment Mode</label>
-            <select class="payment-mode-select" onchange="toggleCustomPaymentMode(this)">${paymentModeOptions(entry.modeType||entry.mode||"Cash")}</select>
-          </div>
-          <div class="field"><label>Amount (₹)</label>
-            <input class="payment-amount" type="number" min="0" step="0.01" value="${entry.amount??""}" placeholder="Enter amount" oninput="updatePaymentEntriesTotal()">
-          </div>
-          <div class="field"><label>Payment Date</label>
-            <input class="payment-date" type="date" value="${esc(entry.date||"")}">
-          </div>
-          <div class="field custom-mode" style="${(entry.modeType||entry.mode)==="Other"?"":"display:none"}">
-            <label>Other Payment Mode</label><input class="payment-custom-mode" value="${esc(entry.customMode||((entry.modeType==="Other")?"":entry.mode==="Other"?"":entry.mode)||"")}" placeholder="Enter payment mode">
-          </div>
-        </div>
-      </div>`).join("");
-    updatePaymentEntriesTotal();
-}
-function collectPaymentEntries(){
-    return [...document.querySelectorAll("#paymentEntriesList .payment-entry-card")].map(card=>{
-        const modeType=card.querySelector(".payment-mode-select").value;
-        const customMode=card.querySelector(".payment-custom-mode").value.trim();
-        return {mode:modeType==="Other"?(customMode||"Other"):modeType,modeType,customMode,
-            amount:num(card.querySelector(".payment-amount").value),date:card.querySelector(".payment-date").value};
-    }).filter(p=>p.amount>0 || p.date);
-}
-window.removePaymentEntry=function(index){
-    const entries=collectPaymentEntries(); entries.splice(index,1); renderPaymentEntries(entries);
-};
-window.toggleCustomPaymentMode=function(select){
-    const card=select.closest(".payment-entry-card");
-    card.querySelector(".custom-mode").style.display=select.value==="Other"?"block":"none";
-    updatePaymentEntriesTotal();
-};
-function updatePaymentEntriesTotal(){
-    const total=collectPaymentEntries().reduce((sum,p)=>sum+num(p.amount),0);
-    if($("paymentEntriesTotal")) $("paymentEntriesTotal").textContent=money(total);
 
-    // Check every visible payment-mode dropdown, including entries whose
-    // amount/date has not been entered yet. collectPaymentEntries() filters
-    // blank entries, so it must not be used to decide Bank Loan visibility.
-    const hasLoan = [...document.querySelectorAll(
-        "#paymentEntriesList .payment-mode-select"
-    )].some(select => select.value === "Bank Loan");
+    const p = c.payments || {};
 
-    $("bankBox")?.classList.toggle("hidden", !hasLoan);
+    // Only count payments belonging to the selected payment type.
+    // This prevents old/legacy payment fields from being double-counted.
+    if(c.paymentType === "Bank Loan"){
+        return (
+            num(p.loanFirst?.amount) +
+            num(p.loanSecond?.amount) +
+            num(p.loanThird?.amount)
+        );
+    }
+
+    return (
+        num(p.cashFirst?.amount) +
+        num(p.cashSecond?.amount)
+    );
+
 }
-$("addPaymentEntry").addEventListener("click",()=>{
-    const entries=collectPaymentEntries(); entries.push({mode:"Cash",modeType:"Cash",amount:"",date:""}); renderPaymentEntries(entries);
-});
-
 
 
 /* ================= RENDER ================= */
@@ -2337,8 +1997,11 @@ function render(){
                 return false;
 
 
-            if(mode && !getPaymentEntries(c).some(p => (p.modeType || p.mode) === mode || p.mode === mode)) return false;
-            if($("cccFilter").value && c.cccId !== $("cccFilter").value) return false;
+            if(
+                mode &&
+                c.paymentType !== mode
+            )
+                return false;
 
 
             const due =
@@ -2451,8 +2114,6 @@ function render(){
             </td>
 
 
-            <td data-label="CCC"><strong>${esc(c.cccName || c.cccLabel || "—")}</strong></td>
-
             <td data-label="Solar">
 
                 <strong>
@@ -2484,8 +2145,18 @@ function render(){
 
             <td data-label="Payment">
 
-                <span class="mode cash">
-                    ${esc([...new Set(getPaymentEntries(c).map(p=>p.mode))].join(", ") || c.paymentType || "—")}
+                <span class="mode ${
+                    c.paymentType === "Cash"
+                    ? "cash"
+                    : "loan"
+                }">
+
+                    ${
+                        c.paymentType === "Cash"
+                        ? "💵 Cash"
+                        : "🏦 Bank Loan"
+                    }
+
                 </span>
 
             </td>
@@ -2536,73 +2207,38 @@ function render(){
             </td>
 
 
-            <td data-label="Warranty">
-                <div class="table-warranty">
+            <td data-label="Action">
 
-    <span class="warranty-date">Install: ${esc(formatDate(c.installDate || "" ) || "Not set")}</span>
-                    ${
-                        c.panelWarrantyYears
-                        ? (() => {
-                            const w = warrantyInfo(c.installDate, c.panelWarrantyYears);
-                            return `<span class="warranty-line ${w.cls}">☀️ Panel ${esc(c.panelWarrantyYears)}Y · ${esc(w.text)}</span>`;
-                          })()
-                        : '<span class="warranty-line">☀️ Panel warranty not set</span>'
-                    }
-                    ${
-                        c.inverterWarrantyYears
-                        ? (() => {
-                            const w = warrantyInfo(c.installDate, c.inverterWarrantyYears);
-                            return `<span class="warranty-line ${w.cls}">⚡ Inverter ${esc(c.inverterWarrantyYears)}Y · ${esc(w.text)}</span>`;
-                          })()
-                        : '<span class="warranty-line">⚡ Inverter warranty not set</span>'
-                    }
-                    ${
-                        c.freeMaintenanceYears !== undefined && c.freeMaintenanceYears !== ""
-                        ? (() => {
-                            const w = warrantyInfo(c.installDate, c.freeMaintenanceYears);
-                            return `<span class="warranty-line ${w.cls}">🧰 Free Maintenance ${esc(maintenanceDurationLabel(c.freeMaintenanceYears))} · ${esc(w.text)}</span>`;
-                          })()
-                        : '<span class="warranty-line">🧰 Free maintenance not set</span>'
-                    }
-                </div>
+                <button
+                    class="action-btn"
+                    onclick="
+                        window.viewConsumer('${c.id}')
+                    "
+                >
+                    👁
+                </button>
+
+
+                <button
+                    class="action-btn"
+                    onclick="
+                        window.editConsumer('${c.id}')
+                    "
+                >
+                    ✏
+                </button>
+
+
+                <button
+                    class="action-btn delete"
+                    onclick="
+                        window.deleteConsumer('${c.id}')
+                    "
+                >
+                    🗑
+                </button>
+
             </td>
-
-
-            
-<td data-label="Action">
-    <div class="consumer-action-buttons">
-
-        <button
-            type="button"
-            class="action-btn action-view"
-            onclick="window.viewConsumer('${c.id}')">
-            <span class="action-emoji">👁️</span>
-            <span class="action-label">View</span>
-        </button>
-
-        <button
-            type="button"
-            class="action-btn action-edit"
-            onclick="window.editConsumer('${c.id}')">
-            <span class="action-emoji">✏️</span>
-            <span class="action-label">Edit</span>
-        </button>
-
-        <button
-            type="button"
-            class="action-btn delete action-delete"
-            onclick="window.deleteConsumer('${c.id}')">
-            <span class="action-emoji">🗑️</span>
-            <span class="action-label">Delete</span>
-        </button>
-
-    </div>
-</td>
-
-              
-
-
-                
 
         `;
 
@@ -2612,745 +2248,211 @@ function render(){
     });
 
 
-    // All dashboard totals follow the same active search/filter results.
-    updateStats(list);
+    updateStats();
 
 }
 
 
 /* ================= STATS ================= */
 
-function updateStats(filteredConsumers = consumers){
+function updateStats(){
 
     let estimate = 0;
     let received = 0;
     let loan = 0;
-    let cashReceived = 0;
-    let bankReceived = 0;
-    let due = 0;
-
-    filteredConsumers.forEach(c => {
-
-        const consumerEstimate = num(c.totalEstimate);
-        const consumerReceived = getReceived(c);
-
-        estimate += consumerEstimate;
-        received += consumerReceived;
-        due += Math.max(0, consumerEstimate - consumerReceived);
-
-        if(c.loan?.loanAmount) loan += num(c.loan.loanAmount);
-        getPaymentEntries(c).forEach(payment=>{
-            const mode=payment.mode || "";
-            if(mode==="Cash") cashReceived += num(payment.amount);
-            if(mode==="Bank Loan") bankReceived += num(payment.amount);
-        });
-
-    });
-
-    $("totalConsumers").textContent = filteredConsumers.length;
-    $("totalEstimate").textContent = money(estimate);
-    $("totalReceived").textContent = money(received);
-    $("totalLoan").textContent = money(loan);
-    $("totalCash").textContent = money(cashReceived);
-    $("totalBank").textContent = money(bankReceived);
-    $("totalDue").textContent = money(due);
-
-}
 
 
-/* ================= PAYMENT ENTRY INITIALIZATION ================= */
-function getPaymentType(){
-    const modes=[...new Set(collectPaymentEntries().map(p=>p.mode))];
-    return modes.length===1?modes[0]:(modes.length>1?"Mixed Payment":"");
-}
-function changePaymentType(){ updatePaymentEntriesTotal(); }
-function calculatePercentages(){ updatePaymentEntriesTotal(); }
-$("totalAmount").addEventListener("input",updatePaymentEntriesTotal);
+    consumers.forEach(c => {
 
-/* ================= SERIAL PASTE SUPPORT ================= */
-/* Paste multiple serial numbers (one per line) into either serial list. */
-function bindSerialPaste(input, type){
-    input.addEventListener("paste", event => {
-        const raw = event.clipboardData?.getData("text") || "";
-        const values = raw.split(/\\r?\\n|\\r|\\t/).map(v => v.trim()).filter(Boolean);
-        if(values.length <= 1) return;
-        event.preventDefault();
-        const isInverter = type === "inverter";
-        const listSelector = isInverter ? "#inverterSerialList" : "#panelSerialList";
-        const inputSelector = isInverter ? ".inverter-serial-input" : ".panel-serial-input";
-        const addRow = isInverter ? addInverterSerialRow : addPanelSerialRow;
-        let rows = [...document.querySelectorAll(listSelector + " " + inputSelector)];
-        let start = rows.indexOf(input);
-        if(start < 0) start = rows.length;
-        values.forEach((value, offset) => {
-            let target = rows[start + offset];
-            if(!target) target = addRow("", false);
-            target.value = value;
-        });
-        (isInverter ? renumberInverterSerials : renumberPanelSerials)();
-        toast(values.length + "টি Serial Number আলাদা ঘরে বসানো হয়েছে।", "success");
-    });
-}
+        estimate +=
+            num(c.totalEstimate);
 
-/* ================= PANEL SERIAL NUMBERS ================= */
+        received +=
+            getReceived(c);
 
-function renumberPanelSerials(){
-    const rows = [...document.querySelectorAll("#panelSerialList .serial-row")];
-    rows.forEach((row, index) => {
-        row.querySelector(".serial-number").textContent = (index + 1) + ".";
-    });
-    const count = rows.filter(row => row.querySelector(".panel-serial-input").value.trim()).length;
-    const countEl = $("panelSerialCount");
-    if(countEl) countEl.textContent = "Total Serial No.: " + count;
-}
+        if(
+            c.paymentType ===
+            "Bank Loan"
+        ){
 
-function addPanelSerialRow(value = "", focus = false){
-    const list = $("panelSerialList");
-    const row = document.createElement("div");
-    row.className = "serial-row";
-    row.innerHTML = `
-        <span class="serial-number"></span>
-        <input type="text" class="panel-serial-input" autocomplete="off"
-               placeholder="Scan or type panel serial number">
-        <button type="button" class="serial-remove" title="Remove serial number" aria-label="Remove serial number">×</button>
-    `;
-    const input = row.querySelector("input");
-    input.value = value || "";
-    input.addEventListener("input", renumberPanelSerials);
-    bindSerialPaste(input, "panel");
+            loan +=
+                num(c.loan?.loanAmount);
 
-    // Barcode scanners usually send Enter after each scan.
-    input.addEventListener("keydown", event => {
-        if(event.key === "Enter"){
-            event.preventDefault();
-            addPanelSerialRow("", true);
         }
+
     });
 
-    row.querySelector(".serial-remove").addEventListener("click", () => {
-        row.remove();
-        if(!$("panelSerialList").children.length){
-            addPanelSerialRow("", false);
-        }
-        renumberPanelSerials();
-    });
 
-    list.appendChild(row);
-    renumberPanelSerials();
-    if(focus) input.focus();
-    return input;
-}
-
-function getPanelSerialNumbers(){
-    return [...document.querySelectorAll("#panelSerialList .panel-serial-input")]
-        .map(input => input.value.trim())
-        .filter(value => value !== "");
-}
-
-function setPanelSerialNumbers(values){
-    const list = $("panelSerialList");
-    list.innerHTML = "";
-    if(Array.isArray(values) && values.length){
-        values.forEach(value => addPanelSerialRow(value, false));
-    }else{
-        addPanelSerialRow("", false);
-    }
-}
-
-$("addSerialBtn").addEventListener("click", () => {
-    addPanelSerialRow("", true);
-});
-
-$("copyAllPanelSerialsBtn").addEventListener("click", async () => {
-    const serials = getPanelSerialNumbers();
-    if(!serials.length){
-        toast("কপি করার মতো Panel Serial Number নেই।", "error");
-        return;
-    }
-    const combined = serials.join("\n");
-    try{
-        await navigator.clipboard.writeText(combined);
-        toast("সব " + serials.length + "টি Panel Serial Number একসাথে কপি হয়েছে।", "success");
-    }catch(error){
-        // Fallback for browsers/WebViews where Clipboard API is unavailable.
-        const temp = document.createElement("textarea");
-        temp.value = combined;
-        temp.style.position = "fixed";
-        temp.style.opacity = "0";
-        document.body.appendChild(temp);
-        temp.select();
-        const copied = document.execCommand("copy");
-        temp.remove();
-        if(copied) toast("সব " + serials.length + "টি Panel Serial Number একসাথে কপি হয়েছে।", "success");
-        else toast("কপি করা যায়নি। Browser permission পরীক্ষা করুন।", "error");
-    }
-});
-
-// Start with one editable serial-number field.
-setPanelSerialNumbers([]);
-
-/* ================= INVERTER SERIAL NUMBERS ================= */
-function renumberInverterSerials(){
-    const rows = [...document.querySelectorAll("#inverterSerialList .serial-row")];
-    rows.forEach((row, index) => {
-        row.querySelector(".serial-number").textContent = (index + 1) + ".";
-    });
-    const count = rows.filter(row => row.querySelector(".inverter-serial-input").value.trim()).length;
-    const countEl = $("inverterSerialCount");
-    if(countEl) countEl.textContent = "Total Serial No.: " + count;
-}
-function addInverterSerialRow(value = "", focus = false){
-    const list = $("inverterSerialList");
-    const row = document.createElement("div");
-    row.className = "serial-row";
-    row.innerHTML = `<span class="serial-number"></span><input type="text" class="inverter-serial-input" autocomplete="off" placeholder="Scan or type inverter serial number"><button type="button" class="serial-remove" title="Remove serial number" aria-label="Remove serial number">×</button>`;
-    const input = row.querySelector("input");
-    input.value = value || "";
-    input.addEventListener("input", renumberInverterSerials);
-    bindSerialPaste(input, "inverter");
-    input.addEventListener("keydown", event => { if(event.key === "Enter"){ event.preventDefault(); addInverterSerialRow("", true); } });
-    row.querySelector(".serial-remove").addEventListener("click", () => { row.remove(); if(!$("inverterSerialList").children.length) addInverterSerialRow("", false); renumberInverterSerials(); });
-    list.appendChild(row); renumberInverterSerials(); if(focus) input.focus(); return input;
-}
-function getInverterSerialNumbers(){
-    return [...document.querySelectorAll("#inverterSerialList .inverter-serial-input")].map(input => input.value.trim()).filter(Boolean);
-}
-function setInverterSerialNumbers(values){
-    const list = $("inverterSerialList"); list.innerHTML = "";
-    if(Array.isArray(values) && values.length) values.forEach(value => addInverterSerialRow(value, false));
-    else addInverterSerialRow("", false);
-}
-$("addInverterSerialBtn").addEventListener("click", () => addInverterSerialRow("", true));
-
-$("copyAllInverterSerialsBtn").addEventListener("click", async () => {
-    const serials = getInverterSerialNumbers();
-    if(!serials.length){
-        toast("কপি করার মতো Inverter Serial Number নেই।", "error");
-        return;
-    }
-    // Use real newline characters so each serial pastes onto its own line.
-    const combined = serials.join("\n");
-    try{
-        await navigator.clipboard.writeText(combined);
-        toast("সব " + serials.length + "টি Inverter Serial Number একসাথে কপি হয়েছে।", "success");
-    }catch(error){
-        const temp = document.createElement("textarea");
-        temp.value = combined;
-        temp.style.position = "fixed";
-        temp.style.opacity = "0";
-        document.body.appendChild(temp);
-        temp.select();
-        const copied = document.execCommand("copy");
-        temp.remove();
-        if(copied) toast("সব " + serials.length + "টি Inverter Serial Number একসাথে কপি হয়েছে।", "success");
-        else toast("কপি করা যায়নি। Browser permission পরীক্ষা করুন।", "error");
-    }
-});
-
-setInverterSerialNumbers([]);
-
-/* ================= PANEL SERIAL NUMBERS ================= */
-let panelBarcodeReader = null;
-let panelBarcodeControls = null;
-let panelScannerFacingMode = "environment";
-let panelScannerBusy = false;
-let scannerTorchMode = "auto";
-let scannerTorchOn = false;
-let scannerLightCheckTimer = null;
-let scannerLastScanText = "";
-let scannerLastScanAt = 0;
-let pendingBarcodeValue = "";
-let barcodeConfirmResolver = null;
-let activeSerialType = "panel";
-
-function setPanelScannerStatus(message){
-    const el = $("serialScannerStatus");
-    if(el) el.textContent = message;
-}
-
-async function stopPanelBarcodeScanner(){
-    try{
-        if(panelBarcodeControls){ panelBarcodeControls.stop(); panelBarcodeControls = null; }
-        if(panelBarcodeReader && typeof panelBarcodeReader.reset === "function") panelBarcodeReader.reset();
-    }catch(error){ console.warn("Scanner stop:", error); }
-    if(scannerLightCheckTimer){ clearInterval(scannerLightCheckTimer); scannerLightCheckTimer = null; }
-    const video = $("serialScannerVideo");
-    if(video && video.srcObject){ video.srcObject.getTracks().forEach(track => track.stop()); video.srcObject = null; }
-    scannerTorchOn = false;
-    panelScannerBusy = false;
-}
-
-function showBarcodeResultPopup(value){
-    pendingBarcodeValue = value;
-    $("barcodeResultValue").textContent = value;
-    $("barcodeResultModal").classList.add("show");
-    return new Promise(resolve => { barcodeConfirmResolver = resolve; });
-}
-
-function finishBarcodeResult(confirmed){
-    $("barcodeResultModal").classList.remove("show");
-    if(barcodeConfirmResolver){ barcodeConfirmResolver(confirmed ? pendingBarcodeValue : ""); barcodeConfirmResolver = null; }
-}
-
-async function acceptScannedSerial(scanned){
-    const confirmed = await showBarcodeResultPopup(scanned);
-    if(!confirmed) return false;
-    const isInverter = activeSerialType === "inverter";
-    let inputs = [...document.querySelectorAll(isInverter ? "#inverterSerialList .inverter-serial-input" : "#panelSerialList .panel-serial-input")];
-    let target = inputs.find(input => !input.value.trim());
-    if(!target) target = isInverter ? addInverterSerialRow("", false) : addPanelSerialRow("", false);
-    target.value = confirmed;
-    target.dispatchEvent(new Event("input", {bubbles:true}));
-    if(isInverter) addInverterSerialRow("", true); else addPanelSerialRow("", true);
-    return true;
-}
-
-async function setScannerTorch(enabled){
-    const video = $("serialScannerVideo");
-    const track = video?.srcObject?.getVideoTracks?.()[0];
-    if(!track) return false;
-    try{
-        const caps = track.getCapabilities ? track.getCapabilities() : {};
-        if(!caps.torch) return false;
-        await track.applyConstraints({advanced:[{torch:!!enabled}]});
-        scannerTorchOn = !!enabled;
-        const btn = $("toggleScannerTorchBtn");
-        if(btn) btn.textContent = scannerTorchMode === "auto" ? "🔦 Flashlight: Auto" : (scannerTorchOn ? "🔦 Flashlight: ON" : "🔦 Flashlight: OFF");
-        return true;
-    }catch(error){ console.warn("Torch not available", error); return false; }
-}
-
-function startAutoTorchCheck(){
-    if(scannerLightCheckTimer) clearInterval(scannerLightCheckTimer);
-    const video = $("serialScannerVideo");
-    const canvas = document.createElement("canvas");
-    canvas.width = 32; canvas.height = 24;
-    const ctx = canvas.getContext("2d", {willReadFrequently:true});
-    scannerLightCheckTimer = setInterval(async () => {
-        if(scannerTorchMode !== "auto" || !video || video.readyState < 2 || panelScannerBusy) return;
-        try{
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const pixels = ctx.getImageData(0,0,canvas.width,canvas.height).data;
-            let total = 0;
-            for(let i=0;i<pixels.length;i+=4) total += .299*pixels[i] + .587*pixels[i+1] + .114*pixels[i+2];
-            const brightness = total / (pixels.length/4);
-            // Only turns on automatically when the phone reports torch support.
-            if(brightness < 62 && !scannerTorchOn) await setScannerTorch(true);
-            else if(brightness > 92 && scannerTorchOn) await setScannerTorch(false);
-        }catch(e){ /* Camera frame may not be ready yet. */ }
-    }, 1400);
-}
-
-function showScannerImage(dataUrl){
-    const video = $("serialScannerVideo");
-    const image = $("scannerCapturedImage");
-    if(image){ image.src = dataUrl; image.style.display = "block"; }
-    if(video) video.style.display = "none";
-}
-function restoreScannerVideo(){
-    const video = $("serialScannerVideo");
-    const image = $("scannerCapturedImage");
-    if(image){ image.style.display = "none"; image.removeAttribute("src"); }
-    if(video){ video.style.display = "block"; try{ video.play(); }catch(e){} }
-}
-function setScannerWorking(message){
-    const el = $("serialScannerStatus");
-    if(el) el.innerHTML = '<span class="scan-spinner" aria-hidden="true"></span><span></span>';
-    if(el?.lastElementChild) el.lastElementChild.textContent = message;
-}
-
-async function startPanelBarcodeScanner(type = "panel"){
-    activeSerialType = type;
-    panelScannerBusy = false;
-    scannerLastScanText = "";
-    scannerLastScanAt = 0;
-    scannerTorchMode = "auto";
-    $("scannerModalTitle").textContent = type === "inverter" ? "📷 Scan Inverter Barcode / QR" : "📷 Scan Solar Panel Barcode / QR";
-    const modal = $("serialScannerModal");
-    restoreScannerVideo();
-    modal.classList.add("show");
-    setPanelScannerStatus("ক্যামেরা চালু হচ্ছে…");
-    if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-        setPanelScannerStatus("ক্যামেরার জন্য GitHub Pages-এর HTTPS link ব্যবহার করুন এবং browser permission Allow করুন।"); return;
-    }
-    if(!window.ZXing || !window.ZXing.BrowserMultiFormatReader){
-        setPanelScannerStatus("Scanner library load হয়নি। Internet connection দেখে page refresh করুন।"); return;
-    }
-    await stopPanelBarcodeScanner();
-    try{
-        const ZX = window.ZXing;
-        const hints = new Map();
-        if(ZX.DecodeHintType && ZX.DecodeHintType.TRY_HARDER) hints.set(ZX.DecodeHintType.TRY_HARDER, true);
-        if(ZX.DecodeHintType && ZX.DecodeHintType.POSSIBLE_FORMATS && ZX.BarcodeFormat){
-            hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [
-                ZX.BarcodeFormat.CODE_128, ZX.BarcodeFormat.CODE_39, ZX.BarcodeFormat.CODE_93,
-                ZX.BarcodeFormat.CODABAR, ZX.BarcodeFormat.EAN_13, ZX.BarcodeFormat.EAN_8,
-                ZX.BarcodeFormat.ITF, ZX.BarcodeFormat.UPC_A, ZX.BarcodeFormat.UPC_E,
-                ZX.BarcodeFormat.QR_CODE, ZX.BarcodeFormat.DATA_MATRIX, ZX.BarcodeFormat.PDF_417
-            ].filter(v => v !== undefined));
-        }
-        panelBarcodeReader = new ZX.BrowserMultiFormatReader(hints, 120);
-        const videoConstraints = {
-            facingMode: {ideal: panelScannerFacingMode},
-            width: {ideal: 1920}, height: {ideal: 1080},
-            frameRate: {ideal: 30, max: 60}
-        };
-        panelBarcodeControls = await panelBarcodeReader.decodeFromConstraints(
-            {audio:false, video:videoConstraints}, $("serialScannerVideo"),
-            async (result, err) => {
-                if(!result || panelScannerBusy) return;
-                const scanned = (result.getText ? result.getText() : String(result)).trim();
-                if(!scanned) return;
-                const now = Date.now();
-                if(scanned === scannerLastScanText && now - scannerLastScanAt < 1800) return;
-                scannerLastScanText = scanned; scannerLastScanAt = now;
-                panelScannerBusy = true;
-                await stopPanelBarcodeScanner();
-                $("serialScannerModal").classList.remove("show");
-                await acceptScannedSerial(scanned);
-                setPanelScannerStatus("Scan complete. আবার scan করতে Camera বাটনে চাপুন।");
-            }
+    const due =
+        Math.max(
+            0,
+            estimate - received
         );
-        const video = $("serialScannerVideo");
-        const track = video?.srcObject?.getVideoTracks?.()[0];
-        if(track){
-            try{
-                const caps = track.getCapabilities ? track.getCapabilities() : {};
-                const advanced = [];
-                if(caps.focusMode?.includes("continuous")) advanced.push({focusMode:"continuous"});
-                if(caps.exposureMode?.includes("continuous")) advanced.push({exposureMode:"continuous"});
-                if(advanced.length) await track.applyConstraints({advanced});
-            }catch(e){ console.warn("Camera focus optimization unavailable", e); }
-        }
-        startAutoTorchCheck();
-        setPanelScannerStatus("দ্রুত multi-format scan চালু। Barcode সামনে/পাশ থেকে ধরে একটু স্থির রাখুন। কম আলোতে Flashlight auto চালু হবে যদি ফোন support করে।");
-    }catch(error){
-        console.error(error);
-        setPanelScannerStatus("ক্যামেরা চালু হয়নি: " + (error?.message || "Camera permission Allow করুন"));
-        await stopPanelBarcodeScanner();
-    }
-}
-
-// Image upload opens the file/photo picker (not the camera directly).
-function openBarcodeImagePicker(type){
-    activeSerialType = type;
-    const picker = $("barcodeImageInput");
-    picker.removeAttribute("capture");
-    picker.click();
-}
-$("uploadBarcodeImageBtn").addEventListener("click", () => openBarcodeImagePicker("panel"));
-$("uploadInverterBarcodeImageBtn").addEventListener("click", () => openBarcodeImagePicker("inverter"));
-
-async function decodeUploadedBarcodeImage(file){
-    const imageUrl = URL.createObjectURL(file);
-    try{
-        const image = new Image();
-        image.src = imageUrl;
-        await new Promise((resolve,reject)=>{
-            image.onload = resolve;
-            image.onerror = () => reject(new Error("ছবিটি খোলা যায়নি"));
-        });
-
-        // Try browser's native detector first where supported.
-        if("BarcodeDetector" in window){
-            try{
-                const detector = new BarcodeDetector();
-                const nativeResults = await detector.detect(image);
-                if(nativeResults && nativeResults.length) return nativeResults[0].rawValue;
-            }catch(e){ console.warn("Native barcode detection failed; trying enhanced image.", e); }
-        }
-
-        const reader = new window.ZXing.BrowserMultiFormatReader();
-        const rotations = [0, 180, 90, 270];
-        for(const angle of rotations){
-            for(const enhance of [false, true]){
-                const canvas = document.createElement("canvas");
-                const sideways = angle === 90 || angle === 270;
-                canvas.width = sideways ? image.naturalHeight : image.naturalWidth;
-                canvas.height = sideways ? image.naturalWidth : image.naturalHeight;
-                const ctx = canvas.getContext("2d", {willReadFrequently:true});
-                ctx.save();
-                ctx.translate(canvas.width/2, canvas.height/2);
-                ctx.rotate(angle * Math.PI / 180);
-                ctx.drawImage(image, -image.naturalWidth/2, -image.naturalHeight/2);
-                ctx.restore();
-
-                if(enhance){
-                    try{
-                        const frame = ctx.getImageData(0,0,canvas.width,canvas.height);
-                        const px = frame.data;
-                        for(let i=0;i<px.length;i+=4){
-                            const gray = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
-                            const contrast = Math.max(0, Math.min(255, (gray - 128)*1.65 + 128));
-                            px[i] = px[i+1] = px[i+2] = contrast;
-                        }
-                        ctx.putImageData(frame,0,0);
-                    }catch(e){ console.warn("Image enhancement skipped",e); }
-                }
-
-                try{
-                    const result = await reader.decodeFromCanvas(canvas);
-                    const value = (result?.getText ? result.getText() : "").trim();
-                    if(value) return value;
-                }catch(e){ /* try next orientation/enhancement */ }
-            }
-        }
-        throw new Error("Barcode not detected");
-    }finally{
-        URL.revokeObjectURL(imageUrl);
-    }
-}
-
-async function captureAndDecodeBarcodePhoto(){
-    const video = $("serialScannerVideo");
-    const image = $("scannerCapturedImage");
-    const button = $("captureBarcodePhotoBtn");
-
-    // If a captured image is already shown, the same button returns to live camera.
-    if(image && image.style.display === "block"){
-        restoreScannerVideo();
-        panelScannerBusy = false;
-        setPanelScannerStatus("Live scan চালু");
-        return;
-    }
-    if(!video || !video.srcObject || video.readyState < 2 || !video.videoWidth){
-        setPanelScannerStatus("ক্যামেরা প্রস্তুত হচ্ছে…");
-        return;
-    }
-    panelScannerBusy = true;
-    button.disabled = true;
-    const oldText = button.textContent;
-    button.textContent = "ছবি থেকে পড়া হচ্ছে…";
-    try{
-        const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        canvas.getContext("2d", {willReadFrequently:true}).drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.96);
-        showScannerImage(dataUrl);
-        video.pause();
-        setScannerWorking("ছবি থেকে Barcode পড়া হচ্ছে…");
-        const blob = await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("ছবি তৈরি করা যায়নি")), "image/jpeg", 0.96));
-        const file = new File([blob], "barcode-camera-photo.jpg", {type:"image/jpeg"});
-        const scanned = await decodeUploadedBarcodeImage(file);
-        setPanelScannerStatus("✓ Barcode পাওয়া গেছে");
-        await stopPanelBarcodeScanner();
-        $("serialScannerModal").classList.remove("show");
-        await acceptScannedSerial(scanned);
-    }catch(error){
-        console.warn("Camera photo barcode decode failed", error);
-        panelScannerBusy = false;
-        setPanelScannerStatus("Barcode পড়া যায়নি। ছবিটি থাকবে—আবার চেষ্টা করতে বোতাম চাপুন।");
-        button.textContent = "↻ আবার চেষ্টা করুন";
-    }finally{
-        button.disabled = false;
-        if(image && image.style.display !== "block") button.textContent = oldText;
-    }
-}
-
-$("captureBarcodePhotoBtn").addEventListener("click", captureAndDecodeBarcodePhoto);
-$("chooseBarcodePhotoBtn").addEventListener("click", () => {
-    const picker = $("barcodeImageInput");
-    picker.setAttribute("capture", "environment");
-    picker.click();
-});
-
-$("barcodeImageInput").addEventListener("change", async event => {
-    const file = event.target.files && event.target.files[0];
-    if(!file) return;
-    if(!file.type.startsWith("image/")){
-        toast("ছবি নির্বাচন করুন।", "error"); event.target.value = ""; return;
-    }
-    if(!window.ZXing || !window.ZXing.BrowserMultiFormatReader){
-        toast("Scanner library load হয়নি।", "error"); event.target.value = ""; return;
-    }
-    const modal = $("serialScannerModal");
-    modal.classList.add("show");
-    try{
-        await stopPanelBarcodeScanner();
-        const previewUrl = URL.createObjectURL(file);
-        showScannerImage(previewUrl);
-        setScannerWorking("ছবি থেকে Barcode পড়া হচ্ছে…");
-        const scanned = await decodeUploadedBarcodeImage(file);
-        setPanelScannerStatus("✓ Barcode পাওয়া গেছে");
-        modal.classList.remove("show");
-        await acceptScannedSerial(scanned);
-        URL.revokeObjectURL(previewUrl);
-    }catch(error){
-        console.error(error);
-        setPanelScannerStatus("Barcode পড়া যায়নি। ছবিটি থাকবে—আরও স্পষ্ট ছবি তুলে আবার চেষ্টা করুন।");
-    }finally{
-        event.target.value = "";
-    }
-});
-
-$("openSerialScannerBtn").addEventListener("click", () => startPanelBarcodeScanner("panel"));
-$("openInverterScannerBtn").addEventListener("click", () => startPanelBarcodeScanner("inverter"));
-async function closePanelScanner(){ await stopPanelBarcodeScanner(); $("serialScannerModal").classList.remove("show"); restoreScannerVideo(); setPanelScannerStatus(""); }
-$("closeSerialScannerBtn").addEventListener("click", closePanelScanner);
-$("cancelSerialScannerBtn").addEventListener("click", closePanelScanner);
-$("serialScannerModal").addEventListener("click", event => { if(event.target === $("serialScannerModal")) closePanelScanner(); });
-$("switchSerialCameraBtn").addEventListener("click", async () => {
-    panelScannerFacingMode = panelScannerFacingMode === "environment" ? "user" : "environment";
-    await stopPanelBarcodeScanner(); await startPanelBarcodeScanner(activeSerialType);
-});
-$("toggleScannerTorchBtn").addEventListener("click", async () => {
-    scannerTorchMode = scannerTorchMode === "auto" ? "manual" : "auto";
-    if(scannerTorchMode === "manual"){
-        const ok = await setScannerTorch(!scannerTorchOn);
-        if(!ok) setPanelScannerStatus("এই ফোন/ব্রাউজারে Flashlight control support নেই। Auto mode-এ ফিরতে আবার বাটনে চাপুন।");
-        $("toggleScannerTorchBtn").textContent = scannerTorchOn ? "🔦 Flashlight: ON" : "🔦 Flashlight: OFF";
-    }else{
-        $("toggleScannerTorchBtn").textContent = "🔦 Flashlight: Auto";
-        startAutoTorchCheck();
-    }
-});
-$("barcodeResultOk").addEventListener("click", () => finishBarcodeResult(true));
-$("barcodeResultCancel").addEventListener("click", () => finishBarcodeResult(false));
-$("barcodeResultModal").addEventListener("click", event => { if(event.target === $("barcodeResultModal")) finishBarcodeResult(false); });
 
 
-/* ================= WARRANTY CALCULATOR ================= */
+    $("totalConsumers").textContent =
+        consumers.length;
 
-  
-function formatDate(dateValue) {
-    if (!dateValue) return "-";
+    $("totalEstimate").textContent =
+        money(estimate);
 
-    const value = String(dateValue);
-    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    $("totalReceived").textContent =
+        money(received);
 
-    if (!match) return value;
+    $("totalLoan").textContent =
+        money(loan);
 
-    return `${match[3]}-${match[2]}-${match[1]}`;
+    $("totalDue").textContent =
+        money(due);
+
 }
 
 
+/* ================= PAYMENT TYPE ================= */
 
-  
-function warrantyInfo(installDate, years) {
-    if (!installDate || years === "" || years === null || years === undefined) {
-        return {
-            text: "তারিখ ও warranty year নির্বাচন করুন",
-            cls: "",
-            remaining: null
-        };
-    }
+document
+.querySelectorAll(
+    'input[name="paymentType"]'
+)
+.forEach(radio => {
 
-    const numericYears = Number(years);
-
-    if (!Number.isFinite(numericYears) || numericYears < 0) {
-        return { text: "সঠিক বছর লিখুন", cls: "", remaining: null };
-    }
-
-    const start = new Date(installDate + "T00:00:00");
-
-    if (Number.isNaN(start.getTime())) {
-        return { text: "Installation Date ঠিক নয়", cls: "", remaining: null };
-    }
-
-    // Fractional years support: 5.5 years = 66 months
-    const totalMonths = Math.round(numericYears * 12);
-    const expiry = new Date(start);
-    expiry.setMonth(expiry.getMonth() + totalMonths);
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const expiryText = expiry.toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
-    });
-
-    // Calendar-based years, months and days
-    let cursor = new Date(today);
-    let yearsLeft = expiry.getFullYear() - cursor.getFullYear();
-
-    cursor.setFullYear(cursor.getFullYear() + yearsLeft);
-
-    if (cursor > expiry) {
-        yearsLeft--;
-        cursor = new Date(today);
-        cursor.setFullYear(cursor.getFullYear() + yearsLeft);
-    }
-
-    let monthsLeft =
-        (expiry.getFullYear() - cursor.getFullYear()) * 12 +
-        expiry.getMonth() - cursor.getMonth();
-
-    cursor.setMonth(cursor.getMonth() + monthsLeft);
-
-    if (cursor > expiry) {
-        monthsLeft--;
-        cursor = new Date(today);
-        cursor.setFullYear(cursor.getFullYear() + yearsLeft);
-        cursor.setMonth(cursor.getMonth() + monthsLeft);
-    }
-
-    const daysLeft = Math.max(
-        0,
-        Math.round((expiry - cursor) / 86400000)
+    radio.addEventListener(
+        "change",
+        changePaymentType
     );
 
-    const totalDays = Math.ceil((expiry - today) / 86400000);
+});
 
-    if (totalDays < 0) {
-        return {
-            text: `Warranty শেষ হয়েছে ${Math.abs(totalDays)} দিন আগে · শেষ তারিখ ${expiryText}`,
-            cls: "expired",
-            remaining: totalDays,
-            expiry
-        };
+
+function getPaymentType(){
+
+    return document
+        .querySelector(
+            'input[name="paymentType"]:checked'
+        )
+        ?.value || "Cash";
+
+}
+
+
+function changePaymentType(){
+
+    const type =
+        getPaymentType();
+
+
+    $("cashOption")
+        .classList.toggle(
+            "active",
+            type === "Cash"
+        );
+
+    $("loanOption")
+        .classList.toggle(
+            "active",
+            type === "Bank Loan"
+        );
+
+
+    $("cashPayments")
+        .classList.toggle(
+            "hidden",
+            type !== "Cash"
+        );
+
+
+    $("loanPayments")
+        .classList.toggle(
+            "hidden",
+            type !== "Bank Loan"
+        );
+
+
+    $("bankBox")
+        .classList.toggle(
+            "hidden",
+            type !== "Bank Loan"
+        );
+  /* AUTO CALCULATE WHEN PAYMENT TYPE CHANGES */
+
+calculatePercentages();
+
+}
+
+
+/* ================= AUTO CALCULATE ================= */
+
+$("totalAmount")
+.addEventListener(
+    "input",
+    calculatePercentages
+);
+
+
+function calculatePercentages(){
+
+    const total =
+        num(
+            $("totalAmount").value
+        );
+
+    $("cashP1Calculated").textContent =
+        "Calculated: " +
+        money(total * 0.60);
+
+    $("cashP2Calculated").textContent =
+        "Calculated: " +
+        money(total * 0.40);
+
+    $("loanP1Calculated").textContent =
+        "Calculated: " +
+        money(total * 0.60);
+
+    $("loanP2Calculated").textContent =
+        "Calculated: " +
+        money(total * 0.30);
+
+    $("loanP3Calculated").textContent =
+        "Calculated: " +
+        money(total * 0.10);
+
+
+    /* EDIT হলে Database-এর পুরনো amount পরিবর্তন হবে না */
+
+    if($("editId").value){
+        return;
     }
 
-    if (totalDays === 0) {
-        return {
-            text: `আজ warranty-র শেষ দিন · ${expiryText}`,
-            cls: "warn",
-            remaining: totalDays,
-            expiry
-        };
+
+    /* NEW Consumer হলে automatic calculation */
+
+    if(getPaymentType() === "Cash"){
+
+        $("cashP1Amount").value =
+            Math.round(total * 0.60);
+
+        $("cashP2Amount").value =
+            Math.round(total * 0.40);
+
+    }else{
+
+        $("loanAmount").value =
+            Math.round(total * 0.90);
+
+        $("loanP1Amount").value =
+            Math.round(total * 0.60);
+
+        $("loanP2Amount").value =
+            Math.round(total * 0.30);
+
+        $("loanP3Amount").value =
+            Math.round(total * 0.10);
+
     }
-
-    const parts = [];
-
-    if (yearsLeft > 0) parts.push(yearsLeft + " বছর");
-    if (monthsLeft > 0) parts.push(monthsLeft + " মাস");
-    if (daysLeft > 0) parts.push(daysLeft + " দিন");
-
-    if (totalDays <= 90) {
-        return {
-            text: `⚠️ Warranty বাকি ${parts.join(" ")} · শেষ তারিখ ${expiryText}`,
-            cls: "warn",
-            remaining: totalDays,
-            expiry
-        };
-    }
-
-    return {
-        text: `✓ Warranty বাকি ${parts.join(" ")} · শেষ তারিখ ${expiryText}`,
-        cls: "ok",
-        remaining: totalDays,
-        expiry
-    };
 }
 
 
 
-
-  
-function updateWarrantyStatuses(){[["panelWarrantyStatus","panelWarrantyYears"],["inverterWarrantyStatus","inverterWarrantyYears"],["freeMaintenanceStatus","freeMaintenanceYears"]].forEach(([statusId,yearsId])=>{const el=$(statusId);if(!el)return;const result=warrantyInfo($("installDate").value,$(yearsId).value);el.className="warranty-status"+(result.cls?" "+result.cls:"");el.textContent=result.text;});}
-function warrantySummary(installDate,years){const result=warrantyInfo(installDate,years);return result.remaining===null?"Not set":result.text;}
-function maintenanceDurationLabel(years){
-    const n = Number(years);
-    if (!Number.isFinite(n)) return String(years || "");
-    if (n === 0.5) return "6 Months";
-    return `${n} Year${n === 1 ? "" : "s"}`;
-}
-$("installDate").addEventListener("change",updateWarrantyStatuses);
-$("panelWarrantyYears").addEventListener("input",updateWarrantyStatuses);
-$("inverterWarrantyYears").addEventListener("input",updateWarrantyStatuses);
-$("freeMaintenanceYears").addEventListener("input",updateWarrantyStatuses);
 
 /* ================= ADD ================= */
 
@@ -3375,14 +2477,18 @@ $("addBtn").onclick = () => {
 function resetForm(){
 
     $("consumerForm").reset();
-    setPanelSerialNumbers([]);
-    setInverterSerialNumbers([]);
-    updateWarrantyStatuses();
 
     $("editId").value = "";
 
-    renderPaymentEntries([{mode:"Cash",modeType:"Cash",amount:"",date:""}]);
-    ["bankName","loanAmount","loanAppliedDate","loanSanctionDate","loanReference"].forEach(id=>{if($(id)) $(id).value="";});
+    document
+        .querySelector(
+            'input[name="paymentType"][value="Cash"]'
+        )
+        .checked = true;
+
+    changePaymentType();
+
+    calculatePercentages();
 
 }
 
@@ -3402,9 +2508,9 @@ async () => {
         return;
 
 
-    const paymentEntries = collectPaymentEntries();
-    const type = getPaymentType() || "Cash";
-    const hasBankLoan = paymentEntries.some(p=>p.modeType==="Bank Loan");
+    const type =
+        getPaymentType();
+
 
     const data = {
 
@@ -3424,10 +2530,6 @@ async () => {
             $("address")
             .value.trim(),
 
-        cccId: $("consumerCCC").value,
-        cccName: cccCenters.find(x=>x.id===$("consumerCCC").value)?.name || "",
-        cccLabel: cccCenters.find(x=>x.id===$("consumerCCC").value)?.name || "",
-
         solarCapacity:
             $("solarCapacity")
             .value,
@@ -3436,24 +2538,9 @@ async () => {
             $("panelDetails")
             .value.trim(),
 
-        installDate: $("installDate").value,
-        panelWarrantyYears: $("panelWarrantyYears").value,
-        inverterWarrantyYears: $("inverterWarrantyYears").value,
-        freeMaintenanceYears: $("freeMaintenanceYears").value,
-
-        panelSerialNumbers:
-            getPanelSerialNumbers(),
-
         inverterDetails:
             $("inverterDetails")
             .value.trim(),
-
-        inverterModelNo:
-            $("inverterModelNo")
-            .value.trim(),
-
-        inverterSerialNumbers:
-            getInverterSerialNumbers(),
 
         totalEstimate:
             num(
@@ -3464,17 +2551,102 @@ async () => {
 
 
         loan:
-        hasBankLoan
+        type === "Bank Loan"
         ? {
-            bankName: $("bankName").value.trim(),
-            loanAmount: num($("loanAmount").value),
-            loanAppliedDate: $("loanAppliedDate").value,
-            loanSanctionDate: $("loanSanctionDate").value,
-            loanReference: $("loanReference").value.trim()
+
+            bankName:
+                $("bankName")
+                .value.trim(),
+
+            loanAmount:
+                num(
+                    $("loanAmount").value
+                ),
+
+            loanAppliedDate:
+                $("loanAppliedDate")
+                .value,
+
+            loanSanctionDate:
+                $("loanSanctionDate")
+                .value,
+
+            loanReference:
+                $("loanReference")
+                .value.trim()
+
         }
         : null,
 
-        paymentEntries,
+
+        payments:
+        type === "Cash"
+        ? {
+
+            cashFirst:{
+                percentage:60,
+                amount:
+                    num(
+                        $("cashP1Amount")
+                        .value
+                    ),
+                date:
+                    $("cashP1Date")
+                    .value
+            },
+
+            cashSecond:{
+                percentage:40,
+                amount:
+                    num(
+                        $("cashP2Amount")
+                        .value
+                    ),
+                date:
+                    $("cashP2Date")
+                    .value
+            }
+
+        }
+        : {
+
+            loanFirst:{
+                percentage:60,
+                amount:
+                    num(
+                        $("loanP1Amount")
+                        .value
+                    ),
+                date:
+                    $("loanP1Date")
+                    .value
+            },
+
+            loanSecond:{
+                percentage:30,
+                amount:
+                    num(
+                        $("loanP2Amount")
+                        .value
+                    ),
+                date:
+                    $("loanP2Date")
+                    .value
+            },
+
+            loanThird:{
+                percentage:10,
+                amount:
+                    num(
+                        $("loanP3Amount")
+                        .value
+                    ),
+                date:
+                    $("loanP3Date")
+                    .value
+            }
+
+        },
 
 
         notes:
@@ -3612,49 +2784,104 @@ function(id){
 
     $("address").value =
         c.address || "";
-    $("consumerCCC").value = c.cccId || "";
 
     $("solarCapacity").value =
         c.solarCapacity || "";
 
     $("panelDetails").value =
         c.panelDetails || "";
-    $("installDate").value = c.installDate || "";
-    $("panelWarrantyYears").value = c.panelWarrantyYears || "";
-    $("inverterWarrantyYears").value = c.inverterWarrantyYears || "";
-    $("freeMaintenanceYears").value = c.freeMaintenanceYears ?? "";
-    updateWarrantyStatuses();
-
-    setPanelSerialNumbers(c.panelSerialNumbers || []);
 
     $("inverterDetails").value =
         c.inverterDetails || "";
-
-    $("inverterModelNo").value =
-        c.inverterModelNo || "";
-
-    setInverterSerialNumbers(c.inverterSerialNumbers || []);
 
     $("totalAmount").value =
         c.totalEstimate || "";
 
 
-    const oldType = c.paymentType || "Cash";
-    if(oldType === "Bank Loan"){
-        $("bankName").value = c.loan?.bankName || "";
-        $("loanAmount").value = c.loan?.loanAmount || "";
-        $("loanAppliedDate").value = c.loan?.loanAppliedDate || "";
-        $("loanSanctionDate").value = c.loan?.loanSanctionDate || "";
-        $("loanReference").value = c.loan?.loanReference || "";
+    const type =
+        c.paymentType || "Cash";
+
+
+    document
+        .querySelector(
+            `input[name="paymentType"][value="${type}"]`
+        )
+        .checked = true;
+
+
+    changePaymentType();
+
+
+    /* BANK */
+
+    if(type === "Bank Loan"){
+
+        $("bankName").value =
+            c.loan?.bankName || "";
+
+        $("loanAmount").value =
+            c.loan?.loanAmount || "";
+
+        $("loanAppliedDate").value =
+            c.loan?.loanAppliedDate || "";
+
+        $("loanSanctionDate").value =
+            c.loan?.loanSanctionDate || "";
+
+        $("loanReference").value =
+            c.loan?.loanReference || "";
+
     }
-    renderPaymentEntries(getPaymentEntries(c));
+
+
+    /* PAYMENTS */
+
+    const p =
+        c.payments || {};
+
+
+    if(type === "Cash"){
+
+        $("cashP1Amount").value =
+            p.cashFirst?.amount || "";
+
+        $("cashP1Date").value =
+            p.cashFirst?.date || "";
+
+        $("cashP2Amount").value =
+            p.cashSecond?.amount || "";
+
+        $("cashP2Date").value =
+            p.cashSecond?.date || "";
+
+    }else{
+
+        $("loanP1Amount").value =
+            p.loanFirst?.amount || "";
+
+        $("loanP1Date").value =
+            p.loanFirst?.date || "";
+
+        $("loanP2Amount").value =
+            p.loanSecond?.amount || "";
+
+        $("loanP2Date").value =
+            p.loanSecond?.date || "";
+
+        $("loanP3Amount").value =
+            p.loanThird?.amount || "";
+
+        $("loanP3Date").value =
+            p.loanThird?.date || "";
+
+    }
 
 
     $("notes").value =
         c.notes || "";
 
 
-    updatePaymentEntriesTotal();
+    calculatePercentages();
 
 
     $("modalTitle").textContent =
@@ -3698,14 +2925,54 @@ function(id){
         );
 
 
-    const paymentEntries = getPaymentEntries(c);
-    let paymentHTML = paymentEntries.length
-      ? paymentEntries.map((p,i)=>milestone(
-          `${i+1}${i===0?"st":i===1?"nd":i===2?"rd":"th"} Payment · ${p.mode || "Payment"}`,
-          "",
-          p
-        )).join("")
-      : '<p class="muted">No payment entries recorded.</p>';
+    let paymentHTML = "";
+
+
+    if(c.paymentType === "Cash"){
+
+        paymentHTML =
+
+            milestone(
+                "1st Payment",
+                "60%",
+                c.payments?.cashFirst
+            )
+
+            +
+
+            milestone(
+                "2nd Payment",
+                "40%",
+                c.payments?.cashSecond
+            );
+
+    }else{
+
+        paymentHTML =
+
+            milestone(
+                "1st Payment",
+                "60%",
+                c.payments?.loanFirst
+            )
+
+            +
+
+            milestone(
+                "2nd Payment",
+                "30%",
+                c.payments?.loanSecond
+            )
+
+            +
+
+            milestone(
+                "3rd Payment",
+                "10%",
+                c.payments?.loanThird
+            );
+
+    }
 
 
     $("detailsContent").innerHTML = `
@@ -3769,8 +3036,6 @@ function(id){
             </div>
 
 
-            <div class="detail-row"><span>Customer Care Center</span><strong>${esc(c.cccName || c.cccLabel || "—")}</strong></div>
-
             <div class="detail-row">
 
                 <span>Solar Capacity</span>
@@ -3785,17 +3050,6 @@ function(id){
 
         </div>
 
-
-        <div class="detail-box"><h4>🛡️ Installation & Warranty</h4>
-
-    <div class="detail-row"><span>Installation Date</span><strong>${esc(formatDate(c.installDate))}</strong></div>
-            <div class="detail-row"><span>Panel Warranty</span><strong>${c.panelWarrantyYears !== undefined && c.panelWarrantyYears !== "" ? esc(c.panelWarrantyYears) + " Years" : "-"}</strong></div>
-            <div class="detail-row"><span>Panel Warranty Status</span><strong>${warrantySummary(c.installDate,c.panelWarrantyYears)}</strong></div>
-            <div class="detail-row"><span>Inverter Warranty</span><strong>${c.inverterWarrantyYears !== undefined && c.inverterWarrantyYears !== "" ? esc(c.inverterWarrantyYears) + " Years" : "-"}</strong></div>
-            <div class="detail-row"><span>Inverter Warranty Status</span><strong>${warrantySummary(c.installDate,c.inverterWarrantyYears)}</strong></div>
-            <div class="detail-row"><span>Free Maintenance</span><strong>${c.freeMaintenanceYears !== undefined && c.freeMaintenanceYears !== "" ? esc(maintenanceDurationLabel(c.freeMaintenanceYears)) : "-"}</strong></div>
-            <div class="detail-row"><span>Free Maintenance Status</span><strong>${c.freeMaintenanceYears !== undefined && c.freeMaintenanceYears !== "" ? warrantySummary(c.installDate,c.freeMaintenanceYears) : "Not set"}</strong></div>
-        </div>
 
         <div class="detail-box">
 
@@ -3857,7 +3111,7 @@ function(id){
 
                 <strong>
                     ${esc(
-                        [...new Set(paymentEntries.map(p=>p.mode))].join(", ") || c.paymentType || "-"
+                        c.paymentType || "-"
                     )}
                 </strong>
 
@@ -3881,15 +3135,16 @@ function(id){
 
             <h4>
                 ${
-                    paymentEntries.some(p=>p.modeType==="Bank Loan" || p.mode==="Bank Loan")
+                    c.paymentType ===
+                    "Bank Loan"
                     ? "🏦 Bank Loan Details"
-                    : "💳 Payment Methods"
+                    : "💵 Cash Payment"
                 }
             </h4>
 
 
             ${
-                paymentEntries.some(p=>p.modeType==="Bank Loan" || p.mode==="Bank Loan")
+                c.paymentType === "Bank Loan"
 
                 ?
 
@@ -3932,7 +3187,9 @@ function(id){
                     </span>
 
                     <strong>
-                        ${esc(formatDate(c.loan?.loanSanctionDate))}
+                        ${esc(
+                            c.loan?.loanSanctionDate || "-"
+                        )}
                     </strong>
 
                 </div>
@@ -3972,22 +3229,6 @@ function(id){
 
             }
 
-        </div>
-
-        <div class="detail-box">
-            <h4>☀️ Solar Panel & Inverter Serial Numbers</h4>
-            <div class="detail-row">
-                <span>Panel Serial No.</span>
-                <strong style="text-align:right;white-space:pre-line;overflow-wrap:anywhere">${esc((Array.isArray(c.panelSerialNumbers) ? c.panelSerialNumbers : []).filter(Boolean).join("\\n") || "-")}</strong>
-            </div>
-            <div class="detail-row">
-                <span>Inverter Model</span>
-                <strong>${esc(c.inverterModelNo || "-")}</strong>
-            </div>
-            <div class="detail-row">
-                <span>Inverter Serial No.</span>
-                <strong style="text-align:right;white-space:pre-line;overflow-wrap:anywhere">${esc((Array.isArray(c.inverterSerialNumbers) ? c.inverterSerialNumbers : []).filter(Boolean).join("\\n") || "-")}</strong>
-            </div>
         </div>
 
     `;
@@ -4050,7 +3291,7 @@ function milestone(
                 <small>
                     ${
                         date
-                        ? esc(formatDate(date))
+                        ? esc(date)
                         : "Date not entered"
                     }
                 </small>
@@ -4146,8 +3387,11 @@ $("searchInput")
     render
 );
 
-$("modeFilter").addEventListener("change",render);
-$("cccFilter").addEventListener("change",render);
+$("modeFilter")
+.addEventListener(
+    "change",
+    render
+);
 
 $("statusFilter")
 .addEventListener(
@@ -4155,16 +3399,6 @@ $("statusFilter")
     render
 );
 
-
-/* ================= SERIAL TOOLS POPUP ================= */
-let activeSerialToolType="panel";
-document.querySelectorAll("[data-serial-options]").forEach(btn=>btn.addEventListener("click",()=>{activeSerialToolType=btn.dataset.serialOptions;$("serialOptionsTitle").textContent=activeSerialToolType==="panel"?"☀️ Panel Serial Tools":"⚡ Inverter Serial Tools";$("serialOptionsModal").classList.add("show");}));
-function closeSerialOptions(){$("serialOptionsModal").classList.remove("show");}
-$("serialOptionsClose").addEventListener("click",closeSerialOptions);
-$("serialOptionsModal").addEventListener("click",e=>{if(e.target===$("serialOptionsModal"))closeSerialOptions();});
-$("serialOptionScan").addEventListener("click",()=>{closeSerialOptions();$(activeSerialToolType==="panel"?"openSerialScannerBtn":"openInverterScannerBtn").click();});
-$("serialOptionUpload").addEventListener("click",()=>{closeSerialOptions();$(activeSerialToolType==="panel"?"uploadBarcodeImageBtn":"uploadInverterBarcodeImageBtn").click();});
-$("serialOptionAdd").addEventListener("click",()=>{closeSerialOptions();if(activeSerialToolType==="panel")addPanelSerialRow("",true);else addInverterSerialRow("",true);});
 
 /* ================= CLOSE ================= */
 
@@ -4186,10 +3420,8 @@ $("closeDetails").onclick =
     .classList.remove("show");
 
 
-/* Add/Edit Consumer popup stays open on outside click; close with × or Cancel only. */
-
-
-/* Details popup closes only with its × button. */
+// Modal background click intentionally does not close the popup.
+// Users must use the explicit Close / Cancel buttons.
 
 
 /* ================= LOGOUT ================= */
@@ -4249,7 +3481,6 @@ function toast(
 }
 
 </script>
-
 
 </body>
 </html>
