@@ -1264,12 +1264,9 @@ async function loadSelectedUserPermissions(){
   const permissions = snap.exists() ? (snap.data().buttonPermissions || {}) : {};
   document.querySelectorAll("[data-permission-check]").forEach(input => input.checked = permissions[input.dataset.permissionCheck] === true);
 }
-document.getElementById("hiddenAccessBtn").addEventListener("click", async () => {
+document.getElementById("hiddenAccessBtn").addEventListener("click", () => {
   if(currentRole !== "admin") return;
-  permissionModal.style.display = "flex";
-  permissionStatus.textContent = "Loading users...";
-  try { await loadSubUsers(); permissionStatus.textContent = "Choose a sub user and tick the buttons."; }
-  catch(error){ console.error(error); permissionStatus.textContent = "Could not load users. Check Firestore rules."; }
+  window.location.href = "permission.html";
 });
 userSelect.addEventListener("change", loadSelectedUserPermissions);
 document.getElementById("closePermissionsBtn").addEventListener("click", () => permissionModal.style.display = "none");
