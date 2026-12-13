@@ -1009,7 +1009,9 @@ resetTimer(); // ✅ timer start
     const snap = await getDoc(userRef);
     const profileData = snap.exists() ? snap.data() : {};
     currentRole = (user.email || "").toLowerCase() === ADMIN_EMAIL ? "admin" : "subuser";
-    await setDoc(userRef, { email: user.email || "", uid: user.uid, role: currentRole }, { merge: true });
+    // Do not write to the user document during Sub-user login.
+    // Firestore Rules correctly reserve users/{uid} updates for Admin;
+    // this write previously failed and stopped the Home buttons from loading.
 
     const gearButton = document.getElementById("hiddenAccessBtn");
     gearButton.style.display = currentRole === "admin" ? "flex" : "none";
@@ -1058,10 +1060,6 @@ if (missingFields.length > 0) {
     openProfile(true, missingFields);
   }, 500);
 }
-
-      if (!isComplete) {
-        setTimeout(() => openProfile(true), 500);
-      }
 
     } else {
       setTimeout(() => openProfile(true), 500);
