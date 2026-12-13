@@ -294,6 +294,22 @@ button{
   
   
 
+
+/* ===== ADMIN BUTTON PERMISSION PANEL ===== */
+.container a[data-permission]{display:none}
+#hiddenAccessBtn{display:none}
+#permissionModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(10px);z-index:300000;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+#permissionBox{width:100%;max-width:430px;max-height:88vh;overflow:auto;background:#102d38;border:1px solid rgba(0,255,220,.45);border-radius:20px;padding:18px;box-sizing:border-box;box-shadow:0 12px 35px rgba(0,0,0,.45);color:#fff}
+#permissionBox h3{margin:0 0 14px;text-align:center;color:#00ffcc}
+#permissionBox select{width:100%;padding:13px;border-radius:10px;border:1px solid #38dcca;background:#fff;color:#102d38;font-size:15px;margin:8px 0 14px}
+.permissionItem{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;border-radius:12px;background:rgba(255,255,255,.09);font-size:15px}
+.permissionItem input{width:21px;height:21px;accent-color:#00d9a6}
+.permissionActions{display:flex;gap:9px;margin-top:15px}
+.permissionActions button{flex:1;margin:0;padding:12px;font-weight:bold;cursor:pointer}
+#savePermissionsBtn{background:linear-gradient(135deg,#00ffcc,#00aaff);color:#06232b}
+#closePermissionsBtn{background:#e74c3c;color:#fff}
+#permissionStatus{font-size:13px;text-align:center;min-height:18px;color:#9fffe7;margin-top:10px}
+
 /* MOBILE RESPONSIVE */
 @media (max-width: 600px) {
 
@@ -809,7 +825,7 @@ overflow:hidden;
 
 
 <div class="container">
-  <a href="submit report.html">
+  <a href="submit report.html" data-permission="submitReport">
     <div class="card-border">
       <div class="card-btn">
         <img src="https://cdn-icons-png.flaticon.com/512/2921/2921222.png">
@@ -818,7 +834,7 @@ overflow:hidden;
     </div>
   </a>
 
-  <a href="view report.html">
+  <a href="view report.html" data-permission="viewReports">
     <div class="card-border">
       <div class="card-btn">
         <img src="https://cdn-icons-png.flaticon.com/512/3050/3050525.png">
@@ -827,7 +843,7 @@ overflow:hidden;
     </div>
   </a>
 
-    <a href="staff attendance.html">
+    <a href="staff attendance.html" data-permission="staffAttendance">
     <div class="card-border">
       <div class="card-btn">
         <img src="https://cdn-icons-png.flaticon.com/512/942/942748.png">
@@ -839,7 +855,7 @@ overflow:hidden;
   
  
 
-    <a href="solar.html">
+    <a href="solar.html" data-permission="solarProject">
     <div class="card-border">
       <div class="card-btn">
         <img src="https://i.ibb.co/HDyVkKWV/solar-jpg.webp">
@@ -856,6 +872,23 @@ overflow:hidden;
 <button id="hiddenAccessBtn" title="System">
   ⚙️
 </button>
+
+<!-- ADMIN ONLY BUTTON PERMISSION -->
+<div id="permissionModal">
+  <div id="permissionBox">
+    <h3>⚙️ Button Permission</h3>
+    <label for="permissionUserSelect">Select Sub User</label>
+    <select id="permissionUserSelect"><option value="">Loading users...</option></select>
+    <div id="permissionChecks">
+      <label class="permissionItem"><input type="checkbox" data-permission-check="submitReport"> Submit Report</label>
+      <label class="permissionItem"><input type="checkbox" data-permission-check="viewReports"> View All Reports</label>
+      <label class="permissionItem"><input type="checkbox" data-permission-check="staffAttendance"> Staff Attendance</label>
+      <label class="permissionItem"><input type="checkbox" data-permission-check="solarProject"> Solar Project</label>
+    </div>
+    <div class="permissionActions"><button id="savePermissionsBtn">💾 SAVE</button><button id="closePermissionsBtn">CLOSE</button></div>
+    <div id="permissionStatus"></div>
+  </div>
+</div>
 
 <!-- AUTHORIZED ACCESS POPUP -->
 <div id="authorizedPopup">
@@ -905,7 +938,7 @@ overflow:hidden;
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBzsxNsxx3RwN94Sxxz_dXRQwMbll6Cg10",
@@ -917,6 +950,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
   const db = getFirestore(app);
+const ADMIN_EMAIL = "dhananjayboragari@gmail.com".toLowerCase();
+let currentRole = "subuser";
+const ALL_BUTTON_PERMISSIONS = ["submitReport", "viewReports", "staffAttendance", "solarProject"];
 
 onAuthStateChanged(auth, (u) => {
   if (!u) {
@@ -969,7 +1005,19 @@ onAuthStateChanged(auth, async (u) => {
     
 resetTimer(); // ✅ timer start
     
-    const snap = await getDoc(doc(db, "users", user.uid));
+    const userRef = doc(db, "users", user.uid);
+    const snap = await getDoc(userRef);
+    const profileData = snap.exists() ? snap.data() : {};
+    currentRole = (user.email || "").toLowerCase() === ADMIN_EMAIL ? "admin" : "subuser";
+    await setDoc(userRef, { email: user.email || "", uid: user.uid, role: currentRole }, { merge: true });
+
+    const gearButton = document.getElementById("hiddenAccessBtn");
+    gearButton.style.display = currentRole === "admin" ? "flex" : "none";
+    const permissions = profileData.buttonPermissions || {};
+    ALL_BUTTON_PERMISSIONS.forEach(key => {
+      const card = document.querySelector(`[data-permission="${key}"]`);
+      if (card) card.style.display = (currentRole === "admin" || permissions[key] === true) ? "block" : "none";
+    });
 
     const h = new Date().getHours();
 
@@ -1191,6 +1239,51 @@ function hideLoader(){
   document.getElementById("loader").style.display = "none";
 }
 
+// Permission manager is attached to the existing gear button.
+const permissionModal = document.getElementById("permissionModal");
+const userSelect = document.getElementById("permissionUserSelect");
+const permissionStatus = document.getElementById("permissionStatus");
+async function loadSubUsers(){
+  userSelect.innerHTML = '<option value="">Select a Sub User</option>';
+  const usersSnap = await getDocs(collection(db, "users"));
+  usersSnap.forEach(userDoc => {
+    const data = userDoc.data();
+    if ((data.email || "").toLowerCase() === ADMIN_EMAIL || data.role === "admin") return;
+    const option = document.createElement("option");
+    option.value = userDoc.id;
+    option.textContent = `${data.name || data.email || userDoc.id} (${data.email || "No email"})`;
+    userSelect.appendChild(option);
+  });
+  if(userSelect.options.length === 1) userSelect.innerHTML = '<option value="">No Sub Users found</option>';
+}
+async function loadSelectedUserPermissions(){
+  document.querySelectorAll("[data-permission-check]").forEach(input => input.checked = false);
+  permissionStatus.textContent = "";
+  if(!userSelect.value) return;
+  const snap = await getDoc(doc(db, "users", userSelect.value));
+  const permissions = snap.exists() ? (snap.data().buttonPermissions || {}) : {};
+  document.querySelectorAll("[data-permission-check]").forEach(input => input.checked = permissions[input.dataset.permissionCheck] === true);
+}
+document.getElementById("hiddenAccessBtn").addEventListener("click", async () => {
+  if(currentRole !== "admin") return;
+  permissionModal.style.display = "flex";
+  permissionStatus.textContent = "Loading users...";
+  try { await loadSubUsers(); permissionStatus.textContent = "Choose a sub user and tick the buttons."; }
+  catch(error){ console.error(error); permissionStatus.textContent = "Could not load users. Check Firestore rules."; }
+});
+userSelect.addEventListener("change", loadSelectedUserPermissions);
+document.getElementById("closePermissionsBtn").addEventListener("click", () => permissionModal.style.display = "none");
+permissionModal.addEventListener("click", event => { if(event.target === permissionModal) permissionModal.style.display = "none"; });
+document.getElementById("savePermissionsBtn").addEventListener("click", async () => {
+  if(currentRole !== "admin") return;
+  const uid = userSelect.value;
+  if(!uid){ permissionStatus.textContent = "Please select a Sub User first."; return; }
+  const buttonPermissions = {};
+  document.querySelectorAll("[data-permission-check]").forEach(input => buttonPermissions[input.dataset.permissionCheck] = input.checked);
+  try { await setDoc(doc(db, "users", uid), { role: "subuser", buttonPermissions }, { merge: true }); permissionStatus.textContent = "✅ Permissions saved successfully."; }
+  catch(error){ console.error(error); permissionStatus.textContent = "❌ Save failed. Firestore Security Rules check করুন."; }
+});
+
 
 
   
@@ -1349,139 +1442,8 @@ window.addEventListener("load", () => {
 });
 
 
-  /* =========================================
-   HIDDEN 3-CLICK AUTHORIZED ACCESS
-   Access Code: 501520
-========================================= */
+  // Gear button is now used for the admin Button Permission panel.
 
-let hiddenClickCount = 0;
-let hiddenClickTimer = null;
-
-const hiddenAccessBtn =
-  document.getElementById("hiddenAccessBtn");
-
-const authorizedPopup =
-  document.getElementById("authorizedPopup");
-
-const accessCodeInput =
-  document.getElementById("accessCodeInput");
-
-const verifyAccessBtn =
-  document.getElementById("verifyAccessBtn");
-
-const closeAuthorizedBtn =
-  document.getElementById("closeAuthorizedBtn");
-
-const accessError =
-  document.getElementById("accessError");
-
-
-/* ===== 3 BAR CLICK ===== */
-
-hiddenAccessBtn.addEventListener("click", function(){
-
-  hiddenClickCount++;
-
-  clearTimeout(hiddenClickTimer);
-
-  hiddenClickTimer = setTimeout(() => {
-    hiddenClickCount = 0;
-  }, 1500);
-
-
-  /* 3 click complete */
-
-  if(hiddenClickCount === 3){
-
-    hiddenClickCount = 0;
-
-    clearTimeout(hiddenClickTimer);
-
-    authorizedPopup.style.display = "flex";
-
-    accessCodeInput.value = "";
-
-    accessError.style.display = "none";
-
-    setTimeout(() => {
-      accessCodeInput.focus();
-    },100);
-
-  }
-
-});
-
-
-/* ===== VERIFY CODE ===== */
-
-verifyAccessBtn.addEventListener("click", function(){
-
-  const enteredCode =
-    accessCodeInput.value.trim();
-
-  if(enteredCode === "501520"){
-
-    accessError.style.display = "none";
-
-    authorizedPopup.style.display = "none";
-
-    /* Account Request / Signup page */
-
-    window.location.href = "signup_one.html";
-
-  }else{
-
-    accessError.style.display = "block";
-
-    accessCodeInput.value = "";
-
-    accessCodeInput.focus();
-
-  }
-
-});
-
-
-/* ===== ENTER KEY ===== */
-
-accessCodeInput.addEventListener("keydown", function(e){
-
-  if(e.key === "Enter"){
-    verifyAccessBtn.click();
-  }
-
-});
-
-
-/* ===== CANCEL ===== */
-
-closeAuthorizedBtn.addEventListener("click", function(){
-
-  authorizedPopup.style.display = "none";
-
-  accessCodeInput.value = "";
-
-  accessError.style.display = "none";
-
-});
-
-
-/* ===== POPUP OUTSIDE CLICK ===== */
-
-authorizedPopup.addEventListener("click", function(e){
-
-  if(e.target === authorizedPopup){
-
-    authorizedPopup.style.display = "none";
-
-    accessCodeInput.value = "";
-
-    accessError.style.display = "none";
-
-  }
-
-});
-  
 </script>
 
 </body>
