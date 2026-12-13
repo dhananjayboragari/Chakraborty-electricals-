@@ -5,103 +5,38 @@
 <title>User Permissions | Chakraborty Electricals</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#071b2b,#123e52);color:#fff;min-height:100vh;padding:18px}
-.wrap{max-width:850px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.top h2{margin:0;color:#55f4d0}button,a.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.back{background:#e6eef4;color:#123}.signup{background:#00d6a3;color:#062b2a}.panel{background:#ffffff12;border:1px solid #ffffff28;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 25px #0003}.panel h3{margin:0 0 14px;color:#7fffe1}.field{width:100%;padding:13px;border-radius:10px;border:1px solid #79dccc;font-size:16px;background:#fff;color:#123}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}.item{display:flex;align-items:center;gap:11px;padding:12px;background:#ffffff12;border:1px solid #ffffff1a;border-radius:10px;min-height:48px}.item input{width:21px;height:21px;accent-color:#00dfad;flex-shrink:0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.save{background:#00d6a3;color:#062b2a;min-width:150px}.save:disabled{opacity:.55;cursor:wait}.reload{background:#dcecff;color:#123}.status{min-height:22px;color:#9fffe7;margin-top:12px;font-size:14px;white-space:pre-wrap}.muted{color:#c3d8df;font-size:13px;line-height:1.5}.sectionHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.small{font-size:12px;color:#c5dce4}@media(max-width:520px){body{padding:12px}.panel{padding:14px}}
+.wrap{max-width:850px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.top h2{margin:0;color:#55f4d0}button,a.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.back{background:#e6eef4;color:#123}.signup{background:#00d6a3;color:#062b2a}.panel{background:#ffffff12;border:1px solid #ffffff28;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 25px #0003}.panel h3{margin:0 0 14px;color:#7fffe1}.field{width:100%;padding:13px;border-radius:10px;border:1px solid #79dccc;font-size:16px;background:#fff;color:#123}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}.item{display:flex;align-items:center;gap:11px;padding:12px;background:#ffffff12;border:1px solid #ffffff1a;border-radius:10px;min-height:48px}.item input{width:21px;height:21px;accent-color:#00dfad;flex-shrink:0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.save{background:#00d6a3;color:#062b2a;min-width:150px}.reload{background:#dcecff;color:#123}.status{min-height:22px;color:#9fffe7;margin-top:12px;font-size:14px;white-space:pre-wrap}.muted{color:#c3d8df;font-size:13px;line-height:1.5}.sectionHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.small{font-size:12px;color:#c5dce4}.perm-table{display:grid;gap:10px}.perm-row{display:grid;grid-template-columns:minmax(130px,1.5fr) repeat(4,minmax(58px,1fr));gap:8px;align-items:center;padding:10px;background:#ffffff12;border:1px solid #ffffff1a;border-radius:10px}.perm-row.head{background:#ffffff20;font-weight:700;color:#7fffe1}.perm-cell{text-align:center;font-size:13px}.perm-cell input{width:20px;height:20px;accent-color:#00dfad}.perm-name{font-weight:700}.perm-hint{margin:0 0 12px}@media(max-width:520px){.perm-row{grid-template-columns:minmax(105px,1.25fr) repeat(4,minmax(42px,1fr));gap:4px;padding:8px}.perm-cell{font-size:11px}.perm-cell input{width:18px;height:18px}}@media(max-width:520px){body{padding:12px}.panel{padding:14px}}
 </style></head><body><main class="wrap">
 <div class="top"><h2>⚙️ User Permission Settings</h2><div><a class="btn back" href="home.html">← Home</a> <a class="btn signup" href="signup_one.html">＋ Signup</a></div></div>
 <div class="panel"><h3>1. Select Sub User</h3><select id="userSelect" class="field"><option value="">Loading users...</option></select><p class="muted">একজন Sub-user নির্বাচন করলে তার আগের Button ও CCC Permission-এর টিক চিহ্ন দেখাবে।</p></div>
 <div class="panel"><div class="sectionHead"><h3>2. Button Permissions</h3><span class="small">Unchecked = permission removed</span></div><div id="buttonList" class="grid"></div></div>
-<div class="panel"><div class="sectionHead"><h3>3. CCC Permissions</h3><span class="small" id="cccCount">0 selected</span></div><div id="cccList" class="grid"><span class="muted">Loading CCC...</span></div></div>
+<div class="panel"><div class="sectionHead"><h3>3. Solar Page Permissions</h3><span class="small">প্রতিটি পেজের View / Add / Edit / Delete আলাদা</span></div><p class="muted perm-hint">View বন্ধ থাকলে Sub-user পেজটি খুলতে পারবে না। অন্য অনুমতিগুলো সংশ্লিষ্ট কাজের জন্য।</p><div id="pagePermissionList" class="perm-table"></div></div>
+<div class="panel"><div class="sectionHead"><h3>4. CCC Permissions</h3><span class="small" id="cccCount">0 selected</span></div><div id="cccList" class="grid"><span class="muted">Loading CCC...</span></div></div>
 <div class="panel"><div class="actions"><button class="save" id="saveBtn">💾 SAVE PERMISSIONS</button><button class="reload" id="reloadBtn">↻ RELOAD</button></div><div class="status" id="status"></div></div>
 </main>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-import {getFirestore,collection,doc,getDoc,getDocs,updateDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyBzsxNsxx3RwN94Sxxz_dXRQwMbll6Cg10',authDomain:'chakraborty-ele-login.firebaseapp.com',projectId:'chakraborty-ele-login',appId:'1:414542805581:web:cfd13593767abbb51cba04'};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const ADMIN='dhananjayboragari@gmail.com';
 const BUTTONS=[['submitReport','Submit Report'],['viewReports','View All Reports'],['staffAttendance','Staff Attendance'],['solarProject','Solar Project']];
-const $=id=>document.getElementById(id);
-let users=[],cccs=[];
-function status(t){$('status').textContent=t;}
-function $$(sel){return [...document.querySelectorAll(sel)];}
+const PAGE_PERMISSIONS=[['solar_consumer_payment','Consumer Payment'],['solar_material_estimate','Material Estimate'],['solar_invoice','Solar Invoice']];
+const PAGE_ACTIONS=[['view','View'],['add','Add'],['edit','Edit'],['delete','Delete']];
+const $=id=>document.getElementById(id);let users=[],cccs=[];
+function status(t){$('status').textContent=t}
+function renderButtons(){ $('buttonList').innerHTML=BUTTONS.map(([key,label])=>`<label class="item"><input type="checkbox" data-button="${key}"><span>${label}</span></label>`).join(''); }
+function renderPagePermissions(){const head='<div class="perm-row head"><div>Page</div>'+PAGE_ACTIONS.map(([,label])=>`<div class="perm-cell">${label}</div>`).join('')+'</div>';const rows=PAGE_PERMISSIONS.map(([key,label])=>`<div class="perm-row"><div class="perm-name">${label}</div>`+PAGE_ACTIONS.map(([action])=>`<label class="perm-cell"><input type="checkbox" data-page="${key}" data-action="${action}" aria-label="${label} ${action}"></label>`).join('')+'</div>').join('');$('pagePermissionList').innerHTML=head+rows;}
+function renderCCCs(){ $('cccList').innerHTML=cccs.length?cccs.map(c=>`<label class="item"><input type="checkbox" data-ccc="${c.id}"><span>${escapeHtml(c.name||c.code||c.id)}${c.code?' · '+escapeHtml(c.code):''}</span></label>`).join(''):'<span class="muted">কোনো CCC পাওয়া যায়নি।</span>';updateCount(); }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function updateCount(){$('cccCount').textContent=$$('input[data-ccc-index]:checked').length+' selected';}
-function renderButtons(){
-  $('buttonList').innerHTML=BUTTONS.map(([key,label])=>`<label class="item"><input type="checkbox" data-button="${key}"><span>${label}</span></label>`).join('');
-}
-function renderCCCs(){
-  $('cccList').innerHTML=cccs.length?cccs.map((c,i)=>`<label class="item"><input type="checkbox" data-ccc-index="${i}"><span>${escapeHtml(c.name)}${c.code?' · '+escapeHtml(c.code):''}</span></label>`).join(''):'<span class="muted">কোনো CCC পাওয়া যায়নি।</span>';
-  updateCount();
-}
-async function loadUsers(){
-  const snap=await getDocs(collection(db,'users'));
-  users=[];
-  snap.forEach(d=>{const x=d.data();if((x.email||'').toLowerCase()===ADMIN||x.role==='admin')return;users.push({id:d.id,...x});});
-  $('userSelect').innerHTML='<option value="">Select a Sub User</option>'+users.map(u=>`<option value="${escapeHtml(u.id)}">${escapeHtml(u.name||u.email||u.id)}${u.email?' ('+escapeHtml(u.email)+')':''}</option>`).join('');
-}
-async function loadCCCs(){
-  const snap=await getDocs(collection(db,'solar_ccc_settings'));
-  cccs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.name).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  renderCCCs();
-}
-async function loadSelected(){
-  $$('input[data-button]').forEach(x=>x.checked=false);
-  $$('input[data-ccc-index]').forEach(x=>x.checked=false);
-  const uid=$('userSelect').value;
-  if(!uid){updateCount();status('Sub-user নির্বাচন করুন।');return;}
-  status('Firebase থেকে saved permission লোড হচ্ছে...');
-  const snap=await getDoc(doc(db,'users',uid));
-  if(!snap.exists())throw new Error('এই Sub-user-এর users document পাওয়া যায়নি।');
-  const data=snap.data()||{};
-  const bp=data.buttonPermissions&&typeof data.buttonPermissions==='object'?data.buttonPermissions:{};
-  const cp=Array.isArray(data.cccPermissions)?data.cccPermissions.map(String):[];
-  $$('input[data-button]').forEach(x=>{x.checked=bp[x.dataset.button]===true;});
-  $$('input[data-ccc-index]').forEach(x=>{const c=cccs[Number(x.dataset.cccIndex)];x.checked=!!c&&cp.includes(c.id);});
-  updateCount();
-  status('✅ Firebase থেকে আগের Permission লোড হয়েছে।');
-}
-$('userSelect').addEventListener('change',()=>loadSelected().catch(e=>{console.error(e);status('❌ Permission load হয়নি: '+(e.code?e.code+' — ':'')+e.message);}));
-$('cccList').addEventListener('change',updateCount);
-$('saveBtn').addEventListener('click',async()=>{
-  const uid=$('userSelect').value;
-  if(!uid){status('আগে একজন Sub-user নির্বাচন করুন।');return;}
-  const btn=$('saveBtn');btn.disabled=true;
-  try{
-    // Build only checked permissions. Unchecked keys/CCC IDs are omitted.
-    const buttonPermissions={};
-    $$('input[data-button]:checked').forEach(x=>{buttonPermissions[x.dataset.button]=true;});
-    const cccPermissions=$$('input[data-ccc-index]:checked').map(x=>cccs[Number(x.dataset.cccIndex)]?.id).filter(Boolean);
-    // updateDoc replaces each top-level field; unlike setDoc({merge:true}),
-    // it does not recursively retain old keys inside buttonPermissions.
-    await updateDoc(doc(db,'users',uid),{
-      buttonPermissions:buttonPermissions,
-      cccPermissions:cccPermissions,
-      permissionsUpdatedAt:serverTimestamp()
-    });
-    // Read back the actual Firestore document before reporting success.
-    const verify=await getDoc(doc(db,'users',uid));
-    if(!verify.exists())throw new Error('Save-এর পর user document পাওয়া যায়নি।');
-    const saved=verify.data()||{};
-    const savedButtons=saved.buttonPermissions&&typeof saved.buttonPermissions==='object'?saved.buttonPermissions:{};
-    const savedCcc=Array.isArray(saved.cccPermissions)?saved.cccPermissions.map(String):[];
-    const expectedButtonKeys=Object.keys(buttonPermissions).sort();
-    const actualButtonKeys=Object.keys(savedButtons).filter(k=>savedButtons[k]===true).sort();
-    const buttonsOk=JSON.stringify(expectedButtonKeys)===JSON.stringify(actualButtonKeys)
-      && Object.keys(savedButtons).every(k=>buttonPermissions[k]===true);
-    const cccOk=savedCcc.length===cccPermissions.length&&cccPermissions.every(id=>savedCcc.includes(id));
-    if(!buttonsOk||!cccOk)throw new Error('Firebase-এ Save-এর পর data মিলছে না। Firestore Rules বা database data পরীক্ষা করুন।');
-    status('✅ Save সফল এবং Firebase থেকে Verify করা হয়েছে। Untick করা Button ও CCC permission বাদ দেওয়া হয়েছে।');
-    await loadSelected();
-    status('✅ Save ও Verify সফল। এখন দেখানো টিকগুলো Firebase-এর saved data অনুযায়ী।');
-  }catch(e){
-    console.error('Permission save error:',e);
-    status('❌ Save/Verify ব্যর্থ: '+(e.code?e.code+' — ':'')+e.message+'\nFirestore Rules-এ Admin-এর users document update/read অনুমতি পরীক্ষা করুন।');
-  }finally{btn.disabled=false;}
-});
-$('reloadBtn').addEventListener('click',async()=>{
-  try{status('Reloading...');const selected=$('userSelect').value;await Promise.all([loadUsers(),loadCCCs()]);if(selected&&users.some(u=>u.id===selected))$('userSelect').value=selected;await loadSelected();}
-  catch(e){console.error(e);status('❌ Reload failed: '+(e.code?e.code+' — ':'')+e.message);}
-});
-onAuthStateChanged(auth,async user=>{if(!user){location.href='index.html';return;}if((user.email||'').toLowerCase()!==ADMIN){alert('Admin only page');location.href='home.html';return;}try{renderButtons();await Promise.all([loadUsers(),loadCCCs()]);status('Sub-user নির্বাচন করুন।');}catch(e){console.error(e);status('Data load failed: '+e.message+'\nFirestore Rules-এ Admin read permission পরীক্ষা করুন।');}});
+function updateCount(){ $('cccCount').textContent=$$('input[data-ccc]:checked').length+' selected'; }
+function $$(sel){return [...document.querySelectorAll(sel)]}
+async function loadUsers(){const snap=await getDocs(collection(db,'users'));users=[];snap.forEach(d=>{const x=d.data();if((x.email||'').toLowerCase()===ADMIN||x.role==='admin')return;users.push({id:d.id,...x});});$('userSelect').innerHTML='<option value="">Select a Sub User</option>'+users.map(u=>`<option value="${u.id}">${escapeHtml(u.name||u.email||u.id)}${u.email?' ('+escapeHtml(u.email)+')':''}</option>`).join('');}
+async function loadCCCs(){const snap=await getDocs(collection(db,'solar_ccc_settings'));cccs=[];snap.forEach(d=>cccs.push({id:d.id,...d.data()}));cccs.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));renderCCCs();}
+async function loadSelected(){ $$('input[data-button]').forEach(x=>x.checked=false);$$('input[data-page]').forEach(x=>x.checked=false);$$('input[data-ccc]').forEach(x=>x.checked=false);const uid=$('userSelect').value;if(!uid){updateCount();return;}status('Loading saved permissions...');const snap=await getDoc(doc(db,'users',uid));if(snap.exists()){const data=snap.data(),bp=data.buttonPermissions||{},pp=data.pagePermissions||{},cp=Array.isArray(data.cccPermissions)?data.cccPermissions:[];$$('input[data-button]').forEach(x=>x.checked=bp[x.dataset.button]===true);$$('input[data-page]').forEach(x=>x.checked=pp[x.dataset.page]?.[x.dataset.action]===true);$$('input[data-ccc]').forEach(x=>x.checked=cp.includes(x.dataset.ccc));}updateCount();status('আগের Permission লোড হয়েছে। প্রয়োজনমতো টিক দিন বা তুলে দিন।');}
+$('userSelect').addEventListener('change',()=>loadSelected().catch(e=>{console.error(e);status('Permission load failed: '+e.message)}));$('cccList').addEventListener('change',updateCount);
+$('saveBtn').addEventListener('click',async()=>{const uid=$('userSelect').value;if(!uid){status('আগে একজন Sub-user নির্বাচন করুন।');return;}const buttonPermissions={};$$('input[data-button]:checked').forEach(x=>buttonPermissions[x.dataset.button]=true);const cccPermissions=$$('input[data-ccc]:checked').map(x=>x.dataset.ccc);const pagePermissions={};PAGE_PERMISSIONS.forEach(([page])=>{pagePermissions[page]={};PAGE_ACTIONS.forEach(([action])=>{const input=$(`input[data-page="${page}"][data-action="${action}"]`);pagePermissions[page][action]=!!input?.checked;});});try{await setDoc(doc(db,'users',uid),{buttonPermissions,cccPermissions,pagePermissions,permissionsUpdatedAt:serverTimestamp()},{merge:true});status('✅ Permission সফলভাবে Save হয়েছে। Untick করা Button ও CCC-এর Permission Firebase থেকে সরিয়ে দেওয়া হয়েছে।');}catch(e){console.error(e);status('❌ Save failed: '+e.message);}});
+$('reloadBtn').addEventListener('click',async()=>{try{status('Reloading...');await Promise.all([loadUsers(),loadCCCs()]);await loadSelected();}catch(e){status('Reload failed: '+e.message)}});
+onAuthStateChanged(auth,async user=>{if(!user){location.href='index.html';return;}if((user.email||'').toLowerCase()!==ADMIN){alert('Admin only page');location.href='home.html';return;}try{renderButtons();renderPagePermissions();await Promise.all([loadUsers(),loadCCCs()]);status('Sub-user নির্বাচন করুন।');}catch(e){console.error(e);status('Data load failed: '+e.message+'\nFirestore Rules-এ Admin read permission পরীক্ষা করুন।');}});
 </script></body></html>
