@@ -1998,6 +1998,9 @@ import {
     collection,
     addDoc,
     getDocs,
+    getDoc,
+    query,
+    where,
     doc,
     updateDoc,
     deleteDoc,
@@ -2048,6 +2051,9 @@ const CCC_COLLECTION = "solar_ccc_settings";
 let consumers = [];
 let cccCenters = [];
 let currentUser = null;
+let currentProfile = {};
+let isCurrentAdmin = false;
+let permittedCCCIds = [];
 
 
 /* ================= HELPERS ================= */
@@ -2097,9 +2103,24 @@ onAuthStateChanged(
         }
 
         currentUser = user;
+        isCurrentAdmin = (user.email || "").toLowerCase() === "dhananjayboragari@gmail.com";
 
         $("userEmail").textContent =
             user.email || "Logged in";
+
+        try {
+            const profileSnap = await getDoc(doc(db, "users", user.uid));
+            currentProfile = profileSnap.exists() ? profileSnap.data() : {};
+            permittedCCCIds = Array.isArray(currentProfile.cccPermissions)
+                ? [...new Set(currentProfile.cccPermissions.filter(x => typeof x === "string" && x))]
+                : [];
+        } catch (profileError) {
+            console.error("User permission profile load failed", profileError);
+            toast("User permission load failed: " + profileError.message, "error");
+            return;
+        }
+
+        $("cccSettingsBtn").style.display = isCurrentAdmin ? "" : "none";
 
         await loadCCCs();
         await loadConsumers();
@@ -2111,10 +2132,17 @@ onAuthStateChanged(
 /* ================= CUSTOMER CARE CENTERS ================= */
 async function loadCCCs(){
  try{
-  const snap=await getDocs(collection(db,CCC_COLLECTION));
-  cccCenters=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  if (isCurrentAdmin) {
+   const snap = await getDocs(collection(db, CCC_COLLECTION));
+   cccCenters = snap.docs.map(d => ({id:d.id, ...d.data()}));
+  } else {
+   const docs = await Promise.all(permittedCCCIds.map(id => getDoc(doc(db, CCC_COLLECTION, id))));
+   cccCenters = docs.filter(d => d.exists()).map(d => ({id:d.id, ...d.data()}));
+  }
+  cccCenters.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
   refreshCCCDropdowns();
   renderCCCSettings();
+  if (!isCurrentAdmin && !permittedCCCIds.length) toast("No CCC access assigned. Ask Admin to assign CCC permission.", "error");
  }catch(error){console.error("CCC load failed",error);toast("CCC load failed: "+error.message,"error");}
 }
 function refreshCCCDropdowns(){
@@ -2156,66 +2184,35 @@ window.deleteCCC=async function(id){if(!confirm("Delete this CCC? Existing consu
 /* ================= LOAD ================= */
 
 async function loadConsumers(){
-
-    try{
-
-        const snap =
-            await getDocs(
-                collection(
-                    db,
-                    COLLECTION
-                )
-            );
-
-        consumers = [];
-
-        snap.forEach(item => {
-
-            consumers.push({
-
-                id: item.id,
-                ...item.data()
-
-            });
-
-        });
-
-
-        /* ================= NEWEST CONSUMER FIRST ================= */
-
+    try {
+        let loadedDocs = [];
+        if (isCurrentAdmin) {
+            const snap = await getDocs(collection(db, COLLECTION));
+            loadedDocs = snap.docs;
+        } else if (permittedCCCIds.length) {
+            const chunks = [];
+            for (let i = 0; i < permittedCCCIds.length; i += 30) chunks.push(permittedCCCIds.slice(i, i + 30));
+            const snaps = await Promise.all(chunks.map(ids =>
+                getDocs(query(collection(db, COLLECTION), where("cccId", "in", ids)))
+            ));
+            const byId = new Map();
+            snaps.forEach(snap => snap.docs.forEach(item => byId.set(item.id, item)));
+            loadedDocs = [...byId.values()];
+        }
+        consumers = loadedDocs.map(item => ({id:item.id, ...item.data()}));
         consumers.sort((a, b) => {
-
-            const aTime =
-                a.createdAt?.toMillis
-                ? a.createdAt.toMillis()
-                : 0;
-
-            const bTime =
-                b.createdAt?.toMillis
-                ? b.createdAt.toMillis()
-                : 0;
-
+            const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+            const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
             return bTime - aTime;
-
         });
-
-
         render();
-
-    }catch(error){
-
-        console.error(error);
-
-        toast(
-            "Data load failed: " +
-            error.message,
-            "error"
-        );
-
+    } catch(error) {
+        console.error("Consumer data load failed", error);
+        toast("Consumer data load failed: " + error.message, "error");
+        consumers = [];
+        render();
     }
-
 }
-
 
 /* ================= RECEIVED ================= */
 
