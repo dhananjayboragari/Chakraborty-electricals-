@@ -1165,6 +1165,17 @@ td{
 
         <input type="hidden" id="editId">
 
+        <!-- CCC: Required by Firestore Security Rules -->
+        <div class="section">
+            <div class="grid">
+                <div class="field full">
+                    <label for="consumerCCC">CCC / Service Centre *</label>
+                    <select id="consumerCCC" required>
+                        <option value="">Select CCC</option>
+                    </select>
+                </div>
+            </div>
+        </div>
 
         <!-- CONSUMER -->
 
@@ -1763,6 +1774,9 @@ import {
     addDoc,
     getDocs,
     getDoc,
+    query,
+    where,
+    documentId,
     doc,
     updateDoc,
     deleteDoc,
@@ -1811,18 +1825,28 @@ const COLLECTION =
 
 let consumers = [];
 let currentUser = null;
-const ADMIN_EMAIL = "dhananjayboragari@gmail.com";
+let currentProfile = {};
 let isAdmin = false;
-let currentPermissions = { view:false, add:false, edit:false, delete:false };
+let pagePermissions = { view:false, add:false, edit:false, delete:false };
+let allowedCCCIds = [];
 
 function can(action){
-    return isAdmin || currentPermissions[action] === true;
+    return isAdmin || pagePermissions[action] === true;
 }
 
 function requirePermission(action){
     if(can(action)) return true;
     toast("আপনার এই কাজের অনুমতি নেই", "error");
     return false;
+}
+
+function refreshPermissionUI(){
+    $("addBtn").style.display = can("add") ? "inline-flex" : "none";
+    if(!can("view")){
+        $("consumerTable").innerHTML = "";
+        $("emptyState").style.display = "block";
+        $("emptyState").innerHTML = "<strong>View Permission নেই</strong><p>Admin-এর সঙ্গে যোগাযোগ করুন।</p>";
+    }
 }
 
 
@@ -1857,58 +1881,65 @@ function esc(v){
 }
 
 
-/* ================= AUTH ================= */
+/* ================= AUTH & PERMISSIONS ================= */
+onAuthStateChanged(auth, async user => {
+    if(!user){ location.href = "index.html"; return; }
+    currentUser = user;
+    isAdmin = (user.email || "").toLowerCase() === "dhananjayboragari@gmail.com";
+    $("userEmail").textContent = user.email || "Logged in";
 
-onAuthStateChanged(
-    auth,
-    async user => {
-
-        if(!user){
-
-            location.href =
-                "index.html";
-
-            return;
-
+    try{
+        if(isAdmin){
+            pagePermissions = {view:true, add:true, edit:true, delete:true};
+            allowedCCCIds = [];
+        }else{
+            const profileSnap = await getDoc(doc(db, "users", user.uid));
+            if(!profileSnap.exists()) throw new Error("users/" + user.uid + " profile পাওয়া যায়নি");
+            currentProfile = profileSnap.data() || {};
+            const pp = currentProfile.pagePermissions || {};
+            pagePermissions = pp[COLLECTION] || {view:false, add:false, edit:false, delete:false};
+            allowedCCCIds = Array.isArray(currentProfile.cccPermissions) ? currentProfile.cccPermissions.filter(x => typeof x === "string" && x.trim()) : [];
         }
 
-        currentUser = user;
-        isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
-        currentPermissions = { view:false, add:false, edit:false, delete:false };
-
-        if(!isAdmin){
-            try{
-                const profileSnap = await getDoc(doc(db, "users", user.uid));
-                const profile = profileSnap.exists() ? profileSnap.data() : {};
-                if(String(profile.role || "").toLowerCase() === "admin") isAdmin = true;
-                const perms = profile.pagePermissions?.solar_consumer_payment
-                    || profile.solarPagePermissions?.solar_consumer_payment
-                    || {};
-                currentPermissions = {
-                    view: perms.view === true,
-                    add: perms.add === true,
-                    edit: perms.edit === true,
-                    delete: perms.delete === true
-                };
-            }catch(permissionError){
-                console.error("Permission load failed:", permissionError);
-            }
-        }
-
-        $("userEmail").textContent = user.email || "Logged in";
-        $("addBtn").style.display = can("add") ? "inline-flex" : "none";
+        refreshPermissionUI();
+        await loadCCCOptions();
         if(!can("view")){
-            toast("এই পেজ দেখার অনুমতি আপনার নেই", "error");
-            $("consumerTable").innerHTML = "";
-            $("emptyState").textContent = "আপনার View permission নেই";
-            $("emptyState").style.display = "block";
+            toast("আপনার Consumer Payment View Permission নেই", "error");
             return;
         }
         await loadConsumers();
-
+    }catch(error){
+        console.error("Permission initialization failed:", error);
+        toast("Permission load failed: " + (error.code || error.message), "error");
     }
-);
+});
 
+async function loadCCCOptions(){
+    const select = $("consumerCCC");
+    if(!select) return;
+    select.innerHTML = '<option value="">Select CCC</option>';
+    let options = [];
+
+    if(isAdmin){
+        const snap = await getDocs(collection(db, "solar_ccc_settings"));
+        options = snap.docs.map(d => {
+            const x = d.data() || {};
+            return {id:d.id, label:x.cccName || x.name || x.title || x.ccc || d.id};
+        });
+    }else{
+        options = allowedCCCIds.map(id => ({id, label:id}));
+    }
+
+    options.sort((a,b) => String(a.label).localeCompare(String(b.label)));
+    options.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.id; opt.textContent = item.label; select.appendChild(opt);
+    });
+    if(!isAdmin && options.length === 1) select.value = options[0].id;
+    if(!isAdmin && options.length === 0 && can("add")){
+        toast("আপনার জন্য কোনো CCC Permission দেওয়া নেই", "error");
+    }
+}
 
 /* ================= LOAD ================= */
 
@@ -1916,26 +1947,25 @@ async function loadConsumers(){
 
     try{
 
-        const snap =
-            await getDocs(
-                collection(
-                    db,
-                    COLLECTION
-                )
-            );
+        if(!requirePermission("view")) return;
 
-        consumers = [];
+        let docs = [];
+        if(isAdmin){
+            const snap = await getDocs(collection(db, COLLECTION));
+            docs = snap.docs;
+        }else{
+            if(!allowedCCCIds.length){ consumers = []; render(); return; }
+            // Firestore Rules require every returned document to match an allowed cccId.
+            // Split into groups of 30 to respect Firestore `in` query limits.
+            for(let i=0; i<allowedCCCIds.length; i+=30){
+                const ids = allowedCCCIds.slice(i, i+30);
+                const q = query(collection(db, COLLECTION), where("cccId", "in", ids));
+                const snap = await getDocs(q);
+                docs.push(...snap.docs);
+            }
+        }
 
-        snap.forEach(item => {
-
-            consumers.push({
-
-                id: item.id,
-                ...item.data()
-
-            });
-
-        });
+        consumers = docs.map(item => ({ id:item.id, ...item.data() }));
 
 
         /* ================= NEWEST CONSUMER FIRST ================= */
@@ -2249,11 +2279,9 @@ function render(){
 
 
             <td data-label="Action">
-
                 ${can("view") ? `<button class="action-btn" onclick="window.viewConsumer('${c.id}')">👁</button>` : ""}
                 ${can("edit") ? `<button class="action-btn" onclick="window.editConsumer('${c.id}')">✏</button>` : ""}
                 ${can("delete") ? `<button class="action-btn delete" onclick="window.deleteConsumer('${c.id}')">🗑</button>` : ""}
-
             </td>
 
         `;
@@ -2476,6 +2504,7 @@ $("addBtn").onclick = () => {
 
     if(!requirePermission("add")) return;
     resetForm();
+    $("consumerCCC").value = (!isAdmin && allowedCCCIds.length === 1) ? allowedCCCIds[0] : "";
 
     $("modalTitle").textContent =
         "Add Solar Consumer";
@@ -2515,9 +2544,6 @@ function resetForm(){
 $("saveBtn").onclick =
 async () => {
 
-    const editing = !!$("editId").value;
-    if(!requirePermission(editing ? "edit" : "add")) return;
-
     const form =
         $("consumerForm");
 
@@ -2532,7 +2558,14 @@ async () => {
         getPaymentType();
 
 
+    const editId = $("editId").value;
+    if(editId ? !requirePermission("edit") : !requirePermission("add")) return;
+    const selectedCCC = $("consumerCCC").value;
+    if(!selectedCCC){ toast("একটি CCC নির্বাচন করুন", "error"); return; }
+    if(!isAdmin && !allowedCCCIds.includes(selectedCCC)){ toast("এই CCC-তে কাজের অনুমতি নেই", "error"); return; }
+
     const data = {
+        cccId: selectedCCC,
 
         consumerName:
             $("consumerName")
@@ -2687,10 +2720,6 @@ async () => {
             "Saving...";
 
 
-        const editId =
-            $("editId").value;
-
-
         if(editId){
 
             await updateDoc(
@@ -2792,6 +2821,7 @@ function(id){
 
     $("editId").value =
         id;
+    $("consumerCCC").value = c.cccId || "";
 
 
     $("consumerName").value =
