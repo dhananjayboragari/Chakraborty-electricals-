@@ -91,7 +91,7 @@ $('saveBtn').addEventListener('click',async()=>{
  PAGE_PERMISSIONS.forEach(([page])=>{
   pagePermissions[page]={};
   PAGE_ACTIONS.forEach(([action])=>{
-   const input=$(`input[data-page="${page}"][data-action="${action}"]`);
+   const input=document.querySelector(`input[data-page="${page}"][data-action="${action}"]`);
    pagePermissions[page][action]=!!input?.checked;
   });
  });
@@ -103,12 +103,16 @@ $('saveBtn').addEventListener('click',async()=>{
   if(!verifySnap.exists())throw new Error('Save-এর পর user document পাওয়া যায়নি।');
   const savedData=verifySnap.data()||{};
   const savedPages=savedData.pagePermissions||savedData.solarPagePermissions||{};
-  let verified=0;
+  let verified=0, expected=0, mismatch=0;
   $$('input[data-page]').forEach(x=>{
-   const ok=savedPages[x.dataset.page]?.[x.dataset.action]===true;
-   x.checked=ok;if(ok)verified++;
+   const expectedValue=pagePermissions[x.dataset.page]?.[x.dataset.action]===true;
+   const savedValue=savedPages[x.dataset.page]?.[x.dataset.action]===true;
+   if(expectedValue)expected++;
+   if(expectedValue===savedValue)verified++;else mismatch++;
+   x.checked=savedValue;
   });
-  status('✅ Firebase-এ Save এবং Read-back সফল। Solar permission: '+verified+'/'+$$('input[data-page]').length+' টি অনুমতি সংরক্ষিত।');
+  if(mismatch)throw new Error('Firebase read-back মিলছে না। সঠিকভাবে মিলেছে '+verified+'/'+$$('input[data-page]').length+' টি; Firestore Rules ও saved field structure পরীক্ষা করুন।');
+  status('✅ Firebase-এ Save এবং Read-back সফল। Solar permission: '+expected+'/'+$$('input[data-page]').length+' টি টিক সংরক্ষিত।');
  }catch(e){
   console.error('Permission save error:',e);
   status('❌ Save/Load ব্যর্থ: '+(e.code||'')+' '+(e.message||e)+
