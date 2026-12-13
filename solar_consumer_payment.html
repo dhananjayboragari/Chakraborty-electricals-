@@ -1998,6 +1998,9 @@ import {
     collection,
     addDoc,
     getDocs,
+    getDoc,
+    query,
+    where,
     doc,
     updateDoc,
     deleteDoc,
@@ -2048,6 +2051,23 @@ const CCC_COLLECTION = "solar_ccc_settings";
 let consumers = [];
 let cccCenters = [];
 let currentUser = null;
+let isAdmin = false;
+let cccPermissions = [];
+let pagePermissions = {view:false, add:false, edit:false, delete:false};
+const ADMIN_EMAIL = "dhananjayboragari@gmail.com";
+const PAGE_KEY = "solar_consumer_payment";
+
+function canPage(action){
+    return isAdmin || pagePermissions[action] === true;
+}
+function hasCCC( id ){
+    return isAdmin || (typeof id === "string" && cccPermissions.includes(id));
+}
+function requirePage(action){
+    if(canPage(action)) return true;
+    toast("আপনার এই কাজের অনুমতি নেই। Permission Admin-এর কাছে যাচাই করুন।", "error");
+    return false;
+}
 
 
 /* ================= HELPERS ================= */
@@ -2081,41 +2101,70 @@ function esc(v){
 }
 
 
-/* ================= AUTH ================= */
+/* ================= AUTH & PERMISSIONS ================= */
+onAuthStateChanged(auth, async user => {
+    if(!user){ location.href = "index.html"; return; }
+    currentUser = user;
+    $("userEmail").textContent = user.email || "Logged in";
+    isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
 
-onAuthStateChanged(
-    auth,
-    async user => {
-
-        if(!user){
-
-            location.href =
-                "index.html";
-
-            return;
-
+    try{
+        if(isAdmin){
+            pagePermissions = {view:true, add:true, edit:true, delete:true};
+            cccPermissions = [];
+        }else{
+            // permission.html stores the authoritative permissions in users/{uid}.
+            const profileSnap = await getDoc(doc(db, "users", user.uid));
+            if(!profileSnap.exists()) throw new Error("users/" + user.uid + " profile পাওয়া যায়নি।");
+            const profile = profileSnap.data() || {};
+            const savedPages = profile.pagePermissions || {};
+            const savedPage = savedPages[PAGE_KEY] || {};
+            pagePermissions = {
+                view: savedPage.view === true,
+                add: savedPage.add === true,
+                edit: savedPage.edit === true,
+                delete: savedPage.delete === true
+            };
+            cccPermissions = Array.isArray(profile.cccPermissions) ? profile.cccPermissions.filter(x => typeof x === "string") : [];
         }
 
-        currentUser = user;
+        if(!canPage("view")){
+            toast("এই পেজ দেখার View Permission আপনার নেই।", "error");
+            $("addBtn").style.display = "none";
+            $("cccSettingsBtn").style.display = "none";
+            setTimeout(() => location.href = "home.html", 1200);
+            return;
+        }
 
-        $("userEmail").textContent =
-            user.email || "Logged in";
+        // CCC management is Admin-only in the supplied Firestore Rules.
+        $("cccSettingsBtn").style.display = isAdmin ? "" : "none";
+        $("addBtn").style.display = canPage("add") ? "" : "none";
 
         await loadCCCs();
         await loadConsumers();
-
+    }catch(error){
+        console.error("Permission/profile load failed", error);
+        toast("Permission load failed: " + (error.code || error.message), "error");
     }
-);
+});
 
 
 /* ================= CUSTOMER CARE CENTERS ================= */
 async function loadCCCs(){
  try{
-  const snap=await getDocs(collection(db,CCC_COLLECTION));
-  cccCenters=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  if(isAdmin){
+   const snap=await getDocs(collection(db,CCC_COLLECTION));
+   cccCenters=snap.docs.map(d=>({id:d.id,...d.data()}));
+  }else{
+   // Firestore Rules allow a sub-user to read only CCC documents whose IDs
+   // are present in users/{uid}.cccPermissions. Fetch those documents directly.
+   const snaps=await Promise.all(cccPermissions.map(id=>getDoc(doc(db,CCC_COLLECTION,id))));
+   cccCenters=snaps.filter(s=>s.exists()).map(d=>({id:d.id,...d.data()}));
+  }
+  cccCenters.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
   refreshCCCDropdowns();
   renderCCCSettings();
- }catch(error){console.error("CCC load failed",error);toast("CCC load failed: "+error.message,"error");}
+ }catch(error){console.error("CCC load failed",error);toast("CCC load failed: "+(error.code||error.message),"error");}
 }
 function refreshCCCDropdowns(){
  const form=$("consumerCCC"), filter=$("cccFilter");
@@ -2135,10 +2184,11 @@ function renderCCCSettings(){
  if(!cccCenters.length){box.innerHTML='<p class="empty">No CCC saved yet.</p>';return;}
  box.innerHTML=cccCenters.map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #e2e8f0;border-radius:12px;margin:8px 0"><div><strong>${esc(c.name||"-")}</strong><div style="font-size:12px;color:#64748b">${esc(c.code||"No code")} · ${esc(c.phone||"No phone")}<br>${esc(c.address||"")}</div></div><div style="display:flex;gap:7px"><button type="button" class="secondary-btn" onclick="window.editCCC('${c.id}')">Edit</button><button type="button" class="secondary-btn" onclick="window.deleteCCC('${c.id}')">Delete</button></div></div>`).join("");
 }
-$("cccSettingsBtn").addEventListener("click",()=>{$("cccSettingsModal").classList.add("show");renderCCCSettings();});
+$("cccSettingsBtn").addEventListener("click",()=>{if(!isAdmin){toast("CCC Settings শুধু Admin ব্যবহার করতে পারবেন।","error");return;}$("cccSettingsModal").classList.add("show");renderCCCSettings();});
 $("closeCCCSettings").addEventListener("click",()=>{$("cccSettingsModal").classList.remove("show");});
 function resetCCCForm(){["cccEditId","cccName","cccCode","cccPhone","cccAddress"].forEach(id=>$(id).value="");$("saveCCCBtn").textContent="Save CCC";}
 $("saveCCCBtn").addEventListener("click",async()=>{
+ if(!isAdmin){toast("CCC পরিবর্তনের অনুমতি শুধু Admin-এর আছে।","error");return;}
  const name=$("cccName").value.trim(); if(!name){toast("Enter CCC name","error");return;}
  const id=$("cccEditId").value;
  const data={name,code:$("cccCode").value.trim(),phone:$("cccPhone").value.trim(),address:$("cccAddress").value.trim(),updatedAt:serverTimestamp()};
@@ -2150,70 +2200,44 @@ $("saveCCCBtn").addEventListener("click",async()=>{
  }catch(e){toast("CCC save failed: "+e.message,"error");}
  finally{$("saveCCCBtn").disabled=false;}
 });
-window.editCCC=function(id){const c=cccCenters.find(x=>x.id===id);if(!c)return;$("cccEditId").value=id;$("cccName").value=c.name||"";$("cccCode").value=c.code||"";$("cccPhone").value=c.phone||"";$("cccAddress").value=c.address||"";$("saveCCCBtn").textContent="Update CCC";};
-window.deleteCCC=async function(id){if(!confirm("Delete this CCC? Existing consumers will keep their saved CCC information."))return;try{await deleteDoc(doc(db,CCC_COLLECTION,id));await loadCCCs();toast("CCC deleted","success");}catch(e){toast("CCC delete failed: "+e.message,"error");}};
+window.editCCC=function(id){if(!isAdmin){toast("CCC পরিবর্তনের অনুমতি শুধু Admin-এর আছে।","error");return;}const c=cccCenters.find(x=>x.id===id);if(!c)return;$("cccEditId").value=id;$("cccName").value=c.name||"";$("cccCode").value=c.code||"";$("cccPhone").value=c.phone||"";$("cccAddress").value=c.address||"";$("saveCCCBtn").textContent="Update CCC";};
+window.deleteCCC=async function(id){if(!isAdmin){toast("CCC Delete শুধু Admin করতে পারবেন।","error");return;}if(!confirm("Delete this CCC? Existing consumers will keep their saved CCC information."))return;try{await deleteDoc(doc(db,CCC_COLLECTION,id));await loadCCCs();toast("CCC deleted","success");}catch(e){toast("CCC delete failed: "+e.message,"error");}};
 
 /* ================= LOAD ================= */
 
 async function loadConsumers(){
-
     try{
+        let docs = [];
+        if(isAdmin){
+            const snap = await getDocs(collection(db, COLLECTION));
+            docs = snap.docs;
+        }else{
+            // Rules require resource.data.cccId to belong to cccPermissions.
+            // Query separately for each allowed CCC so Firestore can prove access.
+            if(!cccPermissions.length){
+                consumers = [];
+                render();
+                return;
+            }
+            const snaps = await Promise.all(cccPermissions.map(cccId =>
+                getDocs(query(collection(db, COLLECTION), where("cccId", "==", cccId)))
+            ));
+            const byId = new Map();
+            snaps.forEach(snap => snap.docs.forEach(d => byId.set(d.id, d)));
+            docs = [...byId.values()];
+        }
 
-        const snap =
-            await getDocs(
-                collection(
-                    db,
-                    COLLECTION
-                )
-            );
-
-        consumers = [];
-
-        snap.forEach(item => {
-
-            consumers.push({
-
-                id: item.id,
-                ...item.data()
-
-            });
-
-        });
-
-
-        /* ================= NEWEST CONSUMER FIRST ================= */
-
-        consumers.sort((a, b) => {
-
-            const aTime =
-                a.createdAt?.toMillis
-                ? a.createdAt.toMillis()
-                : 0;
-
-            const bTime =
-                b.createdAt?.toMillis
-                ? b.createdAt.toMillis()
-                : 0;
-
+        consumers = docs.map(item => ({id:item.id, ...item.data()}));
+        consumers.sort((a,b) => {
+            const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+            const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
             return bTime - aTime;
-
         });
-
-
         render();
-
     }catch(error){
-
         console.error(error);
-
-        toast(
-            "Data load failed: " +
-            error.message,
-            "error"
-        );
-
+        toast("Data load failed: " + (error.code || error.message), "error");
     }
-
 }
 
 
@@ -2574,31 +2598,9 @@ function render(){
             
 <td data-label="Action">
     <div class="consumer-action-buttons">
-
-        <button
-            type="button"
-            class="action-btn action-view"
-            onclick="window.viewConsumer('${c.id}')">
-            <span class="action-emoji">👁️</span>
-            <span class="action-label">View</span>
-        </button>
-
-        <button
-            type="button"
-            class="action-btn action-edit"
-            onclick="window.editConsumer('${c.id}')">
-            <span class="action-emoji">✏️</span>
-            <span class="action-label">Edit</span>
-        </button>
-
-        <button
-            type="button"
-            class="action-btn delete action-delete"
-            onclick="window.deleteConsumer('${c.id}')">
-            <span class="action-emoji">🗑️</span>
-            <span class="action-label">Delete</span>
-        </button>
-
+        ${canPage("view") ? `<button type="button" class="action-btn action-view" onclick="window.viewConsumer('${c.id}')"><span class="action-emoji">👁️</span><span class="action-label">View</span></button>` : ""}
+        ${canPage("edit") ? `<button type="button" class="action-btn action-edit" onclick="window.editConsumer('${c.id}')"><span class="action-emoji">✏️</span><span class="action-label">Edit</span></button>` : ""}
+        ${canPage("delete") ? `<button type="button" class="action-btn delete action-delete" onclick="window.deleteConsumer('${c.id}')"><span class="action-emoji">🗑️</span><span class="action-label">Delete</span></button>` : ""}
     </div>
 </td>
 
@@ -3359,6 +3361,7 @@ $("freeMaintenanceYears").addEventListener("input",updateWarrantyStatuses);
 
 $("addBtn").onclick = () => {
 
+    if(!requirePage("add")) return;
     resetForm();
 
     $("modalTitle").textContent =
@@ -3394,6 +3397,14 @@ function resetForm(){
 
 $("saveBtn").onclick =
 async () => {
+
+    const currentEditId = $("editId").value;
+    if(!requirePage(currentEditId ? "edit" : "add")) return;
+    const selectedCCC = $("consumerCCC").value;
+    if(!hasCCC(selectedCCC)){
+        toast("এই CCC-তে Consumer Save করার অনুমতি নেই।", "error");
+        return;
+    }
 
     const form =
         $("consumerForm");
@@ -3588,6 +3599,7 @@ async () => {
 window.editConsumer =
 function(id){
 
+    if(!requirePage("edit")) return;
     const c =
         consumers.find(
             x => x.id === id
@@ -3595,6 +3607,7 @@ function(id){
 
     if(!c)
         return;
+    if(!hasCCC(c.cccId)){toast("এই Consumer-এর CCC-তে আপনার অনুমতি নেই।","error");return;}
 
 
     resetForm();
@@ -3679,6 +3692,7 @@ function(id){
 window.viewConsumer =
 function(id){
 
+    if(!requirePage("view")) return;
     const c =
         consumers.find(
             x => x.id === id
@@ -4083,6 +4097,7 @@ function milestone(
 window.deleteConsumer =
 async function(id){
 
+    if(!requirePage("delete")) return;
     const c =
         consumers.find(
             x => x.id === id
@@ -4090,6 +4105,7 @@ async function(id){
 
     if(!c)
         return;
+    if(!hasCCC(c.cccId)){toast("এই Consumer-এর CCC-তে আপনার অনুমতি নেই।","error");return;}
 
 
     const ok =
