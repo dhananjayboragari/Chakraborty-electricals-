@@ -1155,6 +1155,10 @@ const db = firebase.firestore();
 
 const auth = firebase.auth();
 
+// Admin-only delete control; all authenticated users can view/add/edit/save.
+const ADMIN_EMAIL = "dhananjayboragari@gmail.com";
+let currentUserIsAdmin = false;
+
 auth.onAuthStateChanged(function(user){
 
     if(!user){
@@ -1164,9 +1168,8 @@ auth.onAuthStateChanged(function(user){
         return;
     }
 
-    console.log("Logged in:", user.email);
-
-
+    currentUserIsAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
+    console.log("Logged in:", user.email, "Admin:", currentUserIsAdmin);
 
   loadData();
 
@@ -3984,14 +3987,14 @@ ${e.status==="Active" ? "Deactivate" : "Activate"}
 
 </button>
 
-<button
+${currentUserIsAdmin ? `<button
 class="btn btn-danger"
 style="padding:7px 10px;margin-left:5px"
 onclick="deleteEmployee('${e.id}')">
 
 Delete
 
-</button>
+</button>` : ""}
 
         </td>
 
@@ -4120,6 +4123,11 @@ loadStaffReportEmployees();
 }
 
   async function deleteEmployee(id){
+
+    if(!currentUserIsAdmin){
+        showAlert("শুধুমাত্র Admin Employee delete করতে পারবেন।", "error", "Access Denied");
+        return;
+    }
 
     showConfirm(
         "এই Employee এবং তার সব Attendance record permanently delete হবে। আপনি কি নিশ্চিত?",
