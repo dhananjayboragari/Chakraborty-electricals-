@@ -17,7 +17,7 @@
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-import {getFirestore,collection,doc,getDoc,getDocFromServer,getDocs,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyBzsxNsxx3RwN94Sxxz_dXRQwMbll6Cg10',authDomain:'chakraborty-ele-login.firebaseapp.com',projectId:'chakraborty-ele-login',appId:'1:414542805581:web:cfd13593767abbb51cba04'};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const ADMIN='dhananjayboragari@gmail.com';
@@ -32,58 +32,89 @@ function renderCCCs(){ $('cccList').innerHTML=cccs.length?cccs.map(c=>`<label cl
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function updateCount(){ $('cccCount').textContent=$$('input[data-ccc]:checked').length+' selected'; }
 function $$(sel){return [...document.querySelectorAll(sel)]}
-async function loadUsers(){const snap=await getDocs(collection(db,'users'));users=[];snap.forEach(d=>{const x=d.data();if((x.email||'').toLowerCase()===ADMIN||x.role==='admin')return;users.push({id:d.id,...x});});$('userSelect').innerHTML='<option value="">Select a Sub User</option>'+users.map(u=>`<option value="${u.id}">${escapeHtml(u.name||u.email||u.id)}${u.email?' ('+escapeHtml(u.email)+')':''}</option>`).join('');}
-async function loadCCCs(){const snap=await getDocs(collection(db,'solar_ccc_settings'));cccs=[];snap.forEach(d=>cccs.push({id:d.id,...d.data()}));cccs.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));renderCCCs();}
+async function loadUsers(){
+ const snap=await getDocs(collection(db,'users'));
+ users=[];
+ snap.forEach(d=>{
+  const x=d.data()||{};
+  if(String(x.email||'').toLowerCase()===ADMIN||String(x.role||'').toLowerCase()==='admin')return;
+  users.push({id:d.id,...x});
+ });
+ $('userSelect').innerHTML='<option value="">Select a Sub User</option>'+users.map(u=>`<option value="${u.id}">${escapeHtml(u.name||u.email||u.id)}${u.email?' ('+escapeHtml(u.email)+')':''}</option>`).join('');
+}
+async function loadCCCs(){
+ try{
+  const snap=await getDocs(collection(db,'solar_ccc_settings'));
+  cccs=[];
+  snap.forEach(d=>cccs.push({id:d.id,...(d.data()||{})}));
+  cccs.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+  renderCCCs();
+ }catch(e){
+  console.error('CCC load error:',e);cccs=[];renderCCCs();
+  status('CCC data load হয়নি: '+(e.code||e.message)+'। Solar Permission আলাদাভাবে ব্যবহার করতে পারবেন।');
+ }
+}
 async function loadSelected(){
-  const uid=$('userSelect').value;
-  if(!uid){$$('input[data-button],input[data-page],input[data-ccc]').forEach(x=>x.checked=false);updateCount();status('Sub-user নির্বাচন করুন।');return;}
-  status('Firebase থেকে saved permissions লোড হচ্ছে...');
-  // Always read the latest server copy, not a possibly stale local cache.
-  const snap=await getDocFromServer(doc(db,'users',uid));
-  $$('input[data-button],input[data-page],input[data-ccc]').forEach(x=>x.checked=false);
-  let solarFound=0, solarKeys='';
-  if(snap.exists()){
-    const data=snap.data()||{};
-    const bp=data.buttonPermissions||{};
-    const cp=Array.isArray(data.cccPermissions)?data.cccPermissions:[];
-    const pp=data.pagePermissions||data.solarPagePermissions||data.solarPermissions||{};
-    solarKeys=Object.keys(pp).join(', ')||'(কোনো pagePermissions field নেই)';
-    $$('input[data-button]').forEach(x=>x.checked===true || (x.checked=bp[x.dataset.button]===true));
-    $$('input[data-page]').forEach(x=>{
-      const page=pp[x.dataset.page]||{};
-      const value=page[x.dataset.action];
-      x.checked=(value===true || value===1 || value==='true');
-      if(x.checked)solarFound++;
-    });
-    $$('input[data-ccc]').forEach(x=>x.checked=cp.includes(x.dataset.ccc));
-  }
-  updateCount();
-  status(`Firebase থেকে Solar Permission পাওয়া গেছে: ${solarFound}/12\nFirebase field: ${solarKeys}\n${snap.exists()?'ডেটা সার্ভার থেকে লোড হয়েছে।':'এই User-এর ডকুমেন্ট পাওয়া যায়নি।'}`);
+ $$('input[data-button]').forEach(x=>x.checked=false);
+ $$('input[data-page]').forEach(x=>x.checked=false);
+ $$('input[data-ccc]').forEach(x=>x.checked=false);
+ const uid=$('userSelect').value;
+ if(!uid){updateCount();status('Sub-user নির্বাচন করুন।');return;}
+ status('Loading saved permissions...');
+ const snap=await getDoc(doc(db,'users',uid));
+ if(!snap.exists()){updateCount();status('এই User-এর Firestore document পাওয়া যায়নি: '+uid);return;}
+ const data=snap.data()||{},bp=data.buttonPermissions||{};
+ const cp=Array.isArray(data.cccPermissions)?data.cccPermissions:[];
+ const pp=data.pagePermissions||data.solarPagePermissions||data.page_permissions||
+          (data.permissions&&data.permissions.pagePermissions)||{};
+ let solarLoaded=0;
+ $$('input[data-button]').forEach(x=>x.checked=bp[x.dataset.button]===true);
+ $$('input[data-page]').forEach(x=>{
+  const page=pp[x.dataset.page]||{};
+  const value=page[x.dataset.action]??page[x.dataset.action.toLowerCase()];
+  x.checked=value===true||value===1||value==='true';
+  if(x.checked)solarLoaded++;
+ });
+ $$('input[data-ccc]').forEach(x=>x.checked=cp.includes(x.dataset.ccc));
+ updateCount();
+ status('আগের Permission লোড হয়েছে। Solar: '+solarLoaded+'/'+$$('input[data-page]').length+' টি অনুমতি পাওয়া গেছে।');
 }
 $('userSelect').addEventListener('change',()=>loadSelected().catch(e=>{console.error(e);status('Permission load failed: '+e.message)}));$('cccList').addEventListener('change',updateCount);
 $('saveBtn').addEventListener('click',async()=>{
-  const uid=$('userSelect').value;
-  if(!uid){status('আগে একজন Sub-user নির্বাচন করুন।');return;}
-  const buttonPermissions={};
-  $$('input[data-button]:checked').forEach(x=>buttonPermissions[x.dataset.button]=true);
-  const cccPermissions=$$('input[data-ccc]:checked').map(x=>x.dataset.ccc);
-  const pagePermissions={};
-  PAGE_PERMISSIONS.forEach(([page])=>{
-    pagePermissions[page]={};
-    PAGE_ACTIONS.forEach(([action])=>{
-      const input=$(`input[data-page="${page}"][data-action="${action}"]`);
-      pagePermissions[page][action]=!!(input&&input.checked);
-    });
+ const uid=$('userSelect').value;
+ if(!uid){status('আগে একজন Sub-user নির্বাচন করুন।');return;}
+ const btn=$('saveBtn');btn.disabled=true;btn.textContent='Saving...';
+ const buttonPermissions={};
+ $$('input[data-button]:checked').forEach(x=>buttonPermissions[x.dataset.button]=true);
+ const cccPermissions=$$('input[data-ccc]:checked').map(x=>x.dataset.ccc);
+ const pagePermissions={};
+ PAGE_PERMISSIONS.forEach(([page])=>{
+  pagePermissions[page]={};
+  PAGE_ACTIONS.forEach(([action])=>{
+   const input=$(`input[data-page="${page}"][data-action="${action}"]`);
+   pagePermissions[page][action]=!!input?.checked;
   });
-  try{
-    await setDoc(doc(db,'users',uid),{buttonPermissions,cccPermissions,pagePermissions,permissionsUpdatedAt:serverTimestamp()},{merge:true});
-    const verify=await getDocFromServer(doc(db,'users',uid));
-    const saved=(verify.exists()&&verify.data().pagePermissions)||{};
-    let savedCount=0;
-    PAGE_PERMISSIONS.forEach(([page])=>PAGE_ACTIONS.forEach(([action])=>{if(saved[page]?.[action]===true)savedCount++;}));
-    status(`Save সম্পন্ন। Firebase server-এ Solar Permission যাচাই: ${savedCount}/12\n${savedCount===12?'সব ১২টি Permission পাওয়া গেছে।': 'যে টিকগুলো দিয়েছো, সেগুলো Firebase-এ লেখা হয়েছে কি না আবার পরীক্ষা করো।'}`);
-  }catch(e){console.error(e);status('❌ Save failed: '+e.message);}
+ });
+ try{
+  const userRef=doc(db,'users',uid);
+  await setDoc(userRef,{buttonPermissions,cccPermissions,pagePermissions,
+   solarPagePermissions:pagePermissions,permissionsUpdatedAt:serverTimestamp()},{merge:true});
+  const verifySnap=await getDoc(userRef);
+  if(!verifySnap.exists())throw new Error('Save-এর পর user document পাওয়া যায়নি।');
+  const savedData=verifySnap.data()||{};
+  const savedPages=savedData.pagePermissions||savedData.solarPagePermissions||{};
+  let verified=0;
+  $$('input[data-page]').forEach(x=>{
+   const ok=savedPages[x.dataset.page]?.[x.dataset.action]===true;
+   x.checked=ok;if(ok)verified++;
+  });
+  status('✅ Firebase-এ Save এবং Read-back সফল। Solar permission: '+verified+'/'+$$('input[data-page]').length+' টি অনুমতি সংরক্ষিত।');
+ }catch(e){
+  console.error('Permission save error:',e);
+  status('❌ Save/Load ব্যর্থ: '+(e.code||'')+' '+(e.message||e)+
+   '\\nFirestore Rules-এ admin account-কে users collection-এর document read ও update/create অনুমতি দিতে হবে।');
+ }finally{btn.disabled=false;btn.textContent='💾 SAVE PERMISSIONS';}
 });
-$('reloadBtn').addEventListener('click',async()=>{try{status('Reloading...');await Promise.all([loadUsers(),loadCCCs()]);await loadSelected();}catch(e){status('Reload failed: '+e.message)}});
+$('reloadBtn').addEventListener('click',async()=>{try{status('Reloading...');await loadUsers();await loadCCCs();await loadSelected();}catch(e){console.error(e);status('Reload failed: '+(e.code||'')+' '+e.message)}});
 onAuthStateChanged(auth,async user=>{if(!user){location.href='index.html';return;}if((user.email||'').toLowerCase()!==ADMIN){alert('Admin only page');location.href='home.html';return;}try{renderButtons();renderPagePermissions();await Promise.all([loadUsers(),loadCCCs()]);status('Sub-user নির্বাচন করুন।');}catch(e){console.error(e);status('Data load failed: '+e.message+'\nFirestore Rules-এ Admin read permission পরীক্ষা করুন।');}});
 </script></body></html>
