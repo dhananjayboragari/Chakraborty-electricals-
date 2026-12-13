@@ -470,6 +470,14 @@ function renderGoodsList(){
   }));
 }
 async function loadGoodsMaster(){
+  // Sub-users must not read the Admin-only Goods Settings collection.
+  // They use the built-in material template; Admin loads the saved Goods Master from Firestore.
+  if(!isAdmin){
+    goodsMaster=DEFAULT.map((g,i)=>({...g,id:'local-default-'+i}));
+    renderGoodsOptions();
+    renderGoodsList();
+    return;
+  }
   const snap=await getDocs(collection(db,GOODS));
   if(snap.empty&&isAdmin){
     // First run only: migrate the existing built-in goods list to Firebase.
