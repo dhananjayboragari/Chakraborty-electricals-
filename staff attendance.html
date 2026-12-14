@@ -3339,7 +3339,15 @@ function applyAttendancePermissionsToUI(){
     const editMenu = [...document.querySelectorAll(".menu-item")].find(el => (el.getAttribute("onclick") || "").includes("'edit'"));
     if(editMenu) editMenu.style.display = (canEdit || currentUserIsAdmin) ? "" : "none";
 
-    // Employee management and I-card are outside this Attendance permission change.
+    // Employee management: Add permission controls new employee entry;
+    // Edit permission controls employee edit/status actions.
+    const employeeMenu = [...document.querySelectorAll(".menu-item")].find(el => (el.getAttribute("onclick") || "").includes("'employee'"));
+    if(employeeMenu) employeeMenu.style.display = (canAdd || canEdit || currentUserIsAdmin) ? "" : "none";
+
+    const addEmployeeButton = [...document.querySelectorAll("#employee button")].find(el => (el.getAttribute("onclick") || "").includes("addEmployee"));
+    if(addEmployeeButton) addEmployeeButton.style.display = (canAdd || canEdit || currentUserIsAdmin) ? "" : "none";
+
+    renderEmployees();
 }
 
 /* =========================
@@ -3402,6 +3410,10 @@ function showSection(id,element){
         const viewOnlySections = ["attendanceDashboard","downloads","monthlyReport","staffMonthlyReport"];
         if(viewOnlySections.includes(id) && !hasAttendancePermission("view")){
             showAlert("Attendance View Permission নেই।", "error", "Access Denied");
+            return;
+        }
+        if(id === "employee" && !hasAttendancePermission("add") && !hasAttendancePermission("edit")){
+            showAlert("Employee Add/Edit Permission নেই।", "error", "Access Denied");
             return;
         }
         if(id === "daily" && !hasAttendancePermission("add") && !hasAttendancePermission("view")){
@@ -3596,11 +3608,18 @@ function closeSidebar(){
   
   async function addEmployee(){
 
-    // =========================
-    // EDIT MODE
-    // =========================
+    // Add and Edit permissions are checked separately.
     if(editingEmployeeId){
+        if(!hasAttendancePermission("edit")){
+            showAlert("Employee Edit Permission নেই।", "error", "Access Denied");
+            return;
+        }
         await updateEmployee(editingEmployeeId);
+        return;
+    }
+
+    if(!hasAttendancePermission("add")){
+        showAlert("Employee Add Permission নেই।", "error", "Access Denied");
         return;
     }
 
@@ -3786,6 +3805,11 @@ function closeSidebar(){
 
   async function updateEmployee(id){
 
+    if(!hasAttendancePermission("edit")){
+        showAlert("Employee Edit Permission নেই।", "error", "Access Denied");
+        return;
+    }
+
     const employee =
         employees.find(e => e.id === id);
 
@@ -3948,7 +3972,7 @@ function clearEmployeeForm(){
     document.getElementById("empAddress").value="";
   document.getElementById("empDOB").value="";
 
-  editingEmployeeId = null;
+  if(id !== "employee") editingEmployeeId = null;
 
 }
 
@@ -4039,7 +4063,7 @@ function renderEmployees(){
 
         <td>
 
-        <button
+        ${hasAttendancePermission("edit") ? `<button
 class="btn ${e.status==="Active" ? "btn-warning" : "btn-success"}"
 style="padding:7px 10px"
 onclick="toggleEmployeeStatus('${e.id}')">
@@ -4055,8 +4079,9 @@ ${e.status==="Active" ? "Deactivate" : "Activate"}
 
     Edit
 
-</button>
+</button>` : ""}
 
+${(!hasAttendancePermission("edit") && !currentUserIsAdmin) ? `<span class="badge badge-absent">View Only</span>` : ""}
 ${currentUserIsAdmin ? `<button
 class="btn btn-danger"
 style="padding:7px 10px;margin-left:5px"
@@ -4078,6 +4103,11 @@ Delete
 
 
   function editEmployee(id){
+
+    if(!hasAttendancePermission("edit")){
+        showAlert("Employee Edit Permission নেই।", "error", "Access Denied");
+        return;
+    }
 
     const employee = employees.find(
         e => e.id === id
@@ -4133,6 +4163,11 @@ Delete
 }
 
   async function toggleEmployeeStatus(id){
+
+    if(!hasAttendancePermission("edit")){
+        showAlert("Employee Edit Permission নেই।", "error", "Access Denied");
+        return;
+    }
 
     const employee =
         employees.find(e => e.id === id);
@@ -4434,7 +4469,6 @@ function getAttendance(employee,date){
 
 function renderDailyAttendance(){
     loadDailyWorkDetails();
-
     const date = document.getElementById("dailyDate").value;
     const body = document.getElementById("dailyTable");
     body.innerHTML = "";
@@ -4446,14 +4480,24 @@ function renderDailyAttendance(){
     }
 
     const canAdd = hasAttendancePermission("add");
+    const canEdit = hasAttendancePermission("edit");
     activeEmployees.forEach((e,i)=>{
         const a = getAttendance(e,date);
-        const locked = !!(a && (a.locked === true || !currentUserIsAdmin));
-        const status = a ? (a.status || "Absent") : "Absent";
-        const inTime = a ? (a.inTime || "") : "";
-        const outTime = a ? (a.outTime || "") : "";
-        const remarks = a ? (a.remarks || "") : "";
         const key = e.id.replace(/[^a-zA-Z0-9_-]/g,"_");
+        const locks = a && a.fieldLocks && typeof a.fieldLocks === "object" ? a.fieldLocks : null;
+        const legacyLocked = !!a && !locks;
+        const values = {
+            status: a ? (a.status || "") : "",
+            inTime: a ? (a.inTime || "") : "",
+            outTime: a ? (a.outTime || "") : "",
+            remarks: a ? (a.remarks || "") : ""
+        };
+        const isLocked = field => locks ? locks[field] === true : legacyLocked;
+        const canUse = field => canEdit || (canAdd && !isLocked(field));
+        const fieldControl = (field) => canUse(field) ? "" : "disabled";
+        const fieldState = field => isLocked(field) && !canEdit
+            ? `<small style="display:block;color:#16a34a;font-weight:600">🔒 Locked</small>`
+            : (values[field] ? `<small style="display:block;color:#64748b">Unlocked</small>` : "");
 
         body.innerHTML += `
         <tr>
@@ -4461,114 +4505,124 @@ function renderDailyAttendance(){
             <td>${e.id}</td>
             <td><b>${e.name}</b></td>
             <td>
-                <select id="att_status_${key}" ${(!canAdd || a) ? "disabled" : ""}>
-                    <option value="Present" ${status==="Present"?"selected":""}>Present</option>
-                    <option value="Absent" ${status==="Absent"?"selected":""}>Absent</option>
-                    <option value="Leave" ${status==="Leave"?"selected":""}>Leave</option>
-                </select>
+                <select id="att_status_${key}" ${fieldControl("status")} onchange="saveAttendanceField('${e.id}','${date}','${key}','status',this.value)">
+                    <option value="">Select Status</option>
+                    <option value="Present" ${values.status==="Present"?"selected":""}>Present</option>
+                    <option value="Absent" ${values.status==="Absent"?"selected":""}>Absent</option>
+                    <option value="Leave" ${values.status==="Leave"?"selected":""}>Leave</option>
+                </select>${fieldState("status")}
             </td>
-            <td><input id="att_in_${key}" type="time" value="${inTime}" ${(!canAdd || a)?"disabled":""}></td>
-            <td><input id="att_out_${key}" type="time" value="${outTime}" ${(!canAdd || a)?"disabled":""}></td>
-            <td><b>${calculateHours(inTime,outTime)}</b></td>
-            <td><input id="att_remarks_${key}" type="text" value="${remarks}" placeholder="Remarks" ${(!canAdd || a)?"disabled":""}></td>
-            <td>
-                ${a ? `<span class="badge badge-present" style="background:#e5e7eb;color:#374151;">🔒 Locked</span>` :
-                    (canAdd ? `<button class="btn btn-success" style="padding:7px 10px" onclick="submitAttendanceRow('${e.id}','${date}','${key}')">Save</button>` : `<span class="badge badge-absent">No Add Access</span>`)}
-            </td>
+            <td><input id="att_in_${key}" type="time" value="${values.inTime}" ${fieldControl("inTime")} onchange="saveAttendanceField('${e.id}','${date}','${key}','inTime',this.value)">${fieldState("inTime")}</td>
+            <td><input id="att_out_${key}" type="time" value="${values.outTime}" ${fieldControl("outTime")} onchange="saveAttendanceField('${e.id}','${date}','${key}','outTime',this.value)">${fieldState("outTime")}</td>
+            <td><b>${calculateHours(values.inTime,values.outTime)}</b></td>
+            <td><input id="att_remarks_${key}" type="text" value="${values.remarks}" placeholder="Remarks" ${fieldControl("remarks")} onblur="saveAttendanceField('${e.id}','${date}','${key}','remarks',this.value.trim())">${fieldState("remarks")}</td>
+            <td><span id="att_state_${key}" style="font-size:12px;color:#64748b">${a ? "Field-wise Save / Lock" : (canAdd ? "প্রতিটি Field আলাদা Save হবে" : "No Add Access")}</span></td>
         </tr>`;
     });
 }
 
-  /* =========================
+/* =========================
    ATTENDANCE SAVE TOAST
 ========================= */
 
 let attendanceToastTimer;
-
 function showAttendanceSaved(status){
-
-    const toast =
-        document.getElementById("attendanceToast");
-
-    const text =
-        document.getElementById("attendanceToastText");
-
+    const toast = document.getElementById("attendanceToast");
+    const text = document.getElementById("attendanceToastText");
     if(!toast || !text) return;
-
-    text.innerText =
-        status + " — Saved successfully";
-
+    text.innerText = status + " — Saved & Locked";
     toast.classList.add("show");
-
     clearTimeout(attendanceToastTimer);
-
-    attendanceToastTimer =
-        setTimeout(function(){
-
-            toast.classList.remove("show");
-
-        }, 2500);
+    attendanceToastTimer = setTimeout(()=>toast.classList.remove("show"),2500);
 }
-  
 
-  // One-time submission: a Sub-user can CREATE a staff/date record once.
-async function submitAttendanceRow(employeeId,date,key){
-    if(!hasAttendancePermission("add")){
-        showAlert("Attendance Add Permission নেই।", "error", "Access Denied");
+// Each field is saved and locked independently. Edit permission can change a locked field.
+async function saveAttendanceField(employeeId,date,key,field,value){
+    const allowedFields = ["status","inTime","outTime","remarks"];
+    if(!allowedFields.includes(field)) return;
+
+    const canAdd = hasAttendancePermission("add");
+    const canEdit = hasAttendancePermission("edit");
+    if(!canAdd && !canEdit){
+        showAlert("Attendance Add/Edit Permission নেই।","error","Access Denied");
+        renderDailyAttendance();
         return;
     }
-    if(currentUserIsAdmin === false && !hasAttendancePermission("add")) return;
+    if(field === "status" && !["Present","Absent","Leave"].includes(value)) return;
 
     const docId = employeeId.replace(/\//g,"_") + "_" + date;
     const ref = db.collection("attendance").doc(docId);
+    const user = auth.currentUser;
+    const control = document.getElementById("att_" + (field === "inTime" ? "in" : field === "outTime" ? "out" : field) + "_" + key);
+    const state = document.getElementById("att_state_"+key);
+    if(control) control.disabled = true;
+    if(state) state.innerText = "Saving...";
+
     try{
-        const existing = await ref.get();
-        if(existing.exists){
-            showAlert("এই Staff-এর Attendance আগে Save হয়েছে। এটি Lock করা আছে। Edit করতে Admin Login প্রয়োজন।", "warning", "Attendance Locked");
-            await loadData();
-            return;
-        }
+        await db.runTransaction(async transaction=>{
+            const snap = await transaction.get(ref);
+            if(!snap.exists){
+                if(!canAdd) throw new Error("নতুন Attendance তৈরি করতে Add Permission প্রয়োজন।");
+                const fieldLocks = {status:false,inTime:false,outTime:false,remarks:false};
+                fieldLocks[field] = true;
+                const record = {
+                    employeeId: employeeId,
+                    date: date,
+                    status: "",
+                    inTime: "",
+                    outTime: "",
+                    remarks: "",
+                    fieldLocks: fieldLocks,
+                    locked: true,
+                    createdBy: user ? user.uid : "",
+                    createdByEmail: user ? (user.email || "") : "",
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                record[field] = value;
+                transaction.set(ref,record);
+            }else{
+                const data = snap.data();
+                const fieldLocks = data.fieldLocks || null;
+                const locked = fieldLocks ? fieldLocks[field] === true : true;
+                if(locked && !canEdit) throw new Error("এই Field Lock করা আছে। পরিবর্তন করতে Edit Permission প্রয়োজন।");
+                if(!locked && !canAdd && !canEdit) throw new Error("Add Permission প্রয়োজন।");
+                const update = {
+                    [field]: value,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedBy: user ? user.uid : ""
+                };
+                if(!locked){
+                    const nextLocks = fieldLocks || {status:false,inTime:false,outTime:false,remarks:false};
+                    nextLocks[field] = true;
+                    update.fieldLocks = nextLocks;
+                    update.locked = true;
+                }
+                transaction.update(ref,update);
+            }
+        });
 
-        const status = document.getElementById("att_status_"+key).value;
-        const inTime = document.getElementById("att_in_"+key).value;
-        const outTime = document.getElementById("att_out_"+key).value;
-        const remarks = document.getElementById("att_remarks_"+key).value.trim();
-        const user = auth.currentUser;
-
-        const record = {
-            employeeId: employeeId,
-            date: date,
-            status: status,
-            inTime: inTime,
-            outTime: outTime,
-            remarks: remarks,
-            locked: true,
-            createdBy: user ? user.uid : "",
-            createdByEmail: user ? (user.email || "") : "",
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            lockedAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
-
-        // set() is safe here because Firestore Rules reject overwriting an existing locked record.
-        await ref.set(record);
-        attendance = attendance.filter(a => !(a.employeeId === employeeId && a.date === date));
-        attendance.push({...record, createdAt:new Date(), lockedAt:new Date()});
-        showAttendanceSaved(status);
-        showAlert("Attendance সফলভাবে Save হয়েছে। এই Staff-এর আজকের Attendance Lock করা হয়েছে।", "success", "Attendance Locked");
+        const saved = await ref.get();
+        const savedData = saved.data();
+        attendance = attendance.filter(a=>!(a.employeeId===employeeId && a.date===date));
+        attendance.push({id:docId,...savedData});
+        showAttendanceSaved(field);
+        showAlert(`${field === "status" ? "Status" : field === "inTime" ? "In Time" : field === "outTime" ? "Out Time" : "Remarks"} সফলভাবে Save ও Lock হয়েছে।`,"success","Field Saved");
         renderDailyAttendance();
         renderEditAttendance();
         updateHomeStats();
         updateDashboard();
     }catch(error){
-        console.error("Attendance Submit Error:",error);
-        showAlert("Attendance Save করা যায়নি।\n\n"+error.message,"error","Save Failed");
+        console.error("Attendance Field Save Error:",error);
+        showAlert("Attendance Field Save করা যায়নি।\n\n"+error.message,"error","Save Failed");
+        renderDailyAttendance();
     }
 }
 
-// Only an authenticated Admin can change an already submitted/locked record.
+// Users with Attendance Edit permission can change an already submitted/locked record.
 async function saveAttendance(employeeId,date,field,value){
-    if(!currentUserIsAdmin){
-        showAlert("এই Attendance Lock করা আছে। পরিবর্তন করতে Admin Account দিয়ে Login করুন।", "warning", "Admin Login Required");
+    if(!hasAttendancePermission("edit")){
+        showAlert("Attendance Edit Permission নেই।", "warning", "Edit Permission Required");
         renderEditAttendance();
         return;
     }
@@ -4590,7 +4644,7 @@ async function saveAttendance(employeeId,date,field,value){
         updateHomeStats();
         updateDashboard();
     }catch(error){
-        console.error("Admin Attendance Update Error:",error);
+        console.error("Attendance Update Error:",error);
         showAlert("Attendance Update করা যায়নি।\n\n"+error.message,"error","Update Failed");
         renderEditAttendance();
     }
@@ -4616,8 +4670,8 @@ function renderEditAttendance(){
     records.forEach((a,i)=>{
         const employee = employees.find(e=>e.id===a.employeeId);
         const name = employee ? employee.name : a.employeeId;
-        const adminCanEdit = currentUserIsAdmin;
-        const lockLabel = adminCanEdit ? `<span class="badge badge-present">Admin Edit</span>` : `<span class="badge" style="background:#fff3d9;color:#9a6700;">🔒 Locked — Admin Login Required</span>`;
+        const adminCanEdit = hasAttendancePermission("edit");
+        const lockLabel = adminCanEdit ? `<span class="badge badge-present">Edit Permission</span>` : `<span class="badge" style="background:#fff3d9;color:#9a6700;">🔒 Locked — Edit Permission Required</span>`;
         body.innerHTML += `
         <tr>
             <td>${i+1}</td>
