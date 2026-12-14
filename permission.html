@@ -22,12 +22,34 @@ const firebaseConfig={apiKey:'AIzaSyBzsxNsxx3RwN94Sxxz_dXRQwMbll6Cg10',authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const ADMIN='dhananjayboragari@gmail.com';
 const BUTTONS=[['submitReport','Submit Report'],['viewReports','View All Reports'],['staffAttendance','Staff Attendance'],['solarProject','Solar Project']];
-const PAGE_PERMISSIONS=[['solar_consumer_payment','Consumer Payment'],['solar_material_estimate','Material Estimate'],['solar_invoice','Solar Invoice']];
+const PAGE_PERMISSIONS=[
+ ['solar_consumer_payment','Consumer Payment'],
+ ['solar_material_estimate','Material Estimate'],
+ ['solar_invoice','Solar Invoice'],
+ ['attendance','Staff Attendance']
+];
 const PAGE_ACTIONS=[['view','View'],['add','Add'],['edit','Edit'],['delete','Delete']];
+const PAGE_ACTIONS_BY_PAGE={
+ attendance:[['view','View'],['add','Add'],['edit','Edit']]
+};
+function actionsForPage(page){
+ return PAGE_ACTIONS_BY_PAGE[page]||PAGE_ACTIONS;
+}
 const $=id=>document.getElementById(id);let users=[],cccs=[];
 function status(t){$('status').textContent=t}
 function renderButtons(){ $('buttonList').innerHTML=BUTTONS.map(([key,label])=>`<label class="item"><input type="checkbox" data-button="${key}"><span>${label}</span></label>`).join(''); }
-function renderPagePermissions(){const head='<div class="perm-row head"><div>Page</div>'+PAGE_ACTIONS.map(([,label])=>`<div class="perm-cell">${label}</div>`).join('')+'</div>';const rows=PAGE_PERMISSIONS.map(([key,label])=>`<div class="perm-row"><div class="perm-name">${label}</div>`+PAGE_ACTIONS.map(([action])=>`<label class="perm-cell"><input type="checkbox" data-page="${key}" data-action="${action}" aria-label="${label} ${action}"></label>`).join('')+'</div>').join('');$('pagePermissionList').innerHTML=head+rows;}
+function renderPagePermissions(){
+ const head='<div class="perm-row head"><div>Page</div>'+PAGE_ACTIONS.map(([,label])=>`<div class="perm-cell">${label}</div>`).join('')+'</div>';
+ const rows=PAGE_PERMISSIONS.map(([key,label])=>{
+  const allowed=actionsForPage(key).map(([action])=>action);
+  const cells=PAGE_ACTIONS.map(([action])=>{
+   if(!allowed.includes(action))return '<div class="perm-cell"><span class="small">—</span></div>';
+   return `<label class="perm-cell"><input type="checkbox" data-page="${key}" data-action="${action}" aria-label="${label} ${action}"></label>`;
+  }).join('');
+  return `<div class="perm-row"><div class="perm-name">${label}</div>${cells}</div>`;
+ }).join('');
+ $('pagePermissionList').innerHTML=head+rows;
+}
 function renderCCCs(){ $('cccList').innerHTML=cccs.length?cccs.map(c=>`<label class="item"><input type="checkbox" data-ccc="${c.id}"><span>${escapeHtml(c.name||c.code||c.id)}${c.code?' · '+escapeHtml(c.code):''}</span></label>`).join(''):'<span class="muted">কোনো CCC পাওয়া যায়নি।</span>';updateCount(); }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function updateCount(){ $('cccCount').textContent=$$('input[data-ccc]:checked').length+' selected'; }
@@ -92,7 +114,7 @@ $('saveBtn').addEventListener('click',async()=>{
   updates['buttonPermissions.'+key]=input?.checked ? true : deleteField();
  });
  PAGE_PERMISSIONS.forEach(([page])=>{
-  PAGE_ACTIONS.forEach(([action])=>{
+  actionsForPage(page).forEach(([action])=>{
    const input=document.querySelector(`input[data-page="${page}"][data-action="${action}"]`);
    const value=input?.checked ? true : deleteField();
    updates['pagePermissions.'+page+'.'+action]=value;
