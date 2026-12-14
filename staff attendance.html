@@ -1875,6 +1875,7 @@ auth.onAuthStateChanged(async function(user){
                     <div class="full">
 
                         <button
+                            id="saveEmployeeBtn"
                             class="btn btn-primary"
                             onclick="addEmployee()">
 
@@ -3344,10 +3345,21 @@ function applyAttendancePermissionsToUI(){
     const employeeMenu = [...document.querySelectorAll(".menu-item")].find(el => (el.getAttribute("onclick") || "").includes("'employee'"));
     if(employeeMenu) employeeMenu.style.display = (canAdd || canEdit || currentUserIsAdmin) ? "" : "none";
 
-    const addEmployeeButton = [...document.querySelectorAll("#employee button")].find(el => (el.getAttribute("onclick") || "").includes("addEmployee"));
-    if(addEmployeeButton) addEmployeeButton.style.display = (canAdd || canEdit || currentUserIsAdmin) ? "" : "none";
+    applyEmployeeFormPermissionsToUI();
 
     renderEmployees();
+}
+
+
+function applyEmployeeFormPermissionsToUI(){
+    const button = document.getElementById("saveEmployeeBtn");
+    if(!button) return;
+    const editing = !!editingEmployeeId;
+    const allowed = editing
+        ? (hasAttendancePermission("edit") || currentUserIsAdmin)
+        : (hasAttendancePermission("add") || currentUserIsAdmin);
+    button.style.display = allowed ? "" : "none";
+    button.textContent = editing ? "Update Employee" : "+ Save Employee";
 }
 
 /* =========================
@@ -3972,7 +3984,8 @@ function clearEmployeeForm(){
     document.getElementById("empAddress").value="";
   document.getElementById("empDOB").value="";
 
-  if(id !== "employee") editingEmployeeId = null;
+  editingEmployeeId = null;
+  applyEmployeeFormPermissionsToUI();
 
 }
 
@@ -4158,6 +4171,7 @@ Delete
 
     // Open Employee section
     editingEmployeeId = employee.id;
+    applyEmployeeFormPermissionsToUI();
     showSection("employee");
 
 }
