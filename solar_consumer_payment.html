@@ -3456,7 +3456,12 @@ async () => {
 
     const paymentEntries = collectPaymentEntries();
     const type = getPaymentType() || "Cash";
-    const hasBankLoan = paymentEntries.some(p=>p.modeType==="Bank Loan");
+
+    // Bank Loan details must be saved whenever any payment row is set to
+    // Bank Loan, even if that row's amount/date has not yet been entered.
+    const hasBankLoan = [...document.querySelectorAll(
+        "#paymentEntriesList .payment-mode-select"
+    )].some(select => select.value === "Bank Loan");
 
     const data = {
 
@@ -3692,14 +3697,14 @@ function(id){
         c.totalEstimate || "";
 
 
-    const oldType = c.paymentType || "Cash";
-    if(oldType === "Bank Loan"){
-        $("bankName").value = c.loan?.bankName || "";
-        $("loanAmount").value = c.loan?.loanAmount || "";
-        $("loanAppliedDate").value = c.loan?.loanAppliedDate || "";
-        $("loanSanctionDate").value = c.loan?.loanSanctionDate || "";
-        $("loanReference").value = c.loan?.loanReference || "";
-    }
+    // Loan information belongs to the consumer record, not to the
+    // single paymentType label (which may be "Mixed Payment").
+    $("bankName").value = c.loan?.bankName || "";
+    $("loanAmount").value = c.loan?.loanAmount ?? "";
+    $("loanAppliedDate").value = c.loan?.loanAppliedDate || "";
+    $("loanSanctionDate").value = c.loan?.loanSanctionDate || "";
+    $("loanReference").value = c.loan?.loanReference || "";
+
     renderPaymentEntries(getPaymentEntries(c));
 
 
