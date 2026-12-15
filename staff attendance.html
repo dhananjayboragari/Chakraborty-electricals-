@@ -4565,11 +4565,11 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
     if(!skipWorkDetailsLoad && dailyWorkLockLoadedDate !== date){
         loadDailyWorkDetails();
     }
-    // Restore final-lock state from both the daily work document and
-    // the already-loaded Attendance records. This keeps locks visible
-    // after a page refresh / previously saved data load.
-    const dateFinalized = finalizedAttendanceDate === date
-        || attendance.some(record => record.date === date && record.finalized === true);
+    const dateFinalized = finalizedAttendanceDate === date;
+    // If saved Attendance records already exist for this date, lock every
+    // staff row for users without Edit permission when the date is loaded.
+    // Admin / Edit users retain the existing ability to edit.
+    const dateHasExistingAttendance = attendance.some(a => a.date === date);
     const body = document.getElementById("dailyTable");
     body.innerHTML = "";
 
@@ -4593,7 +4593,7 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
             remarks: a ? (a.remarks || "") : ""
         };
         const isLocked = field => dateFinalized
-            || (a && a.finalized === true)
+            || (dateHasExistingAttendance && !canEdit)
             || (locks ? locks[field] === true : legacyLocked);
         const canUse = field => canEdit || (canAdd && !isLocked(field));
         const fieldControl = (field) => canUse(field) ? "" : "disabled";
