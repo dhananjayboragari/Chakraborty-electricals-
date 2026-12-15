@@ -4565,7 +4565,11 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
     if(!skipWorkDetailsLoad && dailyWorkLockLoadedDate !== date){
         loadDailyWorkDetails();
     }
-    const dateFinalized = finalizedAttendanceDate === date;
+    // Restore final-lock state from both the daily work document and
+    // the already-loaded Attendance records. This keeps locks visible
+    // after a page refresh / previously saved data load.
+    const dateFinalized = finalizedAttendanceDate === date
+        || attendance.some(record => record.date === date && record.finalized === true);
     const body = document.getElementById("dailyTable");
     body.innerHTML = "";
 
@@ -4588,7 +4592,9 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
             outTime: a ? (a.outTime || "") : "",
             remarks: a ? (a.remarks || "") : ""
         };
-        const isLocked = field => dateFinalized || (locks ? locks[field] === true : legacyLocked);
+        const isLocked = field => dateFinalized
+            || (a && a.finalized === true)
+            || (locks ? locks[field] === true : legacyLocked);
         const canUse = field => canEdit || (canAdd && !isLocked(field));
         const fieldControl = (field) => canUse(field) ? "" : "disabled";
         // Always show the lock marker after final submission; Edit/Admin may still edit.
