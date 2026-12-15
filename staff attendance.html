@@ -4366,31 +4366,27 @@ async function saveDailyWorkDetails(silent = false){
 
     try{
 
-        await db
-            .collection("dailyWorkDetails")
-            .doc(date)
-            .set({
-
-                date: date,
-
-                details: details,
-
-                updatedAt:
-                    firebase.firestore.FieldValue.serverTimestamp()
-
-            });
-
+        const workRef = db.collection("dailyWorkDetails").doc(date);
+        const workSnap = await workRef.get();
+        if(workSnap.exists && workSnap.data().locked === true && !hasAttendancePermission("edit") && !currentUserIsAdmin){
+            throw new Error("এই দিনের Work Details Lock করা আছে। পরিবর্তন করতে Edit Permission প্রয়োজন।");
+        }
+        await workRef.set({
+            date: date,
+            details: details,
+            locked: workSnap.exists ? (workSnap.data().locked === true) : false,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedBy: auth.currentUser ? auth.currentUser.uid : ""
+        }, {merge:true});
 
         document.getElementById("workSaveStatus")
             .innerText =
             "✓ Successfully Saved";
 
 
-        if(!silent) showAlert(
-    "আজকের কাজের বিবরণ সফলভাবে Save হয়েছে",
-    "success",
-    "Work Details Saved"
-);
+        if(!silent){
+            await finalizeDailyAttendanceAndWork(date);
+        }
 
 
     }
@@ -4414,6 +4410,69 @@ async function saveDailyWorkDetails(silent = false){
 
 }
 
+
+/* =========================
+   FINAL SAVE: LOCK ALL DAILY ATTENDANCE + WORK DETAILS
+========================= */
+async function finalizeDailyAttendanceAndWork(date){
+    if(!date) return;
+    if(!currentUserIsAdmin && !hasAttendancePermission("add") && !hasAttendancePermission("edit")){
+        showAlert("Final Save করার Permission নেই।", "error", "Access Denied");
+        return;
+    }
+    try{
+        const snap = await db.collection("attendance").where("date", "==", date).get();
+        let batch = db.batch();
+        let count = 0;
+        for(const doc of snap.docs){
+            const data = doc.data() || {};
+            const oldLocks = data.fieldLocks || {};
+            const allLocked = oldLocks.status === true && oldLocks.inTime === true && oldLocks.outTime === true && oldLocks.remarks === true && data.locked === true;
+            if(allLocked) continue;
+            batch.update(doc.ref, {
+                fieldLocks: {status:true, inTime:true, outTime:true, remarks:true},
+                locked: true,
+                finalized: true,
+                finalizedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                finalizedBy: auth.currentUser ? auth.currentUser.uid : "",
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedBy: auth.currentUser ? auth.currentUser.uid : ""
+            });
+            count++;
+            if(count % 450 === 0){ await batch.commit(); batch = db.batch(); }
+        }
+        const workRef = db.collection("dailyWorkDetails").doc(date);
+        batch.set(workRef, {
+            date: date,
+            locked: true,
+            finalized: true,
+            finalizedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            finalizedBy: auth.currentUser ? auth.currentUser.uid : "",
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedBy: auth.currentUser ? auth.currentUser.uid : ""
+        }, {merge:true});
+        await batch.commit();
+
+        const workArea = document.getElementById("dailyWorkDetails");
+        if(workArea) workArea.disabled = !hasAttendancePermission("edit") && !currentUserIsAdmin;
+        const status = document.getElementById("workSaveStatus");
+        if(status) status.innerText = "✓ Saved — পুরো দিনের Attendance ও Work Details Lock হয়েছে";
+        attendance = attendance.map(a => a.date === date ? {
+            ...a,
+            fieldLocks: {status:true, inTime:true, outTime:true, remarks:true},
+            locked: true,
+            finalized: true
+        } : a);
+        renderDailyAttendance();
+        renderEditAttendance();
+        updateHomeStats();
+        updateDashboard();
+        showAlert("আজকের সব Attendance এবং Work Details সফলভাবে Lock হয়েছে।", "success", "Final Save Complete");
+    }catch(error){
+        console.error("Final Attendance Lock Error:", error);
+        showAlert("সব তথ্য Lock করা যায়নি। Firestore Rules-এ Final Lock Permission যোগ করতে হবে।\n\n" + error.message, "error", "Final Lock Failed");
+    }
+}
 
 /* =========================
    LOAD DAILY WORK DETAILS
@@ -4450,15 +4509,16 @@ async function loadDailyWorkDetails(){
             .get();
 
 
+        textarea.disabled = false;
         if(doc.exists){
 
             const data = doc.data();
 
             textarea.value =
                 data.details || "";
+            textarea.disabled = data.locked === true && !hasAttendancePermission("edit") && !currentUserIsAdmin;
 
-            status.innerText =
-                "✓ Saved data loaded";
+            status.innerText = data.locked === true ? "✓ Final Saved & Locked" : "✓ Saved data loaded";
 
         }
 
