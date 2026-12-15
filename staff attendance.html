@@ -4453,6 +4453,8 @@ async function finalizeDailyAttendanceAndWork(date){
         }, {merge:true});
         await batch.commit();
 
+        dailyWorkLockLoadedDate = date;
+        finalizedAttendanceDate = date;
         const workArea = document.getElementById("dailyWorkDetails");
         if(workArea) workArea.disabled = !hasAttendancePermission("edit") && !currentUserIsAdmin;
         const status = document.getElementById("workSaveStatus");
@@ -4477,6 +4479,11 @@ async function finalizeDailyAttendanceAndWork(date){
 /* =========================
    LOAD DAILY WORK DETAILS
 ========================= */
+
+// Date-level final lock: applies to every active employee row,
+// including employees who do not yet have an attendance document.
+let dailyWorkLockLoadedDate = "";
+let finalizedAttendanceDate = "";
 
 async function loadDailyWorkDetails(){
 
@@ -4510,16 +4517,24 @@ async function loadDailyWorkDetails(){
 
 
         textarea.disabled = false;
+        let isFinalLocked = false;
         if(doc.exists){
 
             const data = doc.data();
 
             textarea.value =
                 data.details || "";
-            textarea.disabled = data.locked === true && !hasAttendancePermission("edit") && !currentUserIsAdmin;
+            isFinalLocked = data.locked === true;
+            textarea.disabled = isFinalLocked && !hasAttendancePermission("edit") && !currentUserIsAdmin;
 
-            status.innerText = data.locked === true ? "✓ Final Saved & Locked" : "✓ Saved data loaded";
+            status.innerText = isFinalLocked ? "✓ Final Saved & Locked" : "✓ Saved data loaded";
 
+        }
+        finalizedAttendanceDate = isFinalLocked ? date : "";
+        dailyWorkLockLoadedDate = date;
+        // Refresh all staff rows after the date-level lock status is loaded.
+        if(document.getElementById("dailyDate").value === date){
+            renderDailyAttendance(true);
         }
 
     }
@@ -4545,9 +4560,12 @@ function getAttendance(employee,date){
 }
 
 
-function renderDailyAttendance(){
-    loadDailyWorkDetails();
+function renderDailyAttendance(skipWorkDetailsLoad = false){
     const date = document.getElementById("dailyDate").value;
+    if(!skipWorkDetailsLoad && dailyWorkLockLoadedDate !== date){
+        loadDailyWorkDetails();
+    }
+    const dateFinalized = finalizedAttendanceDate === date;
     const body = document.getElementById("dailyTable");
     body.innerHTML = "";
 
@@ -4570,10 +4588,11 @@ function renderDailyAttendance(){
             outTime: a ? (a.outTime || "") : "",
             remarks: a ? (a.remarks || "") : ""
         };
-        const isLocked = field => locks ? locks[field] === true : legacyLocked;
+        const isLocked = field => dateFinalized || (locks ? locks[field] === true : legacyLocked);
         const canUse = field => canEdit || (canAdd && !isLocked(field));
         const fieldControl = (field) => canUse(field) ? "" : "disabled";
-        const fieldState = field => isLocked(field) && !canEdit
+        // Always show the lock marker after final submission; Edit/Admin may still edit.
+        const fieldState = field => isLocked(field)
             ? `<small style="display:block;color:#16a34a;font-weight:600">🔒 Locked</small>`
             : (values[field] ? `<small style="display:block;color:#64748b">Unlocked</small>` : "");
 
