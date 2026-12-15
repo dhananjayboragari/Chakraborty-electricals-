@@ -2007,7 +2007,6 @@ auth.onAuthStateChanged(async function(user){
                                 <th>Out Time</th>
                                 <th>Working Hours</th>
                                 <th>Remarks</th>
-                                <th>Save / Lock</th>
 
                             </tr>
 
@@ -2128,7 +2127,6 @@ auth.onAuthStateChanged(async function(user){
                                 <th>Out</th>
                                 <th>Hours</th>
                                 <th>Remarks</th>
-                                <th>Lock Status</th>
 
                             </tr>
 
@@ -4173,6 +4171,11 @@ Delete
     editingEmployeeId = employee.id;
     applyEmployeeFormPermissionsToUI();
     showSection("employee");
+    const employeeForm = document.getElementById("empId");
+    if(employeeForm){
+        employeeForm.scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(()=>employeeForm.focus(),350);
+    }
 
 }
 
@@ -4328,7 +4331,7 @@ loadStaffReportEmployees();
    DAILY WORK DETAILS
 ========================= */
 
-async function saveDailyWorkDetails(){
+async function saveDailyWorkDetails(silent = false){
 
     const date =
         document.getElementById("dailyDate").value;
@@ -4349,7 +4352,7 @@ async function saveDailyWorkDetails(){
 }
 
 
-    if(!details){
+    if(!details && !silent){
 
     showAlert(
         "আজকের কাজের বিবরণ লিখুন",
@@ -4383,7 +4386,7 @@ async function saveDailyWorkDetails(){
             "✓ Successfully Saved";
 
 
-        showAlert(
+        if(!silent) showAlert(
     "আজকের কাজের বিবরণ সফলভাবে Save হয়েছে",
     "success",
     "Work Details Saved"
@@ -4399,7 +4402,8 @@ async function saveDailyWorkDetails(){
         );
 
 
-        showAlert(
+        document.getElementById("workSaveStatus").innerText = "✕ Auto Save Failed";
+        if(!silent) showAlert(
     "Work Details save করতে সমস্যা হয়েছে!\n\n" +
     error.message,
     "error",
@@ -4489,7 +4493,7 @@ function renderDailyAttendance(){
 
     const activeEmployees = employees.filter(e => e.status === "Active");
     if(activeEmployees.length === 0){
-        body.innerHTML = `<tr><td colspan="10" class="empty">আগে Employee add করুন</td></tr>`;
+        body.innerHTML = `<tr><td colspan="8" class="empty">আগে Employee add করুন</td></tr>`;
         return;
     }
 
@@ -4530,7 +4534,6 @@ function renderDailyAttendance(){
             <td><input id="att_out_${key}" type="time" value="${values.outTime}" ${fieldControl("outTime")} onchange="saveAttendanceField('${e.id}','${date}','${key}','outTime',this.value)">${fieldState("outTime")}</td>
             <td><b>${calculateHours(values.inTime,values.outTime)}</b></td>
             <td><input id="att_remarks_${key}" type="text" value="${values.remarks}" placeholder="Remarks" ${fieldControl("remarks")} onblur="saveAttendanceField('${e.id}','${date}','${key}','remarks',this.value.trim())">${fieldState("remarks")}</td>
-            <td><span id="att_state_${key}" style="font-size:12px;color:#64748b">${a ? "Field-wise Save / Lock" : (canAdd ? "প্রতিটি Field আলাদা Save হবে" : "No Add Access")}</span></td>
         </tr>`;
     });
 }
@@ -4568,9 +4571,7 @@ async function saveAttendanceField(employeeId,date,key,field,value){
     const ref = db.collection("attendance").doc(docId);
     const user = auth.currentUser;
     const control = document.getElementById("att_" + (field === "inTime" ? "in" : field === "outTime" ? "out" : field) + "_" + key);
-    const state = document.getElementById("att_state_"+key);
     if(control) control.disabled = true;
-    if(state) state.innerText = "Saving...";
 
     try{
         await db.runTransaction(async transaction=>{
@@ -4620,8 +4621,6 @@ async function saveAttendanceField(employeeId,date,key,field,value){
         const savedData = saved.data();
         attendance = attendance.filter(a=>!(a.employeeId===employeeId && a.date===date));
         attendance.push({id:docId,...savedData});
-        showAttendanceSaved(field);
-        showAlert(`${field === "status" ? "Status" : field === "inTime" ? "In Time" : field === "outTime" ? "Out Time" : "Remarks"} সফলভাবে Save ও Lock হয়েছে।`,"success","Field Saved");
         renderDailyAttendance();
         renderEditAttendance();
         updateHomeStats();
@@ -4652,7 +4651,6 @@ async function saveAttendance(employeeId,date,field,value){
         });
         const item = attendance.find(a=>a.employeeId===employeeId && a.date===date);
         if(item) item[field] = value;
-        showAttendanceSaved(value);
         renderDailyAttendance();
         renderEditAttendance();
         updateHomeStats();
@@ -4685,7 +4683,6 @@ function renderEditAttendance(){
         const employee = employees.find(e=>e.id===a.employeeId);
         const name = employee ? employee.name : a.employeeId;
         const adminCanEdit = hasAttendancePermission("edit");
-        const lockLabel = adminCanEdit ? `<span class="badge badge-present">Edit Permission</span>` : `<span class="badge" style="background:#fff3d9;color:#9a6700;">🔒 Locked — Edit Permission Required</span>`;
         body.innerHTML += `
         <tr>
             <td>${i+1}</td>
@@ -4701,7 +4698,6 @@ function renderEditAttendance(){
             <td><input type="time" value="${a.outTime||""}" ${!adminCanEdit?"disabled":""} onchange="saveAttendance('${a.employeeId}','${a.date}','outTime',this.value)"></td>
             <td>${calculateHours(a.inTime,a.outTime)}</td>
             <td><input type="text" value="${a.remarks||""}" ${!adminCanEdit?"disabled":""} onchange="saveAttendance('${a.employeeId}','${a.date}','remarks',this.value)"></td>
-            <td>${lockLabel}</td>
         </tr>`;
     });
 }
@@ -4760,7 +4756,7 @@ async function loadEditWorkDetails(){
 }
 
 
-async function updateEditWorkDetails(){
+async function updateEditWorkDetails(silent = false){
 
     const date =
         document.getElementById("editDate").value;
@@ -4771,12 +4767,12 @@ async function updateEditWorkDetails(){
 
     if(!date){
 
-        alert("আগে Date select করুন");
+        if(!silent) alert("আগে Date select করুন");
 
         return;
     }
 
-    if(!details){
+    if(!details && !silent){
 
         alert("কাজের বিবরণ লিখুন");
 
@@ -4804,7 +4800,7 @@ async function updateEditWorkDetails(){
         ).innerText =
             "✓ Successfully Updated";
 
-        alert(
+        if(!silent) alert(
             "Work Details সফলভাবে Update হয়েছে"
         );
 
@@ -4816,7 +4812,8 @@ async function updateEditWorkDetails(){
             error
         );
 
-        alert(
+        document.getElementById("editWorkSaveStatus").innerText = "✕ Auto Save Failed";
+        if(!silent) alert(
             "Work Details update করতে সমস্যা হয়েছে!\n\n" +
             error.message
         );
@@ -4824,6 +4821,31 @@ async function updateEditWorkDetails(){
     }
 
 }
+
+
+/* =========================
+   WORK DETAILS AUTO SAVE
+   Manual Save buttons remain available.
+========================= */
+const workDetailsTimers = {};
+function scheduleWorkDetailsAutoSave(kind){
+    const isDaily = kind === "daily";
+    const textarea = document.getElementById(isDaily ? "dailyWorkDetails" : "editWorkDetails");
+    const status = document.getElementById(isDaily ? "workSaveStatus" : "editWorkSaveStatus");
+    if(!textarea) return;
+    clearTimeout(workDetailsTimers[kind]);
+    if(status) status.innerText = "Typing...";
+    workDetailsTimers[kind] = setTimeout(async ()=>{
+        const date = document.getElementById(isDaily ? "dailyDate" : "editDate").value;
+        if(!date) { if(status) status.innerText = "আগে Date select করুন"; return; }
+        if(status) status.innerText = "Saving...";
+        if(isDaily) await saveDailyWorkDetails(true);
+        else await updateEditWorkDetails(true);
+    }, 900);
+}
+
+document.getElementById("dailyWorkDetails")?.addEventListener("input", ()=>scheduleWorkDetailsAutoSave("daily"));
+document.getElementById("editWorkDetails")?.addEventListener("input", ()=>scheduleWorkDetailsAutoSave("edit"));
 
 /* =========================
    HOURS
