@@ -1986,7 +1986,7 @@ auth.onAuthStateChanged(async function(user){
                         type="date"
                         class="search"
                         id="dailyDate"
-                        onchange="renderDailyAttendance()">
+                        onchange="handleDailyDateChange()">
 
                 </div>
 
@@ -4435,6 +4435,27 @@ async function confirmSaveAttendanceAndWorkDetails(){
         return;
     }
 
+    // A Sub User can submit a date only once. Admin/Edit users may update it.
+    if(!currentUserIsAdmin && !hasAttendancePermission("edit")){
+        try{
+            const existingWork = await db.collection("dailyWorkDetails").doc(date).get();
+            const alreadyFinalized = existingWork.exists && existingWork.data().locked === true;
+            const existingAttendance = await db.collection("attendance").where("date", "==", date).limit(1).get();
+            if(alreadyFinalized || (!existingAttendance.empty && finalizedAttendanceDate === date)){
+                showAlert(
+                    "Attendance and Work Details Already Saved. To make any changes, please contact the Admin.",
+                    "warning",
+                    "Already Saved & Locked"
+                );
+                return;
+            }
+        }catch(checkError){
+            console.error("Check Existing Final Save Error:", checkError);
+            showAlert("Saved status check করা যায়নি। আবার চেষ্টা করুন।", "error", "Unable to Check");
+            return;
+        }
+    }
+
     // Save directly: no confirmation dialog, Cancel button, or Delete button.
     const workSaved = await saveDailyWorkDetails(false);
     if(workSaved){
@@ -4487,9 +4508,12 @@ async function finalizeDailyAttendanceAndWork(date){
         dailyWorkLockLoadedDate = date;
         finalizedAttendanceDate = date;
         const workArea = document.getElementById("dailyWorkDetails");
-        if(workArea) workArea.disabled = !hasAttendancePermission("edit") && !currentUserIsAdmin;
+        const workCanEdit = hasAttendancePermission("edit") || currentUserIsAdmin;
+        if(workArea) workArea.disabled = !workCanEdit;
         const status = document.getElementById("workSaveStatus");
-        if(status) status.innerText = "✓ Saved — পুরো দিনের Attendance ও Work Details Lock হয়েছে";
+        if(status) status.innerText = workCanEdit
+            ? "✓ Saved — Work Details Locked (Admin/Edit access)"
+            : "🔒 Work Details Saved & Locked";
         attendance = attendance.map(a => a.date === date ? {
             ...a,
             fieldLocks: {status:true, inTime:true, outTime:true, remarks:true},
@@ -4558,7 +4582,7 @@ async function loadDailyWorkDetails(){
             isFinalLocked = data.locked === true;
             textarea.disabled = isFinalLocked && !hasAttendancePermission("edit") && !currentUserIsAdmin;
 
-            status.innerText = isFinalLocked ? "✓ Final Saved & Locked" : "✓ Saved data loaded";
+            status.innerText = isFinalLocked ? "🔒 Work Details Saved & Locked" : "✓ Saved data loaded";
 
         }
         finalizedAttendanceDate = isFinalLocked ? date : "";
@@ -4590,6 +4614,33 @@ function getAttendance(employee,date){
 
 }
 
+
+// Check Firestore whenever a Sub User selects a date. If even one
+// attendance record already exists for that date, lock every Active Staff
+// row, including staff who do not have an attendance document of their own.
+async function handleDailyDateChange(){
+    const date = document.getElementById("dailyDate").value;
+    if(!date){
+        renderDailyAttendance();
+        return;
+    }
+    try{
+        const existing = await db.collection("attendance")
+            .where("date", "==", date)
+            .limit(1)
+            .get();
+        if(!existing.empty){
+            existingAttendanceDatesAtLoad.add(date);
+        }else{
+            existingAttendanceDatesAtLoad.delete(date);
+        }
+    }catch(error){
+        console.error("Selected Date Attendance Check Error:", error);
+        // Keep the already-loaded attendance snapshot as a safe fallback.
+    }
+    // Render only after the date-level existence check completes.
+    renderDailyAttendance();
+}
 
 function renderDailyAttendance(skipWorkDetailsLoad = false){
     const date = document.getElementById("dailyDate").value;
