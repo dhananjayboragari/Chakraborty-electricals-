@@ -2063,6 +2063,16 @@ auth.onAuthStateChanged(async function(user){
 
         </button>
 
+        <button
+            id="finalSubmitAttendanceBtn"
+            class="btn btn-danger"
+            style="margin-left:8px;"
+            onclick="confirmFinalAttendanceSubmit()">
+
+            🔒 Final Submit & Lock All
+
+        </button>
+
         <span
             id="workSaveStatus"
             style="
@@ -3268,9 +3278,9 @@ function showConfirm(
 
     cancelBtn.style.display = "inline-block";
 
-    okBtn.innerText = "Delete";
+    okBtn.innerText = title === "Final Submit Attendance" ? "Final Submit" : "Delete";
     okBtn.className =
-        "custom-alert-btn custom-alert-delete";
+        "custom-alert-btn " + (title === "Final Submit Attendance" ? "custom-alert-ok" : "custom-alert-delete");
 
     overlay.classList.add("show");
 
@@ -3325,6 +3335,8 @@ function applyAttendancePermissionsToUI(){
     const canView = hasAttendancePermission("view");
     const canAdd = hasAttendancePermission("add");
     const canEdit = hasAttendancePermission("edit");
+    const finalSubmitBtn = document.getElementById("finalSubmitAttendanceBtn");
+    if(finalSubmitBtn) finalSubmitBtn.style.display = (canAdd || canEdit || currentUserIsAdmin) ? "" : "none";
 
     // View permission controls report/navigation visibility.
     ["attendanceDashboard","downloads","monthlyReport","staffMonthlyReport"].forEach(id=>{
@@ -4384,9 +4396,8 @@ async function saveDailyWorkDetails(silent = false){
             "✓ Successfully Saved";
 
 
-        if(!silent){
-            await finalizeDailyAttendanceAndWork(date);
-        }
+        // Normal Save / Update stores Work Details only.
+        // All attendance fields are locked together only by Final Submit.
 
 
     }
@@ -4410,6 +4421,24 @@ async function saveDailyWorkDetails(silent = false){
 
 }
 
+
+/* =========================
+   FINAL SUBMIT CONFIRMATION
+========================= */
+function confirmFinalAttendanceSubmit(){
+    const date = document.getElementById("dailyDate").value;
+    if(!date){
+        showAlert("আগে Date select করুন।","warning","Date Required");
+        return;
+    }
+    showConfirm(
+        "এই তারিখের সব Staff Attendance-এর Status, In Time, Out Time ও Remarks একসাথে Lock হবে। এরপর Add Permission দিয়ে আর পরিবর্তন করা যাবে না। আপনি কি Final Submit করতে চান?",
+        async function(){
+            await finalizeDailyAttendanceAndWork(date);
+        },
+        "Final Submit Attendance"
+    );
+}
 
 /* =========================
    FINAL SAVE: LOCK ALL DAILY ATTENDANCE + WORK DETAILS
@@ -4566,10 +4595,6 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
         loadDailyWorkDetails();
     }
     const dateFinalized = finalizedAttendanceDate === date;
-    // If saved Attendance records already exist for this date, lock every
-    // staff row for users without Edit permission when the date is loaded.
-    // Admin / Edit users retain the existing ability to edit.
-    const dateHasExistingAttendance = attendance.some(a => a.date === date);
     const body = document.getElementById("dailyTable");
     body.innerHTML = "";
 
@@ -4592,8 +4617,9 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
             outTime: a ? (a.outTime || "") : "",
             remarks: a ? (a.remarks || "") : ""
         };
+        // Lock only the individual field that was saved.
+        // The whole day becomes locked only after explicit Final Submit.
         const isLocked = field => dateFinalized
-            || (dateHasExistingAttendance && !canEdit)
             || (locks ? locks[field] === true : legacyLocked);
         const canUse = field => canEdit || (canAdd && !isLocked(field));
         const fieldControl = (field) => canUse(field) ? "" : "disabled";
@@ -4660,6 +4686,11 @@ async function saveAttendanceField(employeeId,date,key,field,value){
 
     try{
         await db.runTransaction(async transaction=>{
+            const workRef = db.collection("dailyWorkDetails").doc(date);
+            const workSnap = await transaction.get(workRef);
+            if(workSnap.exists && workSnap.data().locked === true && !canEdit && !currentUserIsAdmin){
+                throw new Error("এই তারিখের Attendance Final Submit করে Lock করা হয়েছে। পরিবর্তন করতে Edit Permission প্রয়োজন।");
+            }
             const snap = await transaction.get(ref);
             if(!snap.exists){
                 if(!canAdd) throw new Error("নতুন Attendance তৈরি করতে Add Permission প্রয়োজন।");
@@ -4706,6 +4737,7 @@ async function saveAttendanceField(employeeId,date,key,field,value){
         const savedData = saved.data();
         attendance = attendance.filter(a=>!(a.employeeId===employeeId && a.date===date));
         attendance.push({id:docId,...savedData});
+        showAttendanceSaved(field === "status" ? "Status" : field === "inTime" ? "In Time" : field === "outTime" ? "Out Time" : "Remarks");
         renderDailyAttendance();
         renderEditAttendance();
         updateHomeStats();
