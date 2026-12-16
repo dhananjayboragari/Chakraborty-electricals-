@@ -3299,6 +3299,10 @@ function showConfirm(
 
   let employees = [];
 let attendance = [];
+// Dates that already had saved attendance when this page loaded.
+// This snapshot prevents a newly saved field during the current session
+// from unexpectedly locking every other employee row.
+let existingAttendanceDatesAtLoad = new Set();
   let editingEmployeeId = null;
 
 
@@ -4503,7 +4507,7 @@ async function finalizeDailyAttendanceAndWork(date){
         renderEditAttendance();
         updateHomeStats();
         updateDashboard();
-        showAlert("আজকের সব Attendance এবং Work Details সফলভাবে Lock হয়েছে।", "success", "Final Save Complete");
+        showAlert("Attendance and Work Details Saved Successfully", "success", "Success");
     }catch(error){
         console.error("Final Attendance Lock Error:", error);
         showAlert("সব তথ্য Lock করা যায়নি। Firestore Rules-এ Final Lock Permission যোগ করতে হবে।\n\n" + error.message, "error", "Final Lock Failed");
@@ -4596,6 +4600,9 @@ function getAttendance(employee,date){
 
 function renderDailyAttendance(skipWorkDetailsLoad = false){
     const date = document.getElementById("dailyDate").value;
+    // If this date already had any attendance when the page loaded, lock every
+    // active staff row for sub-users, including staff without their own record.
+    const dateHadAttendanceBeforePageLoad = existingAttendanceDatesAtLoad.has(date);
     if(!skipWorkDetailsLoad && dailyWorkLockLoadedDate !== date){
         loadDailyWorkDetails();
     }
@@ -4634,9 +4641,9 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
         // so each field can still be saved and locked independently.
         const oldSavedRecord = !!a && a.fieldLockVersion !== 2;
         const isLocked = field => dateFinalized
-            || (oldSavedRecord && !canEdit)
+            || ((dateHadAttendanceBeforePageLoad || oldSavedRecord) && !canEdit && !currentUserIsAdmin)
             || (locks ? locks[field] === true : legacyLocked);
-        const canUse = field => canEdit || (canAdd && !isLocked(field));
+        const canUse = field => canEdit || currentUserIsAdmin || (canAdd && !isLocked(field));
         const fieldControl = (field) => canUse(field) ? "" : "disabled";
         // Always show the lock marker after final submission; Edit/Admin may still edit.
         const fieldState = field => isLocked(field)
@@ -5736,6 +5743,13 @@ function downloadMonthlyCSV(){
             });
 
         });
+
+        // If at least one attendance record for a date already exists in
+        // Firestore when the page loads, every active staff row for that date
+        // displays Locked to sub-users, even when an employee has no own record.
+        existingAttendanceDatesAtLoad = new Set(
+            attendance.map(a => a.date).filter(Boolean)
+        );
 
 
         console.log(
