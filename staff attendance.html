@@ -4426,7 +4426,7 @@ async function saveDailyWorkDetails(silent = false){
 /* =========================
    COMBINED SAVE / FINAL LOCK BUTTON
 ========================= */
-function confirmSaveAttendanceAndWorkDetails(){
+async function confirmSaveAttendanceAndWorkDetails(){
     // Prevent a pending auto-save from firing after the combined action locks the day.
     if(typeof workDetailsTimers !== "undefined") clearTimeout(workDetailsTimers.daily);
     const date = document.getElementById("dailyDate").value;
@@ -4434,19 +4434,12 @@ function confirmSaveAttendanceAndWorkDetails(){
         showAlert("আগে Date select করুন।","warning","Date Required");
         return;
     }
-    const isEditor = hasAttendancePermission("edit") || currentUserIsAdmin;
-    showConfirm(
-        isEditor
-            ? "এই তারিখের Attendance ও Work Details Update করে সব Staff-এর Attendance একসাথে Lock হবে। আপনি কি Update করতে চান?"
-            : "Work Details Save হবে এবং এই তারিখের সব Staff-এর Status, In Time, Out Time ও Remarks একসাথে Lock হবে। আপনি কি Save করতে চান?",
-        async function(){
-            const workSaved = await saveDailyWorkDetails(false);
-            if(workSaved){
-                await finalizeDailyAttendanceAndWork(date);
-            }
-        },
-        isEditor ? "Update Attendance / Work Details" : "Save Attendance / Work Details"
-    );
+
+    // Save directly: no confirmation dialog, Cancel button, or Delete button.
+    const workSaved = await saveDailyWorkDetails(false);
+    if(workSaved){
+        await finalizeDailyAttendanceAndWork(date);
+    }
 }
 
 /* =========================
@@ -4507,7 +4500,7 @@ async function finalizeDailyAttendanceAndWork(date){
         renderEditAttendance();
         updateHomeStats();
         updateDashboard();
-        showAlert("Attendance and Work Details Saved Successfully", "success", "Success");
+        showAlert("Attendance and Work Details Saved Successfully", "success", "");
     }catch(error){
         console.error("Final Attendance Lock Error:", error);
         showAlert("সব তথ্য Lock করা যায়নি। Firestore Rules-এ Final Lock Permission যোগ করতে হবে।\n\n" + error.message, "error", "Final Lock Failed");
