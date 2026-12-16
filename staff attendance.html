@@ -2056,20 +2056,11 @@ auth.onAuthStateChanged(async function(user){
     <div style="margin-top:15px;">
 
         <button
+            id="saveAttendanceWorkBtn"
             class="btn btn-success"
-            onclick="saveDailyWorkDetails()">
+            onclick="confirmSaveAttendanceAndWorkDetails()">
 
-            💾 Save / Update Work Details
-
-        </button>
-
-        <button
-            id="finalSubmitAttendanceBtn"
-            class="btn btn-danger"
-            style="margin-left:8px;"
-            onclick="confirmFinalAttendanceSubmit()">
-
-            🔒 Final Submit & Lock All
+            💾 Save / Attendance / Work Details
 
         </button>
 
@@ -3335,8 +3326,13 @@ function applyAttendancePermissionsToUI(){
     const canView = hasAttendancePermission("view");
     const canAdd = hasAttendancePermission("add");
     const canEdit = hasAttendancePermission("edit");
-    const finalSubmitBtn = document.getElementById("finalSubmitAttendanceBtn");
-    if(finalSubmitBtn) finalSubmitBtn.style.display = (canAdd || canEdit || currentUserIsAdmin) ? "" : "none";
+    const combinedSaveBtn = document.getElementById("saveAttendanceWorkBtn");
+    if(combinedSaveBtn){
+        combinedSaveBtn.style.display = (canAdd || canEdit || currentUserIsAdmin) ? "" : "none";
+        combinedSaveBtn.textContent = (canEdit || currentUserIsAdmin)
+            ? "↻ Update Attendance / Work Details"
+            : "💾 Save / Attendance / Work Details";
+    }
 
     // View permission controls report/navigation visibility.
     ["attendanceDashboard","downloads","monthlyReport","staffMonthlyReport"].forEach(id=>{
@@ -4396,9 +4392,9 @@ async function saveDailyWorkDetails(silent = false){
             "✓ Successfully Saved";
 
 
-        // Normal Save / Update stores Work Details only.
-        // All attendance fields are locked together only by Final Submit.
-
+        // Auto-save stores Work Details only. The combined manual button
+        // separately performs the final attendance/work-details lock.
+        return true;
 
     }
     catch(error){
@@ -4416,6 +4412,7 @@ async function saveDailyWorkDetails(silent = false){
     "error",
     "Save Failed"
 );
+        return false;
 
     }
 
@@ -4423,20 +4420,28 @@ async function saveDailyWorkDetails(silent = false){
 
 
 /* =========================
-   FINAL SUBMIT CONFIRMATION
+   COMBINED SAVE / FINAL LOCK BUTTON
 ========================= */
-function confirmFinalAttendanceSubmit(){
+function confirmSaveAttendanceAndWorkDetails(){
+    // Prevent a pending auto-save from firing after the combined action locks the day.
+    if(typeof workDetailsTimers !== "undefined") clearTimeout(workDetailsTimers.daily);
     const date = document.getElementById("dailyDate").value;
     if(!date){
         showAlert("আগে Date select করুন।","warning","Date Required");
         return;
     }
+    const isEditor = hasAttendancePermission("edit") || currentUserIsAdmin;
     showConfirm(
-        "এই তারিখের সব Staff Attendance-এর Status, In Time, Out Time ও Remarks একসাথে Lock হবে। এরপর Add Permission দিয়ে আর পরিবর্তন করা যাবে না। আপনি কি Final Submit করতে চান?",
+        isEditor
+            ? "এই তারিখের Attendance ও Work Details Update করে সব Staff-এর Attendance একসাথে Lock হবে। আপনি কি Update করতে চান?"
+            : "Work Details Save হবে এবং এই তারিখের সব Staff-এর Status, In Time, Out Time ও Remarks একসাথে Lock হবে। আপনি কি Save করতে চান?",
         async function(){
-            await finalizeDailyAttendanceAndWork(date);
+            const workSaved = await saveDailyWorkDetails(false);
+            if(workSaved){
+                await finalizeDailyAttendanceAndWork(date);
+            }
         },
-        "Final Submit Attendance"
+        isEditor ? "Update Attendance / Work Details" : "Save Attendance / Work Details"
     );
 }
 
@@ -4606,6 +4611,13 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
 
     const canAdd = hasAttendancePermission("add");
     const canEdit = hasAttendancePermission("edit");
+    const combinedSaveBtn = document.getElementById("saveAttendanceWorkBtn");
+    if(combinedSaveBtn){
+        combinedSaveBtn.style.display = (canAdd || canEdit || currentUserIsAdmin) ? "" : "none";
+        combinedSaveBtn.textContent = (canEdit || currentUserIsAdmin)
+            ? "↻ Update Attendance / Work Details"
+            : "💾 Save / Attendance / Work Details";
+    }
     activeEmployees.forEach((e,i)=>{
         const a = getAttendance(e,date);
         const key = e.id.replace(/[^a-zA-Z0-9_-]/g,"_");
@@ -4617,9 +4629,12 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
             outTime: a ? (a.outTime || "") : "",
             remarks: a ? (a.remarks || "") : ""
         };
-        // Lock only the individual field that was saved.
-        // The whole day becomes locked only after explicit Final Submit.
+        // Existing records from the older save format are fully locked for
+        // sub-users, including back dates. New records use fieldLockVersion: 2
+        // so each field can still be saved and locked independently.
+        const oldSavedRecord = !!a && a.fieldLockVersion !== 2;
         const isLocked = field => dateFinalized
+            || (oldSavedRecord && !canEdit)
             || (locks ? locks[field] === true : legacyLocked);
         const canUse = field => canEdit || (canAdd && !isLocked(field));
         const fieldControl = (field) => canUse(field) ? "" : "disabled";
@@ -4704,6 +4719,7 @@ async function saveAttendanceField(employeeId,date,key,field,value){
                     outTime: "",
                     remarks: "",
                     fieldLocks: fieldLocks,
+                    fieldLockVersion: 2,
                     locked: true,
                     createdBy: user ? user.uid : "",
                     createdByEmail: user ? (user.email || "") : "",
@@ -4715,8 +4731,9 @@ async function saveAttendanceField(employeeId,date,key,field,value){
             }else{
                 const data = snap.data();
                 const fieldLocks = data.fieldLocks || null;
-                const locked = fieldLocks ? fieldLocks[field] === true : true;
-                if(locked && !canEdit) throw new Error("এই Field Lock করা আছে। পরিবর্তন করতে Edit Permission প্রয়োজন।");
+                const oldSavedRecord = data.fieldLockVersion !== 2;
+                const locked = oldSavedRecord || (fieldLocks ? fieldLocks[field] === true : true);
+                if(locked && !canEdit) throw new Error("এই পুরোনো Attendance Record Lock করা আছে। পরিবর্তন করতে Edit Permission প্রয়োজন।");
                 if(!locked && !canAdd && !canEdit) throw new Error("Add Permission প্রয়োজন।");
                 const update = {
                     [field]: value,
