@@ -4562,16 +4562,20 @@ async function loadDailyWorkDetails(forceReload = false){
 
         const data = doc.exists ? (doc.data() || {}) : {};
         textarea.value = data.details || "";
+        // Any previously saved Work Details are read-only for Sub Users,
+        // even when they were only auto-saved and not finally submitted.
+        // Admin/Edit users retain their existing ability to edit.
+        const hasSavedWorkDetails = doc.exists && String(data.details || "").trim().length > 0;
         // Support both current and legacy finalized documents.
         const isFinalLocked = doc.exists && (data.locked === true || data.finalized === true);
         finalizedAttendanceDate = isFinalLocked ? date : "";
         const canEditWork = hasAttendancePermission("edit") || currentUserIsAdmin;
-        textarea.disabled = isFinalLocked && !canEditWork;
-        if(!isFinalLocked) textarea.disabled = !(hasAttendancePermission("add") || canEditWork);
+        const canAddWork = hasAttendancePermission("add") || canEditWork;
+        textarea.disabled = canEditWork ? false : (isFinalLocked || hasSavedWorkDetails || !canAddWork);
         if(status){
-            status.innerText = isFinalLocked
-                ? (canEditWork ? "🔒 Saved & Locked — Admin/Edit access" : "🔒 Work Details Saved & Locked")
-                : (doc.exists && String(data.details || "").trim() ? "✓ Saved data loaded" : "");
+            status.innerText = (isFinalLocked || hasSavedWorkDetails)
+                ? (canEditWork ? "🔒 Saved Work Details — Admin/Edit access" : "🔒 Work Details Saved & Locked")
+                : "";
         }
         dailyWorkLockLoadedDate = date;
         renderDailyAttendance(true);
