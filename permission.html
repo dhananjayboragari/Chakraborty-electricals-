@@ -4,16 +4,121 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>User Permissions | Chakraborty Electricals</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#071b2b,#123e52);color:#fff;min-height:100vh;padding:18px}
-.wrap{max-width:850px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.top h2{margin:0;color:#55f4d0}button,a.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.back{background:#e6eef4;color:#123}.signup{background:#00d6a3;color:#062b2a}.panel{background:#ffffff12;border:1px solid #ffffff28;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 25px #0003}.panel h3{margin:0 0 14px;color:#7fffe1}.field{width:100%;padding:13px;border-radius:10px;border:1px solid #79dccc;font-size:16px;background:#fff;color:#123}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}.item{display:flex;align-items:center;gap:11px;padding:12px;background:#ffffff12;border:1px solid #ffffff1a;border-radius:10px;min-height:48px}.item input{width:21px;height:21px;accent-color:#00dfad;flex-shrink:0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.save{background:#00d6a3;color:#062b2a;min-width:150px}.reload{background:#dcecff;color:#123}.status{min-height:22px;color:#9fffe7;margin-top:12px;font-size:14px;white-space:pre-wrap}.muted{color:#c3d8df;font-size:13px;line-height:1.5}.sectionHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.small{font-size:12px;color:#c5dce4}.perm-table{display:grid;gap:10px}.perm-row{display:grid;grid-template-columns:minmax(130px,1.5fr) repeat(4,minmax(58px,1fr));gap:8px;align-items:center;padding:10px;background:#ffffff12;border:1px solid #ffffff1a;border-radius:10px}.perm-row.head{background:#ffffff20;font-weight:700;color:#7fffe1}.perm-cell{text-align:center;font-size:13px}.perm-cell input{width:20px;height:20px;accent-color:#00dfad}.perm-name{font-weight:700}.perm-hint{margin:0 0 12px}@media(max-width:520px){.perm-row{grid-template-columns:minmax(105px,1.25fr) repeat(4,minmax(42px,1fr));gap:4px;padding:8px}.perm-cell{font-size:11px}.perm-cell input{width:18px;height:18px}}@media(max-width:520px){body{padding:12px}.panel{padding:14px}}
-</style></head><body><main class="wrap">
-<div class="top"><h2>⚙️ User Permission Settings</h2><div><a class="btn back" href="home.html">← Home</a> <a class="btn signup" href="signup_one.html">＋ Signup</a></div></div>
-<div class="panel"><h3>1. Select Sub User</h3><select id="userSelect" class="field"><option value="">Loading users...</option></select><p class="muted">একজন Sub-user নির্বাচন করলে তার আগের Button ও CCC Permission-এর টিক চিহ্ন দেখাবে।</p></div>
-<div class="panel"><div class="sectionHead"><h3>2. Button Permissions</h3><span class="small">Unchecked = permission removed</span></div><div id="buttonList" class="grid"></div></div>
-<div class="panel"><div class="sectionHead"><h3>3. Solar Page Permissions</h3><span class="small">প্রতিটি পেজের View / Add / Edit / Delete আলাদা</span></div><p class="muted perm-hint">View বন্ধ থাকলে Sub-user পেজটি খুলতে পারবে না। অন্য অনুমতিগুলো সংশ্লিষ্ট কাজের জন্য।</p><div id="pagePermissionList" class="perm-table"></div></div>
-<div class="panel"><div class="sectionHead"><h3>4. CCC Permissions</h3><span class="small" id="cccCount">0 selected</span></div><div id="cccList" class="grid"><span class="muted">Loading CCC...</span></div></div>
-<div class="panel"><div class="actions"><button class="save" id="saveBtn">💾 SAVE PERMISSIONS</button><button class="reload" id="reloadBtn">↻ RELOAD</button></div><div class="status" id="status"></div></div>
+:root{--bg:#071522;--surface:#10283a;--surface2:#14364a;--line:rgba(168,210,225,.16);--mint:#42e6c0;--mint2:#13b99a;--text:#effbff;--muted:#a9c4d0;--shadow:0 18px 50px rgba(0,0,0,.24)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:radial-gradient(900px 480px at 8% -10%,rgba(22,184,157,.20),transparent 60%),radial-gradient(700px 420px at 100% 0%,rgba(57,133,190,.20),transparent 58%),linear-gradient(145deg,#06121e,#0a2030 55%,#0a1927)}
+button,a{font:inherit}
+.wrap{width:min(1120px,100%);margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:4px 0 24px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#56f2d2,#0ba98d);color:#062b2b;font-size:25px;box-shadow:0 10px 28px #10c6a344}
+.top h1{font-size:clamp(21px,3vw,30px);letter-spacing:-.6px;margin:0}
+.top .subline{color:var(--muted);font-size:13px;margin-top:4px}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid transparent;border-radius:13px;padding:11px 16px;font-weight:750;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s,filter .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.back{background:rgba(225,242,250,.10);border-color:var(--line);color:#e9f7fc}
+.signup{background:linear-gradient(135deg,#5af1d1,#12b894);color:#052b29;box-shadow:0 9px 24px #10c6a333}
+.hero{padding:22px 24px;margin-bottom:18px;border:1px solid rgba(87,228,203,.22);border-radius:22px;background:linear-gradient(115deg,rgba(24,113,111,.28),rgba(24,58,82,.50));box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.hero h2{font-size:19px;margin:0 0 6px}.hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.admin-chip{white-space:nowrap;border:1px solid rgba(76,235,197,.3);background:rgba(29,195,157,.12);color:#8cf8df;padding:9px 13px;border-radius:999px;font-size:12px;font-weight:800}
+.panel{background:linear-gradient(150deg,rgba(19,48,67,.96),rgba(12,34,51,.96));border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0;box-shadow:var(--shadow)}
+.section-title{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.section-no{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:rgba(66,230,192,.13);border:1px solid rgba(66,230,192,.24);color:var(--mint);font-weight:900}
+.panel h3{margin:0;color:#f0fcff;font-size:17px;letter-spacing:-.2px}
+.section-note{margin-left:auto;color:var(--muted);font-size:12px}
+.field{width:100%;padding:14px 15px;border-radius:13px;border:1px solid rgba(119,185,204,.34);font-size:15px;background:#f5fbfd;color:#102b3b;outline:none}
+.field:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(66,230,192,.15)}
+.muted{color:var(--muted);font-size:13px;line-height:1.6;margin:11px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{display:flex;align-items:center;gap:12px;padding:13px 14px;background:rgba(224,245,251,.045);border:1px solid rgba(190,225,236,.10);border-radius:13px;min-height:52px;transition:background .15s,border-color .15s}
+.item:hover{background:rgba(224,245,251,.08);border-color:rgba(66,230,192,.3)}
+.item input{width:20px;height:20px;accent-color:#35dfba;flex-shrink:0}
+.item span{font-size:14px}
+.perm-table{display:grid;gap:9px}
+.group-label{display:flex;align-items:center;gap:9px;margin:19px 0 9px;color:#6ef0d0;font-size:13px;font-weight:850;letter-spacing:.7px;text-transform:uppercase}
+.group-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(66,230,192,.25),transparent)}
+.perm-row{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(3,minmax(70px,.65fr));gap:8px;align-items:center;padding:12px 14px;background:rgba(224,245,251,.045);border:1px solid rgba(190,225,236,.10);border-radius:13px}
+.perm-row.head{background:rgba(66,230,192,.10);border-color:rgba(66,230,192,.18);font-weight:800;color:#9df7e4}
+.perm-cell{text-align:center;font-size:13px}
+.perm-cell input{width:19px;height:19px;accent-color:#35dfba;vertical-align:middle}
+.perm-name{font-weight:700;font-size:14px}
+.actions{display:flex;gap:11px;flex-wrap:wrap}
+.save,.reload{border:0;border-radius:13px;padding:13px 20px;font-weight:850;cursor:pointer;transition:transform .18s,filter .18s}
+.save{background:linear-gradient(135deg,#58f0cf,#0db38f);color:#052d2a;min-width:205px;box-shadow:0 10px 25px #12c19a30}
+.reload{background:rgba(228,244,250,.10);border:1px solid var(--line);color:#e8f7fb}
+.save:hover,.reload:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.save:disabled{opacity:.65;cursor:wait;transform:none}
+.status{min-height:20px;color:#a9f6df;margin-top:13px;font-size:13px;white-space:pre-wrap}
+.small{font-size:12px;color:var(--muted)}
+.footer-note{font-size:12px;color:#8faebb;text-align:center;padding:15px 0 5px}
+.popup-backdrop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(1,10,17,.72);backdrop-filter:blur(8px)}
+.popup-backdrop.show{display:flex;animation:fadeIn .18s ease}
+.popup-card{width:min(420px,100%);padding:27px 24px 22px;text-align:center;border-radius:23px;background:linear-gradient(150deg,#153b4b,#0d2639);border:1px solid rgba(112,240,211,.28);box-shadow:0 25px 80px #0008;animation:popIn .22s ease}
+.popup-icon{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:rgba(53,224,180,.14);border:1px solid rgba(53,224,180,.35);color:#75f4d7}
+.popup-card.error .popup-icon{background:rgba(255,110,110,.12);border-color:rgba(255,110,110,.3);color:#ffaaaa}
+.popup-card h3{font-size:20px;margin:0 0 8px;color:#f2ffff}
+.popup-card p{font-size:13px;line-height:1.65;color:#b9d1dc;margin:0 0 20px;white-space:pre-wrap}
+.popup-close{min-width:125px;border:0;border-radius:12px;padding:11px 20px;font-weight:850;background:linear-gradient(135deg,#5af1d1,#12b894);color:#062b2b;cursor:pointer}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:600px){body{padding:13px}.top{align-items:flex-start}.brand-mark{width:45px;height:45px}.top-actions{width:100%}.top-actions .btn{flex:1}.hero{padding:18px}.panel{padding:16px;border-radius:17px}.perm-row{grid-template-columns:minmax(105px,1.35fr) repeat(3,minmax(45px,.7fr));gap:4px;padding:10px 7px}.perm-cell{font-size:11px}.perm-cell input{width:18px;height:18px}.perm-name{font-size:12px}.section-note{width:100%;margin-left:46px}.actions>*{flex:1}}
+</style></head><body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">⚙</div>
+      <div><h1>User Permission Center</h1><div class="subline">Chakraborty Electricals · Staff access management</div></div>
+    </div>
+    <nav class="top-actions">
+      <a class="btn back" href="home.html">⌂ Home</a>
+      <a class="btn signup" href="signup_one.html">＋ Create New User</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div><h2>Manage staff access in one place</h2><p>একজন Sub-user নির্বাচন করে Button, Page এবং CCC Permission নিয়ন্ত্রণ করুন। পরিবর্তন Save হলে Firebase-এ যাচাই করা হবে।</p></div>
+    <div class="admin-chip">✦ ADMIN ACCESS ONLY</div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><span class="section-no">01</span><h3>Select Sub User</h3></div>
+    <select id="userSelect" class="field"><option value="">Loading users...</option></select>
+    <p class="muted">একজন Sub-user নির্বাচন করলে তার আগের Button, Page ও CCC Permission স্বয়ংক্রিয়ভাবে দেখাবে।</p>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><span class="section-no">02</span><h3>Button Permissions</h3><span class="section-note">Unchecked = Access removed</span></div>
+    <div id="buttonList" class="grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><span class="section-no">03</span><h3>Page Permissions</h3><span class="section-note">Delete: Admin only</span></div>
+    <p class="muted" style="margin:0 0 12px">যে পেজের View বন্ধ থাকবে, Sub-user সেই পেজ ব্যবহার করতে পারবে না। Delete-এর কোনো Sub-user permission নেই।</p>
+    <div id="pagePermissionList" class="perm-table"></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><span class="section-no">04</span><h3>CCC Permissions</h3><span class="section-note" id="cccCount">0 selected</span></div>
+    <div id="cccList" class="grid"><span class="muted">Loading CCC...</span></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><span class="section-no">05</span><h3>Save & Synchronize</h3></div>
+    <p class="muted" style="margin:0 0 16px">Save করার পর Firebase থেকে আবার data load করে Permission যাচাই করা হবে।</p>
+    <div class="actions"><button class="save" id="saveBtn">✓ &nbsp; SAVE PERMISSIONS</button><button class="reload" id="reloadBtn">↻ &nbsp; RELOAD DATA</button></div>
+    <div class="status" id="status"></div>
+  </section>
+  <div class="footer-note">Chakraborty Electricals · Secure Staff Permission Management</div>
 </main>
+
+<div class="popup-backdrop" id="popupBackdrop" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+  <div class="popup-card" id="popupCard">
+    <div class="popup-icon" id="popupIcon">✓</div>
+    <h3 id="popupTitle">Saved successfully</h3>
+    <p id="popupMessage">Permissions have been saved and verified.</p>
+    <button class="popup-close" id="popupClose">OK</button>
+  </div>
+</div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
@@ -22,33 +127,60 @@ const firebaseConfig={apiKey:'AIzaSyBzsxNsxx3RwN94Sxxz_dXRQwMbll6Cg10',authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const ADMIN='dhananjayboragari@gmail.com';
 const BUTTONS=[['submitReport','Submit Report'],['viewReports','View All Reports'],['staffAttendance','Staff Attendance'],['solarProject','Solar Project']];
-const PAGE_PERMISSIONS=[
- ['solar_consumer_payment','Consumer Payment'],
- ['solar_material_estimate','Material Estimate'],
- ['solar_invoice','Solar Invoice'],
- ['attendance','Staff Attendance']
+// Permission keys: keep these names identical in the related HTML files and Firestore Rules.
+const PAGE_GROUPS=[
+ {title:'Solar Pages',pages:[
+  ['solar_consumer_payment','Consumer Payment'],
+  ['solar_material_estimate','Material Estimate'],
+  ['solar_invoice','Solar Invoice']
+ ]},
+ {title:'Attendance',pages:[
+  ['attendance','Staff Attendance']
+ ]},
+ {title:'WBSEDCL Invoice',pages:[
+  ['invoice','Invoice'],
+  ['all_bill_dashboard','All Bill Dashboard']
+ ]}
 ];
-const PAGE_ACTIONS=[['view','View'],['add','Add'],['edit','Edit'],['delete','Delete']];
+const PAGE_PERMISSIONS=PAGE_GROUPS.flatMap(group=>group.pages);
+const PAGE_ACTIONS=[['view','View'],['add','Add'],['edit','Edit']];
 const PAGE_ACTIONS_BY_PAGE={
- attendance:[['view','View'],['add','Add'],['edit','Edit']]
+ attendance:[['view','View'],['add','Add'],['edit','Edit']],
+ invoice:[['view','View'],['add','Add'],['edit','Edit']],
+ all_bill_dashboard:[['view','View']]
 };
 function actionsForPage(page){
  return PAGE_ACTIONS_BY_PAGE[page]||PAGE_ACTIONS;
 }
 const $=id=>document.getElementById(id);let users=[],cccs=[];
 function status(t){$('status').textContent=t}
+function showPopup(title,message,type='success'){
+ const card=$('popupCard');
+ card.classList.toggle('error',type==='error');
+ $('popupIcon').textContent=type==='error'?'!':'✓';
+ $('popupTitle').textContent=title;
+ $('popupMessage').textContent=message;
+ $('popupBackdrop').classList.add('show');
+}
+function closePopup(){$('popupBackdrop').classList.remove('show')}
+$('popupClose').addEventListener('click',closePopup);
+$('popupBackdrop').addEventListener('click',e=>{if(e.target===$('popupBackdrop'))closePopup()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePopup()});
 function renderButtons(){ $('buttonList').innerHTML=BUTTONS.map(([key,label])=>`<label class="item"><input type="checkbox" data-button="${key}"><span>${label}</span></label>`).join(''); }
 function renderPagePermissions(){
  const head='<div class="perm-row head"><div>Page</div>'+PAGE_ACTIONS.map(([,label])=>`<div class="perm-cell">${label}</div>`).join('')+'</div>';
- const rows=PAGE_PERMISSIONS.map(([key,label])=>{
-  const allowed=actionsForPage(key).map(([action])=>action);
-  const cells=PAGE_ACTIONS.map(([action])=>{
-   if(!allowed.includes(action))return '<div class="perm-cell"><span class="small">—</span></div>';
-   return `<label class="perm-cell"><input type="checkbox" data-page="${key}" data-action="${action}" aria-label="${label} ${action}"></label>`;
+ const sections=PAGE_GROUPS.map(group=>{
+  const rows=group.pages.map(([key,label])=>{
+   const allowed=actionsForPage(key).map(([action])=>action);
+   const cells=PAGE_ACTIONS.map(([action])=>{
+    if(!allowed.includes(action))return '<div class="perm-cell"><span class="small">—</span></div>';
+    return `<label class="perm-cell"><input type="checkbox" data-page="${key}" data-action="${action}" aria-label="${label} ${action}"></label>`;
+   }).join('');
+   return `<div class="perm-row"><div class="perm-name">${label}</div>${cells}</div>`;
   }).join('');
-  return `<div class="perm-row"><div class="perm-name">${label}</div>${cells}</div>`;
+  return `<div class="group-label">${group.title}</div>${rows}`;
  }).join('');
- $('pagePermissionList').innerHTML=head+rows;
+ $('pagePermissionList').innerHTML=head+sections;
 }
 function renderCCCs(){ $('cccList').innerHTML=cccs.length?cccs.map(c=>`<label class="item"><input type="checkbox" data-ccc="${c.id}"><span>${escapeHtml(c.name||c.code||c.id)}${c.code?' · '+escapeHtml(c.code):''}</span></label>`).join(''):'<span class="muted">কোনো CCC পাওয়া যায়নি।</span>';updateCount(); }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -145,12 +277,14 @@ $('saveBtn').addEventListener('click',async()=>{
   });
   if(mismatches)throw new Error('Firebase যাচাইয়ে '+mismatches+'টি Permission mismatch পাওয়া গেছে।');
   updateCount();
-  status('✅ Save সফল। Untick করা Permission Firebase থেকে delete হয়েছে; Reload করেও আর tick হবে না।');
+  status('Save completed and verified.');
+  showPopup('Permission Saved Successfully','নির্বাচিত Sub-user-এর Button, Page এবং CCC Permission Firebase-এ Save ও Verify হয়েছে। Untick করা Permission-ও সরানো হয়েছে।');
  }catch(e){
   console.error('Permission save error:',e);
-  status('❌ Save ব্যর্থ: '+(e.code||'')+' '+(e.message||e));
+  status('Save failed: '+(e.code||'')+' '+(e.message||e));
+  showPopup('Save Failed',(e.code||'')+' '+(e.message||e),'error');
  }finally{btn.disabled=false;btn.textContent='💾 SAVE PERMISSIONS';}
 });
-$('reloadBtn').addEventListener('click',async()=>{try{status('Reloading...');await loadUsers();await loadCCCs();await loadSelected();}catch(e){console.error(e);status('Reload failed: '+(e.code||'')+' '+e.message)}});
+$('reloadBtn').addEventListener('click',async()=>{try{status('Reloading...');await loadUsers();await loadCCCs();await loadSelected();}catch(e){console.error(e);status('Reload failed: '+(e.code||'')+' '+e.message);showPopup('Reload Failed',(e.code||'')+' '+e.message,'error')}});
 onAuthStateChanged(auth,async user=>{if(!user){location.href='index.html';return;}if((user.email||'').toLowerCase()!==ADMIN){alert('Admin only page');location.href='home.html';return;}try{renderButtons();renderPagePermissions();await Promise.all([loadUsers(),loadCCCs()]);status('Sub-user নির্বাচন করুন।');}catch(e){console.error(e);status('Data load failed: '+e.message+'\nFirestore Rules-এ Admin read permission পরীক্ষা করুন।');}});
 </script></body></html>
