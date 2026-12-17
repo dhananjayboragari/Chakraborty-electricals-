@@ -235,7 +235,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/fireba
 import {
   getFirestore,
   collection,
-  getDocs
+  getDocs,
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     import {
@@ -658,24 +660,46 @@ theme:"grid"
 }
 
 
-    onAuthStateChanged(auth, (user) => {
+const ADMIN_EMAIL = "dhananjayboragari@gmail.com";
 
-  if (user) {
-
-    // User login করা আছে
-    console.log("Logged in:", user.email);
-
-    loadInvoices();
-
-  } else {
-
-    // User login করা নেই
-    console.log("Not logged in. Redirecting...");
-
-    window.location.href = "index.html";
-
+async function checkDashboardPermission(user){
+  // Admin-এর জন্য সবসময় অনুমতি থাকবে
+  if((user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()){
+    return true;
   }
 
+  // Sub-user-এর নিজের user profile থেকে Dashboard View permission পরীক্ষা
+  const userSnap = await getDoc(doc(db, "users", user.uid));
+  if(!userSnap.exists()) return false;
+
+  const userData = userSnap.data() || {};
+  const pagePermissions = userData.pagePermissions || {};
+  return pagePermissions.all_bill_dashboard?.view === true;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if(!user){
+    console.log("Not logged in. Redirecting...");
+    window.location.href = "index.html";
+    return;
+  }
+
+  try{
+    console.log("Logged in:", user.email);
+
+    const allowed = await checkDashboardPermission(user);
+    if(!allowed){
+      alert("আপনার All Bill Dashboard দেখার Permission নেই।");
+      window.location.href = "home.html";
+      return;
+    }
+
+    await loadInvoices();
+  }catch(error){
+    console.error("Dashboard permission/data load error:", error);
+    alert("Dashboard load করা যায়নি। Permission অথবা Internet connection পরীক্ষা করুন।");
+    window.location.href = "home.html";
+  }
 });
   
 
