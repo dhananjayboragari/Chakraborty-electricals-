@@ -106,6 +106,8 @@ button,a{font:inherit}
 .panel:has(.user-dropdown):has(.user-dropdown.open){z-index:500}
 .user-dropdown{position:relative;z-index:2}
 .user-dropdown.open{z-index:600}
+.user-dropdown-menu[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.user-dropdown-menu:not([hidden]){visibility:visible!important}
 .user-dropdown-menu{
  position:absolute!important;top:calc(100% + 9px)!important;left:0!important;right:0!important;
  z-index:9999!important;max-height:65vh!important;overflow:hidden!important;
@@ -149,7 +151,7 @@ button,a{font:inherit}
       <button type="button" class="field user-dropdown-trigger" id="userDropdownTrigger" aria-expanded="false">
         <span id="selectedUserLabel">Select a Sub User</span><span class="dropdown-arrow">▾</span>
       </button>
-      <div class="user-dropdown-menu" id="userDropdownMenu">
+      <div class="user-dropdown-menu" id="userDropdownMenu" hidden>
         <input id="userSearch" class="field user-search" type="search" placeholder="Search user name, email or ID...">
         <div id="userList" class="user-grid"><div class="user-loading">Loading users...</div></div>
       </div>
@@ -291,9 +293,14 @@ async function loadCCCs(){
   showPopup('CCC Load Failed',(e.code||e.message||'Unable to load CCC data.'),'error');
  }
 }
-async function loadSelected(){
- $('userDropdown').classList.remove('open');
+function closeUserDropdown(){
+ const wrap=$('userDropdown');
+ wrap.classList.remove('open');
+ $('userDropdownMenu').hidden=true;
  $('userDropdownTrigger').setAttribute('aria-expanded','false');
+}
+async function loadSelected(){
+ closeUserDropdown();
  $$('input[data-button]').forEach(x=>x.checked=false);
  $$('input[data-page]').forEach(x=>x.checked=false);
  $$('input[data-ccc]').forEach(x=>x.checked=false);
@@ -319,26 +326,26 @@ async function loadSelected(){
 }
 $('userDropdownTrigger').addEventListener('click',()=>{
  const wrap=$('userDropdown');
- const open=wrap.classList.toggle('open');
- $('userDropdownTrigger').setAttribute('aria-expanded',String(open));
- if(open){$('userSearch').value='';renderUsers('');$('userSearch').focus();}
+ const open=!wrap.classList.contains('open');
+ if(open){
+  wrap.classList.add('open');
+  $('userDropdownMenu').hidden=false;
+  $('userDropdownTrigger').setAttribute('aria-expanded','true');
+  $('userSearch').value='';renderUsers('');
+  requestAnimationFrame(()=>$('userSearch').focus());
+ }else{closeUserDropdown();}
 });
 document.addEventListener('click',e=>{
- if(!$('userDropdown').contains(e.target)){
-  $('userDropdown').classList.remove('open');
-  $('userDropdownTrigger').setAttribute('aria-expanded','false');
- }
+ if(!$('userDropdown').contains(e.target)) closeUserDropdown();
 });
 $('userList').addEventListener('click',e=>{
  const card=e.target.closest('[data-user-id]');
  if(!card)return;
  selectedUserId=card.dataset.userId;
- $('userDropdown').classList.remove('open');
- $('userDropdownTrigger').setAttribute('aria-expanded','false');
+ closeUserDropdown();
  const chosen=users.find(u=>u.id===selectedUserId);
  $('selectedUserLabel').textContent=chosen?(chosen.name||chosen.email||chosen.id):'Select a Sub User';
- $('userDropdown').classList.remove('open');
- $('userDropdownTrigger').setAttribute('aria-expanded','false');
+ closeUserDropdown();
  renderUsers($('userSearch').value);
  loadSelected().catch(err=>{console.error(err);showPopup('Permission Load Failed',err.message||'Unable to load permissions.','error')});
 });
