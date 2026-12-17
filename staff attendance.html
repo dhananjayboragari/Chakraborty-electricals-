@@ -4539,69 +4539,49 @@ async function finalizeDailyAttendanceAndWork(date){
 // including employees who do not yet have an attendance document.
 let dailyWorkLockLoadedDate = "";
 let finalizedAttendanceDate = "";
+let dailyWorkLoadRequestId = 0;
 
-async function loadDailyWorkDetails(){
+async function loadDailyWorkDetails(forceReload = false){
+    const date = document.getElementById("dailyDate").value;
+    const textarea = document.getElementById("dailyWorkDetails");
+    const status = document.getElementById("workSaveStatus");
+    if(!date || !textarea) return;
+    if(!forceReload && dailyWorkLockLoadedDate === date) return;
 
-    const date =
-        document.getElementById("dailyDate").value;
-
-
-    const textarea =
-        document.getElementById("dailyWorkDetails");
-
-    const status =
-        document.getElementById("workSaveStatus");
-
-
-    if(!date)
-        return;
-
-
+    // A request token prevents a slow response for an older date from
+    // replacing the Work Details of the date currently selected.
+    const requestId = ++dailyWorkLoadRequestId;
+    clearTimeout(workDetailsTimers.daily);
     textarea.value = "";
-
-    status.innerText = "";
-
+    textarea.disabled = true;
+    if(status) status.innerText = "Loading Work Details...";
 
     try{
+        const doc = await db.collection("dailyWorkDetails").doc(date).get();
+        if(requestId !== dailyWorkLoadRequestId || document.getElementById("dailyDate").value !== date) return;
 
-        const doc =
-            await db
-            .collection("dailyWorkDetails")
-            .doc(date)
-            .get();
-
-
-        textarea.disabled = false;
-        let isFinalLocked = false;
-        if(doc.exists){
-
-            const data = doc.data();
-
-            textarea.value =
-                data.details || "";
-            isFinalLocked = data.locked === true;
-            textarea.disabled = isFinalLocked && !hasAttendancePermission("edit") && !currentUserIsAdmin;
-
-            status.innerText = isFinalLocked ? "🔒 Work Details Saved & Locked" : "✓ Saved data loaded";
-
-        }
+        const data = doc.exists ? (doc.data() || {}) : {};
+        textarea.value = data.details || "";
+        // Support both current and legacy finalized documents.
+        const isFinalLocked = doc.exists && (data.locked === true || data.finalized === true);
         finalizedAttendanceDate = isFinalLocked ? date : "";
-        dailyWorkLockLoadedDate = date;
-        // Refresh all staff rows after the date-level lock status is loaded.
-        if(document.getElementById("dailyDate").value === date){
-            renderDailyAttendance(true);
+        const canEditWork = hasAttendancePermission("edit") || currentUserIsAdmin;
+        textarea.disabled = isFinalLocked && !canEditWork;
+        if(!isFinalLocked) textarea.disabled = !(hasAttendancePermission("add") || canEditWork);
+        if(status){
+            status.innerText = isFinalLocked
+                ? (canEditWork ? "🔒 Saved & Locked — Admin/Edit access" : "🔒 Work Details Saved & Locked")
+                : (doc.exists && String(data.details || "").trim() ? "✓ Saved data loaded" : "");
         }
-
+        dailyWorkLockLoadedDate = date;
+        renderDailyAttendance(true);
+    }catch(error){
+        if(requestId !== dailyWorkLoadRequestId) return;
+        console.error("Work Details Load Error:", error);
+        if(status) status.innerText = "Work Details Load Failed";
+        // Do not leave an editable blank box when Firestore failed to load.
+        textarea.disabled = true;
     }
-    catch(error){
-
-        console.error(
-            "Work Details Load Error:",
-            error
-        );
-
-    }
-
 }
 
 function getAttendance(employee,date){
@@ -4620,26 +4600,32 @@ function getAttendance(employee,date){
 // row, including staff who do not have an attendance document of their own.
 async function handleDailyDateChange(){
     const date = document.getElementById("dailyDate").value;
-    if(!date){
-        renderDailyAttendance();
-        return;
-    }
+    // Cancel a pending auto-save for the previous date so its text can never
+    // be accidentally written into the newly selected date.
+    clearTimeout(workDetailsTimers.daily);
+    ++dailyWorkLoadRequestId;
+    dailyWorkLockLoadedDate = "";
+    finalizedAttendanceDate = "";
+    const workBox = document.getElementById("dailyWorkDetails");
+    if(workBox){ workBox.value = ""; workBox.disabled = true; }
+    const workStatus = document.getElementById("workSaveStatus");
+    if(workStatus) workStatus.innerText = "";
+    if(!date){ renderDailyAttendance(true); return; }
+
     try{
         const existing = await db.collection("attendance")
             .where("date", "==", date)
             .limit(1)
             .get();
-        if(!existing.empty){
-            existingAttendanceDatesAtLoad.add(date);
-        }else{
-            existingAttendanceDatesAtLoad.delete(date);
-        }
+        if(document.getElementById("dailyDate").value !== date) return;
+        if(!existing.empty) existingAttendanceDatesAtLoad.add(date);
+        else existingAttendanceDatesAtLoad.delete(date);
     }catch(error){
         console.error("Selected Date Attendance Check Error:", error);
-        // Keep the already-loaded attendance snapshot as a safe fallback.
     }
-    // Render only after the date-level existence check completes.
-    renderDailyAttendance();
+    if(document.getElementById("dailyDate").value !== date) return;
+    renderDailyAttendance(true);
+    await loadDailyWorkDetails(true);
 }
 
 function renderDailyAttendance(skipWorkDetailsLoad = false){
@@ -4648,7 +4634,7 @@ function renderDailyAttendance(skipWorkDetailsLoad = false){
     // active staff row for sub-users, including staff without their own record.
     const dateHadAttendanceBeforePageLoad = existingAttendanceDatesAtLoad.has(date);
     if(!skipWorkDetailsLoad && dailyWorkLockLoadedDate !== date){
-        loadDailyWorkDetails();
+        loadDailyWorkDetails(true);
     }
     const dateFinalized = finalizedAttendanceDate === date;
     const body = document.getElementById("dailyTable");
@@ -5020,9 +5006,12 @@ function scheduleWorkDetailsAutoSave(kind){
     if(!textarea) return;
     clearTimeout(workDetailsTimers[kind]);
     if(status) status.innerText = "Typing...";
+    const scheduledDate = document.getElementById(isDaily ? "dailyDate" : "editDate").value;
+    const scheduledText = textarea.value;
     workDetailsTimers[kind] = setTimeout(async ()=>{
-        const date = document.getElementById(isDaily ? "dailyDate" : "editDate").value;
-        if(!date) { if(status) status.innerText = "আগে Date select করুন"; return; }
+        const currentDate = document.getElementById(isDaily ? "dailyDate" : "editDate").value;
+        if(!scheduledDate || currentDate !== scheduledDate || textarea.value !== scheduledText) return;
+        if(textarea.disabled) return;
         if(status) status.innerText = "Saving...";
         if(isDaily) await saveDailyWorkDetails(true);
         else await updateEditWorkDetails(true);
