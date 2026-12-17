@@ -1598,22 +1598,22 @@ padding-top:25px;
 
   <ul>
 
-<li onclick="showDashboard()">
+<li id="navDashboard" onclick="showDashboard()">
 <i class="fa-solid fa-house"></i>
 Dashboard
 </li>
 
-<li onclick="openNewInvoice()">
+<li id="navNewInvoice" onclick="openNewInvoice()">
 <i class="fa-solid fa-plus"></i>
 New Invoice
 </li>
 
-<li onclick="showSearch()">
+<li id="navSearch" onclick="showSearch()">
 <i class="fa-solid fa-magnifying-glass"></i>
 Search Invoice
 </li>
 
-    <li onclick="showDownload()">
+    <li id="navDownloads" onclick="showDownload()">
 <i class="fa-solid fa-download"></i>
 Downloads
 </li>
@@ -2233,6 +2233,99 @@ const setDoc = window.setDoc;
 
     const authReady = window.authReady;
 
+// ==============================
+// INVOICE PAGE PERMISSIONS
+// Admin has full access.
+// Sub-user permissions are loaded from users/{uid}.
+// ==============================
+const INVOICE_ADMIN_EMAIL = "dhananjayboragari@gmail.com";
+let invoiceAccess = {
+  admin: false,
+  view: false,
+  add: false,
+  edit: false,
+  dashboardView: false
+};
+
+async function hasInvoiceAccess(action) {
+  await invoiceAccessReady;
+  if (invoiceAccess.admin) return true;
+  return invoiceAccess[action] === true;
+}
+
+function showPermissionMessage(message) {
+  if (typeof showAlert === "function") {
+    showAlert(message);
+  } else {
+    alert(message);
+  }
+}
+
+const invoiceAccessReady = (async () => {
+  try {
+    const user = await authReady;
+    const email = String(user.email || "").toLowerCase();
+
+    if (email === INVOICE_ADMIN_EMAIL.toLowerCase()) {
+      invoiceAccess = {
+        admin: true,
+        view: true,
+        add: true,
+        edit: true,
+        dashboardView: true
+      };
+    } else {
+      const profileSnap = await getDoc(doc(db, "users", user.uid));
+      const profile = profileSnap.exists() ? profileSnap.data() : {};
+      const pages = profile.pagePermissions || {};
+      const invoice = pages.invoice || {};
+      const dashboard = pages.all_bill_dashboard || {};
+
+      invoiceAccess = {
+        admin: false,
+        view: invoice.view === true,
+        add: invoice.add === true,
+        edit: invoice.edit === true,
+        dashboardView: dashboard.view === true
+      };
+    }
+
+    // Hide navigation actions that the signed-in user cannot use.
+    document.getElementById("navDashboard").style.display =
+      invoiceAccess.dashboardView ? "" : "none";
+    document.getElementById("navNewInvoice").style.display =
+      invoiceAccess.add ? "" : "none";
+    document.getElementById("navSearch").style.display =
+      invoiceAccess.view ? "" : "none";
+    document.getElementById("navDownloads").style.display =
+      invoiceAccess.view ? "" : "none";
+
+    // No Invoice View permission means the Invoice page cannot be used.
+    if (!invoiceAccess.view && !invoiceAccess.admin) {
+      showPermissionMessage("You do not have permission to view Invoice.");
+      window.location.replace("home.html");
+      return invoiceAccess;
+    }
+
+    // Do not expose the form to View-only users.
+    document.getElementById("previewBtn").style.display =
+      (invoiceAccess.add || invoiceAccess.edit) ? "" : "none";
+    document.getElementById("resetBtn").style.display =
+      invoiceAccess.add ? "" : "none";
+    document.getElementById("newInvoiceSection").style.display = "none";
+
+    // Start on a read-only section. Dashboard is opened only when permitted.
+    document.getElementById("searchSection").style.display = "block";
+    return invoiceAccess;
+
+  } catch (error) {
+    console.error("Invoice permission check failed:", error);
+    showPermissionMessage("Login or permission verification failed.");
+    window.location.replace("index.html");
+    throw error;
+  }
+})();
+
 // ---------- Auto Total ----------
 
 function calculateTotal(){
@@ -2329,7 +2422,14 @@ return true;
 
 // ---------- Preview ----------
 
-previewBtn.onclick=()=>{
+previewBtn.onclick=async()=>{
+
+if (!(await hasInvoiceAccess(editMode ? "edit" : "add"))) {
+  showPermissionMessage(editMode
+    ? "You do not have Edit permission."
+    : "You do not have Add permission.");
+  return;
+}
 
 if(!validateForm()) return;
 
@@ -2498,6 +2598,15 @@ saveInvoice();
 
     async function saveInvoice() {
       await authReady;
+
+      if (!(await hasInvoiceAccess(editMode ? "edit" : "add"))) {
+        loader.style.display = "none";
+        showPermissionMessage(editMode
+          ? "You do not have Edit permission."
+          : "You do not have Add permission.");
+        return;
+      }
+
       if (editMode) {
 
   const data = {
@@ -2787,7 +2896,12 @@ document.getElementById("downloadSection").style.display="none";
 }
 
 
-    function openNewInvoice(){
+    async function openNewInvoice(){
+
+  if (!(await hasInvoiceAccess("add"))) {
+    showPermissionMessage("You do not have Add permission.");
+    return;
+  }
 
   editMode = false;
   editDocId = "";
@@ -2829,7 +2943,12 @@ remarks.value = "";
 
 window.openNewInvoice = openNewInvoice;
 
-function showSearch(){
+async function showSearch(){
+
+  if (!(await hasInvoiceAccess("view"))) {
+    showPermissionMessage("You do not have View permission.");
+    return;
+  }
 
   document.querySelector(".dashboardTools").style.display = "none";
     document.getElementById("dashboardSection").style.display = "none";
@@ -2839,7 +2958,12 @@ document.getElementById("downloadSection").style.display="none";
 
 }
 
-function showDownload(){
+async function showDownload(){
+
+  if (!(await hasInvoiceAccess("view"))) {
+    showPermissionMessage("You do not have View permission.");
+    return;
+  }
 
   document.querySelector(".dashboardTools").style.display = "none";
   document.getElementById("dashboardSection").style.display = "none";
@@ -2855,6 +2979,11 @@ window.showSearch = showSearch;
     window.showDownload = showDownload;
     
     window.editInvoice = async function(docId){
+
+  if (!(await hasInvoiceAccess("edit"))) {
+    showPermissionMessage("You do not have Edit permission.");
+    return;
+  }
 
   editMode = true;
   editDocId = docId;
@@ -2905,7 +3034,7 @@ if (d.paymentStatus === "Rejected") {
 Edit Invoice
 `;
 
-newInvoiceBtn.style.display = "inline-block";
+newInvoiceBtn.style.display = invoiceAccess.add ? "inline-block" : "none";
       resetBtn.style.display = "none";
 
 };
@@ -3186,7 +3315,7 @@ let html = `
 <th>Total</th>
 <th>Status</th>
 ${hasRemarks ? "<th>Remarks</th>" : ""}
-<th>Edit</th>
+${invoiceAccess.edit ? "<th>Edit</th>" : ""}
 </tr>
 </thead>
 <tbody>
@@ -3216,11 +3345,11 @@ ${hasRemarks ? "<th>Remarks</th>" : ""}
 
 ${hasRemarks ? `<td>${d.remarks || ""}</td>` : ""}
 
-<td>
+${invoiceAccess.edit ? `<td>
 <button onclick="editInvoice('${docSnap.id}')">
 Edit
 </button>
-</td>
+</td>` : ""}
 </tr>
 `;
     }
@@ -3776,7 +3905,12 @@ window.showAlert = showAlert;
 window.closeAlertPopup = closeAlertPopup;
 
 
-    newInvoiceBtn.onclick = () => {
+    newInvoiceBtn.onclick = async () => {
+
+  if (!(await hasInvoiceAccess("add"))) {
+    showPermissionMessage("You do not have Add permission.");
+    return;
+  }
 
   editMode = false;
   editDocId = "";
@@ -3864,7 +3998,18 @@ let filteredInvoices = [];
     let dashboardLoaded = false;
 let dashboardLoading = false;
 
-function showDashboard(){
+invoiceAccessReady.then(() => {
+  if (invoiceAccess.view && !window.location.href.includes("permission-denied")) {
+    showSearch();
+  }
+}).catch(error => console.error("Invoice access initialization:", error));
+
+async function showDashboard(){
+
+    if (!(await hasInvoiceAccess("dashboardView"))) {
+      showPermissionMessage("You do not have Dashboard View permission.");
+      return;
+    }
 
     if(dashboardLoading) return;
 
