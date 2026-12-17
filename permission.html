@@ -86,7 +86,11 @@ button,a{font:inherit}
 
 
 
-.user-picker{position:relative;width:100%;max-width:100%;z-index:30}
+.user-picker{position:relative;width:100%;max-width:100%;z-index:2}
+/* Lift the entire selector panel above following panels while the menu is open. */
+.panel.user-select-panel{position:relative;z-index:auto}
+.panel.user-select-panel.picker-is-open{z-index:500}
+.user-picker-menu{z-index:10000!important;isolation:isolate}
 .user-picker-trigger{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid rgba(150,205,220,.2);border-radius:15px;background:linear-gradient(135deg,rgba(31,67,85,.98),rgba(18,43,59,.98));color:#eefaff;font:inherit;font-weight:750;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.12)}
 .user-picker-trigger:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .picker-chevron{font-size:22px;color:var(--mint);transition:transform .18s ease}
@@ -117,7 +121,7 @@ button,a{font:inherit}
     <div class="admin-chip">✦ ADMIN ACCESS ONLY</div>
   </section>
 
-  <section class="panel">
+  <section class="panel user-select-panel" id="userSelectPanel">
     <div class="section-title"><span class="section-no">01</span><h3>Select Sub User</h3></div>
     <div class="user-picker" id="userPicker">
       <button type="button" class="user-picker-trigger" id="userPickerTrigger" aria-expanded="false" aria-controls="userPickerMenu">
@@ -290,14 +294,15 @@ async function loadSelected(){
  updateCount();
 }
 function closeUserPicker(){
- const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger');
+ const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger'),panel=$('userSelectPanel');
  if(!picker||!menu||!trigger)return;
  picker.classList.remove('open');menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+ panel?.classList.remove('picker-is-open');
 }
 $('userPickerTrigger').addEventListener('click',()=>{
  const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger');
  const willOpen=menu.hidden;
- if(willOpen){menu.hidden=false;picker.classList.add('open');trigger.setAttribute('aria-expanded','true');$('userSearch').focus();}
+ if(willOpen){menu.hidden=false;picker.classList.add('open');$('userSelectPanel').classList.add('picker-is-open');trigger.setAttribute('aria-expanded','true');$('userSearch').focus();}
  else closeUserPicker();
 });
 document.addEventListener('click',e=>{if(!$('userPicker').contains(e.target))closeUserPicker();});
