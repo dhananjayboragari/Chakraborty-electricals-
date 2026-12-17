@@ -85,54 +85,20 @@ button,a{font:inherit}
 @media(max-width:600px){.user-grid{grid-template-columns:1fr}.user-card{padding:13px}.perm-row{grid-template-columns:minmax(100px,1.35fr) repeat(3,minmax(42px,.65fr))}}
 
 
-.user-dropdown{position:relative;width:100%}
-.user-dropdown-trigger{display:flex;align-items:center;justify-content:space-between;text-align:left;cursor:pointer}
-.dropdown-arrow{font-size:18px;color:#168e7b;transition:transform .18s}
-.user-dropdown.open .dropdown-arrow{transform:rotate(180deg)}
-.user-dropdown-menu{display:none;position:absolute;z-index:50;top:calc(100% + 8px);left:0;right:0;padding:13px;border:1px solid rgba(66,230,192,.3);border-radius:17px;background:linear-gradient(150deg,#153b4b,#0b2638);box-shadow:0 22px 55px rgba(0,0,0,.42);max-height:min(430px,65vh);overflow:auto}
-.user-dropdown.open .user-dropdown-menu{display:block;animation:popIn .16s ease}
-.user-search{margin-bottom:12px}
-.user-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}
-.user-card{padding:12px;border-radius:13px}
-.user-card .user-avatar{width:39px;height:39px;flex-basis:39px;border-radius:12px}
-.user-card .user-name{font-size:13px}
-.user-card .user-email{font-size:10px}
-.user-card .user-id{font-size:9px}
-@media(max-width:600px){.user-dropdown-menu{max-height:60vh}.user-grid{grid-template-columns:1fr}}
 
-
-/* Keep the user picker as an overlay; it must not move the sections below it. */
-.panel:has(.user-dropdown){position:relative;z-index:1;overflow:visible}
-.panel:has(.user-dropdown):has(.user-dropdown.open){z-index:500}
-.user-dropdown{position:relative;z-index:2}
-.user-dropdown.open{z-index:600}
-.user-dropdown-menu[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
-.user-dropdown-menu:not([hidden]){visibility:visible!important}
-.user-dropdown-menu{
- position:absolute!important;top:calc(100% + 9px)!important;left:0!important;right:0!important;
- z-index:9999!important;max-height:65vh!important;overflow:hidden!important;
- display:none!important;flex-direction:column;gap:10px;pointer-events:none;
-}
-.user-dropdown.open .user-dropdown-menu{display:flex!important;pointer-events:auto}
-.user-dropdown-menu[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
-.user-search{position:sticky;top:0;z-index:2;flex:0 0 auto;margin:0!important}
-.user-grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;
- max-height:calc(65vh - 76px);overflow-y:auto;overscroll-behavior:contain;
- padding:2px 5px 5px 2px;align-content:start;
-}
-.user-grid::-webkit-scrollbar{width:6px}
-.user-grid::-webkit-scrollbar-thumb{background:rgba(100,220,195,.45);border-radius:10px}
-@media(max-width:600px){
- .user-dropdown-menu{max-height:62vh!important}
- .user-grid{grid-template-columns:1fr;max-height:calc(62vh - 76px)}
-}
-
-
-/* Final WebView safeguard: the hidden attribute must win even if the wrapper still has .open. */
-#userDropdownMenu[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-#userDropdown:not(.open) #userDropdownMenu{display:none!important;visibility:hidden!important;pointer-events:none!important}
-
+.user-picker{position:relative;width:100%;max-width:100%;z-index:30}
+.user-picker-trigger{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid rgba(150,205,220,.2);border-radius:15px;background:linear-gradient(135deg,rgba(31,67,85,.98),rgba(18,43,59,.98));color:#eefaff;font:inherit;font-weight:750;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.user-picker-trigger:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.picker-chevron{font-size:22px;color:var(--mint);transition:transform .18s ease}
+.user-picker.open .picker-chevron{transform:rotate(180deg)}
+.user-picker-menu{position:absolute;top:calc(100% + 8px);left:0;right:0;width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(100,220,195,.3);border-radius:16px;background:#102b3b;box-shadow:0 18px 45px rgba(0,0,0,.48);z-index:9999;max-height: min(390px, 65vh);overflow:hidden}
+.user-picker-menu[hidden]{display:none!important}
+.user-search{width:100%;margin:0 0 10px;box-sizing:border-box}
+.user-grid{display:grid;grid-template-columns:1fr;gap:8px;max-height: min(300px, 48vh);overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 3px 2px;align-content:start}
+.user-grid::-webkit-scrollbar{width:6px}.user-grid::-webkit-scrollbar-thumb{background:rgba(100,220,195,.45);border-radius:10px}
+.user-card{width:100%;text-align:left;display:flex;align-items:center;gap:10px}
+.user-card.selected{outline:2px solid var(--mint)}
+@media(max-width:600px){.user-picker-menu{max-height:62vh}.user-grid{max-height:45vh}}
 </style></head><body>
 <main class="wrap">
   <header class="top">
@@ -153,11 +119,11 @@ button,a{font:inherit}
 
   <section class="panel">
     <div class="section-title"><span class="section-no">01</span><h3>Select Sub User</h3></div>
-    <div class="user-dropdown" id="userDropdown">
-      <button type="button" class="field user-dropdown-trigger" id="userDropdownTrigger" aria-expanded="false">
-        <span id="selectedUserLabel">Select a Sub User</span><span class="dropdown-arrow">▾</span>
+    <div class="user-picker" id="userPicker">
+      <button type="button" class="user-picker-trigger" id="userPickerTrigger" aria-expanded="false" aria-controls="userPickerMenu">
+        <span id="selectedUserLabel">Select a Sub User</span><span class="picker-chevron" aria-hidden="true">⌄</span>
       </button>
-      <div class="user-dropdown-menu" id="userDropdownMenu" hidden>
+      <div class="user-picker-menu" id="userPickerMenu" hidden>
         <input id="userSearch" class="field user-search" type="search" placeholder="Search user name, email or ID...">
         <div id="userList" class="user-grid"><div class="user-loading">Loading users...</div></div>
       </div>
@@ -299,22 +265,7 @@ async function loadCCCs(){
   showPopup('CCC Load Failed',(e.code||e.message||'Unable to load CCC data.'),'error');
  }
 }
-function closeUserDropdown(){
- const wrap=$('userDropdown');
- const menu=$('userDropdownMenu');
- wrap.classList.remove('open');
- // Deterministically close the menu. The ID-based CSS safeguard also wins over
- // the more-specific .user-dropdown.open .user-dropdown-menu rule in WebViews.
- menu.setAttribute('hidden','');
- menu.hidden = true;
- menu.style.setProperty('display','none','important');
- menu.style.setProperty('visibility','hidden','important');
- menu.style.setProperty('opacity','0','important');
- menu.style.setProperty('pointer-events','none','important');
- $('userDropdownTrigger').setAttribute('aria-expanded','false');
-}
 async function loadSelected(){
- closeUserDropdown();
  $$('input[data-button]').forEach(x=>x.checked=false);
  $$('input[data-page]').forEach(x=>x.checked=false);
  $$('input[data-ccc]').forEach(x=>x.checked=false);
@@ -338,40 +289,31 @@ async function loadSelected(){
  $$('input[data-ccc]').forEach(x=>x.checked=cp.includes(x.dataset.ccc));
  updateCount();
 }
-// Start with the dropdown menu fully closed, including inline WebView styles.
-closeUserDropdown();
-$('userDropdownTrigger').addEventListener('click',()=>{
- const wrap=$('userDropdown');
- const open=!wrap.classList.contains('open');
- if(open){
-  const menu=$('userDropdownMenu');
-  menu.removeAttribute('hidden');
-  menu.hidden=false;
-  menu.style.removeProperty('display');
-  menu.style.removeProperty('visibility');
-  menu.style.removeProperty('opacity');
-  menu.style.removeProperty('pointer-events');
-  wrap.classList.add('open');
-  $('userDropdownTrigger').setAttribute('aria-expanded','true');
-  $('userSearch').value='';renderUsers('');
-  requestAnimationFrame(()=>$('userSearch').focus());
- }else{closeUserDropdown();}
+function closeUserPicker(){
+ const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger');
+ if(!picker||!menu||!trigger)return;
+ picker.classList.remove('open');menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+}
+$('userPickerTrigger').addEventListener('click',()=>{
+ const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger');
+ const willOpen=menu.hidden;
+ if(willOpen){menu.hidden=false;picker.classList.add('open');trigger.setAttribute('aria-expanded','true');$('userSearch').focus();}
+ else closeUserPicker();
 });
-document.addEventListener('click',e=>{
- if(!$('userDropdown').contains(e.target)) closeUserDropdown();
-});
+document.addEventListener('click',e=>{if(!$('userPicker').contains(e.target))closeUserPicker();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeUserPicker();});
 $('userList').addEventListener('click',e=>{
  const card=e.target.closest('[data-user-id]');
  if(!card)return;
  selectedUserId=card.dataset.userId;
- closeUserDropdown();
  const chosen=users.find(u=>u.id===selectedUserId);
  $('selectedUserLabel').textContent=chosen?(chosen.name||chosen.email||chosen.id):'Select a Sub User';
- closeUserDropdown();
  renderUsers($('userSearch').value);
+ closeUserPicker();
  loadSelected().catch(err=>{console.error(err);showPopup('Permission Load Failed',err.message||'Unable to load permissions.','error')});
 });
 $('userSearch').addEventListener('input',()=>renderUsers($('userSearch').value));
+closeUserPicker();
 $('cccList').addEventListener('change',updateCount);
 $('saveBtn').addEventListener('click',async()=>{
  const uid=selectedUserId;
