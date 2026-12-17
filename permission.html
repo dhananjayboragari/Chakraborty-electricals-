@@ -114,6 +114,7 @@ button,a{font:inherit}
  display:none!important;flex-direction:column;gap:10px;pointer-events:none;
 }
 .user-dropdown.open .user-dropdown-menu{display:flex!important;pointer-events:auto}
+.user-dropdown-menu[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 .user-search{position:sticky;top:0;z-index:2;flex:0 0 auto;margin:0!important}
 .user-grid{
  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;
@@ -126,6 +127,11 @@ button,a{font:inherit}
  .user-dropdown-menu{max-height:62vh!important}
  .user-grid{grid-template-columns:1fr;max-height:calc(62vh - 76px)}
 }
+
+
+/* Final WebView safeguard: the hidden attribute must win even if the wrapper still has .open. */
+#userDropdownMenu[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#userDropdown:not(.open) #userDropdownMenu{display:none!important;visibility:hidden!important;pointer-events:none!important}
 
 </style></head><body>
 <main class="wrap">
@@ -295,8 +301,16 @@ async function loadCCCs(){
 }
 function closeUserDropdown(){
  const wrap=$('userDropdown');
+ const menu=$('userDropdownMenu');
  wrap.classList.remove('open');
- $('userDropdownMenu').hidden=true;
+ // Deterministically close the menu. The ID-based CSS safeguard also wins over
+ // the more-specific .user-dropdown.open .user-dropdown-menu rule in WebViews.
+ menu.setAttribute('hidden','');
+ menu.hidden = true;
+ menu.style.setProperty('display','none','important');
+ menu.style.setProperty('visibility','hidden','important');
+ menu.style.setProperty('opacity','0','important');
+ menu.style.setProperty('pointer-events','none','important');
  $('userDropdownTrigger').setAttribute('aria-expanded','false');
 }
 async function loadSelected(){
@@ -324,12 +338,20 @@ async function loadSelected(){
  $$('input[data-ccc]').forEach(x=>x.checked=cp.includes(x.dataset.ccc));
  updateCount();
 }
+// Start with the dropdown menu fully closed, including inline WebView styles.
+closeUserDropdown();
 $('userDropdownTrigger').addEventListener('click',()=>{
  const wrap=$('userDropdown');
  const open=!wrap.classList.contains('open');
  if(open){
+  const menu=$('userDropdownMenu');
+  menu.removeAttribute('hidden');
+  menu.hidden=false;
+  menu.style.removeProperty('display');
+  menu.style.removeProperty('visibility');
+  menu.style.removeProperty('opacity');
+  menu.style.removeProperty('pointer-events');
   wrap.classList.add('open');
-  $('userDropdownMenu').hidden=false;
   $('userDropdownTrigger').setAttribute('aria-expanded','true');
   $('userSearch').value='';renderUsers('');
   requestAnimationFrame(()=>$('userSearch').focus());
