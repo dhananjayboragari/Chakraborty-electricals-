@@ -90,6 +90,10 @@ button,a{font:inherit}
 /* Lift the entire selector panel above following panels while the menu is open. */
 .panel.user-select-panel{position:relative;z-index:auto}
 .panel.user-select-panel.picker-is-open{z-index:500}
+/* After a user is selected, restore every permission panel/card to the front layer. */
+body.user-selected .panel{position:relative!important;z-index:20!important;transform:translateZ(0)}
+body.user-selected .panel .item,
+body.user-selected .panel .perm-row{position:relative;z-index:21}
 .user-picker-menu{z-index:2147483647!important;isolation:isolate}
 .user-picker-trigger{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid rgba(150,205,220,.2);border-radius:15px;background:linear-gradient(135deg,rgba(31,67,85,.98),rgba(18,43,59,.98));color:#eefaff;font:inherit;font-weight:750;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.12)}
 .user-picker-trigger:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
@@ -310,14 +314,15 @@ function positionUserPickerMenu(){
 function closeUserPicker(){
  const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger'),panel=$('userSelectPanel');
  if(!picker||!menu||!trigger)return;
- picker.classList.remove('open');menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+ picker.classList.remove('open');menu.hidden=true;menu.style.display='none';trigger.setAttribute('aria-expanded','false');
  if(menu.parentElement!==picker)picker.appendChild(menu);
- panel?.classList.remove('picker-is-open');
+ menu.style.position='';menu.style.left='';menu.style.top='';menu.style.width='';menu.style.maxHeight='';menu.style.display='';
+ panel?.classList.remove('picker-is-open');if(panel)panel.style.zIndex=document.body.classList.contains('user-selected')?'20':'';
 }
 $('userPickerTrigger').addEventListener('click',()=>{
  const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger');
  const willOpen=menu.hidden;
- if(willOpen){document.body.appendChild(menu);menu.hidden=false;picker.classList.add('open');$('userSelectPanel').classList.add('picker-is-open');trigger.setAttribute('aria-expanded','true');positionUserPickerMenu();$('userSearch').focus();}
+ if(willOpen){document.body.appendChild(menu);menu.hidden=false;picker.classList.add('open');$('userSelectPanel').classList.add('picker-is-open');$('userSelectPanel').style.zIndex='600';trigger.setAttribute('aria-expanded','true');positionUserPickerMenu();$('userSearch').focus();}
  else closeUserPicker();
 });
 document.addEventListener('click',e=>{if(!$('userPicker').contains(e.target)&&!$('userPickerMenu').contains(e.target))closeUserPicker();});
@@ -328,6 +333,9 @@ $('userList').addEventListener('click',e=>{
  const card=e.target.closest('[data-user-id]');
  if(!card)return;
  selectedUserId=card.dataset.userId;
+ document.body.classList.add('user-selected');
+ // Bring all permission sections and their checkbox cards to the front after selection.
+ document.querySelectorAll('.panel').forEach(panel=>{panel.style.position='relative';panel.style.zIndex='20';});
  const chosen=users.find(u=>u.id===selectedUserId);
  $('selectedUserLabel').textContent=chosen?(chosen.name||chosen.email||chosen.id):'Select a Sub User';
  renderUsers($('userSearch').value);
