@@ -100,6 +100,29 @@ button,a{font:inherit}
 .user-card .user-id{font-size:9px}
 @media(max-width:600px){.user-dropdown-menu{max-height:60vh}.user-grid{grid-template-columns:1fr}}
 
+
+/* Keep the user picker as an overlay; it must not move the sections below it. */
+.panel:has(.user-dropdown){position:relative;z-index:200;overflow:visible}
+.user-dropdown{position:relative;z-index:300}
+.user-dropdown-menu{
+ position:absolute!important;top:calc(100% + 9px)!important;left:0!important;right:0!important;
+ z-index:9999!important;max-height:65vh!important;overflow:hidden!important;
+ display:none;flex-direction:column;gap:10px;
+}
+.user-dropdown.open .user-dropdown-menu{display:flex}
+.user-search{position:sticky;top:0;z-index:2;flex:0 0 auto;margin:0!important}
+.user-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;
+ max-height:calc(65vh - 76px);overflow-y:auto;overscroll-behavior:contain;
+ padding:2px 5px 5px 2px;align-content:start;
+}
+.user-grid::-webkit-scrollbar{width:6px}
+.user-grid::-webkit-scrollbar-thumb{background:rgba(100,220,195,.45);border-radius:10px}
+@media(max-width:600px){
+ .user-dropdown-menu{max-height:62vh!important}
+ .user-grid{grid-template-columns:1fr;max-height:calc(62vh - 76px)}
+}
+
 </style></head><body>
 <main class="wrap">
   <header class="top">
@@ -263,7 +286,7 @@ async function loadCCCs(){
   renderCCCs();
  }catch(e){
   console.error('CCC load error:',e);cccs=[];renderCCCs();
-  showPopup('CCC Load Failed',(e.code||e.message)+'।','error');
+  showPopup('CCC Load Failed',(e.code||e.message||'Unable to load CCC data.'),'error');
  }
 }
 async function loadSelected(){
@@ -274,7 +297,7 @@ async function loadSelected(){
  if(!uid){updateCount();return;}
  
  const snap=await getDoc(doc(db,'users',uid));
- if(!snap.exists()){updateCount();showPopup('User Not Found','এই User-এর Firestore document পাওয়া যায়নি।','error');return;}
+ if(!snap.exists()){updateCount();showPopup('User Not Found','The selected user record could not be found.','error');return;}
  const data=snap.data()||{},bp=data.buttonPermissions||{};
  const cp=Array.isArray(data.cccPermissions)?data.cccPermissions:[];
  const pp=data.pagePermissions||data.solarPagePermissions||data.page_permissions||
@@ -317,7 +340,7 @@ $('userSearch').addEventListener('input',()=>renderUsers($('userSearch').value))
 $('cccList').addEventListener('change',updateCount);
 $('saveBtn').addEventListener('click',async()=>{
  const uid=selectedUserId;
- if(!uid){showPopup('Select a User','আগে একটি User Card নির্বাচন করুন।','error');return;}
+ if(!uid){showPopup('Select a User','Please select a user first.','error');return;}
  const btn=$('saveBtn');btn.disabled=true;btn.textContent='Saving...';
  const updates={cccPermissions:$$('input[data-ccc]:checked').map(x=>x.dataset.ccc),
                 permissionsUpdatedAt:serverTimestamp()};
@@ -358,12 +381,12 @@ $('saveBtn').addEventListener('click',async()=>{
   });
   if(mismatches)throw new Error('Firebase যাচাইয়ে '+mismatches+'টি Permission mismatch পাওয়া গেছে।');
   updateCount();
-  showPopup('Permission Saved Successfully','নির্বাচিত Sub-user-এর Button, Page এবং CCC Permission Firebase-এ Save ও Verify হয়েছে। Untick করা Permission-ও সরানো হয়েছে।');
+  showPopup('Permission Saved Successfully','The selected user permissions have been saved and verified successfully.');
  }catch(e){
   console.error('Permission save error:',e);
   showPopup('Save Failed',(e.code||'')+' '+(e.message||e),'error');
  }finally{btn.disabled=false;btn.textContent='💾 SAVE PERMISSIONS';}
 });
-$('reloadBtn').addEventListener('click',async()=>{try{await loadUsers();await loadCCCs();await loadSelected();showPopup('Data Reloaded','User ও Permission data reload হয়েছে।');}catch(e){console.error(e);showPopup('Reload Failed',(e.code||'')+' '+e.message,'error')}});
-onAuthStateChanged(auth,async user=>{if(!user){location.href='index.html';return;}if((user.email||'').toLowerCase()!==ADMIN){showPopup('Access Denied','এই পেজটি শুধু Admin ব্যবহার করতে পারবেন।','error');$('popupClose').addEventListener('click',()=>location.href='home.html',{once:true});return;}try{renderButtons();renderPagePermissions();await Promise.all([loadUsers(),loadCCCs()]);}catch(e){console.error(e);showPopup('Data Load Failed',e.message||String(e),'error');}});
+$('reloadBtn').addEventListener('click',async()=>{try{await loadUsers();await loadCCCs();await loadSelected();showPopup('Data Reloaded','User and permission data have been reloaded successfully.');}catch(e){console.error(e);showPopup('Reload Failed',(e.code||'')+' '+e.message,'error')}});
+onAuthStateChanged(auth,async user=>{if(!user){location.href='index.html';return;}if((user.email||'').toLowerCase()!==ADMIN){showPopup('Access Denied','Only the administrator can access this page.','error');$('popupClose').addEventListener('click',()=>location.href='home.html',{once:true});return;}try{renderButtons();renderPagePermissions();await Promise.all([loadUsers(),loadCCCs()]);}catch(e){console.error(e);showPopup('Data Load Failed',e.message||String(e),'error');}});
 </script></body></html>
