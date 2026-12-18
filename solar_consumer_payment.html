@@ -3027,7 +3027,8 @@ async function startPanelBarcodeScanner(type = "panel"){
     try{
         const ZX = window.ZXing;
         const hints = new Map();
-        // Live camera uses the normal fast decoder; TRY_HARDER is reserved for photo fallback.
+        // Long 1D panel labels (typically Code 128) need harder row/scanline detection.
+        if(ZX.DecodeHintType && ZX.DecodeHintType.TRY_HARDER) hints.set(ZX.DecodeHintType.TRY_HARDER, true);
         if(ZX.DecodeHintType && ZX.DecodeHintType.POSSIBLE_FORMATS && ZX.BarcodeFormat){
             hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [
                 ZX.BarcodeFormat.CODE_128, ZX.BarcodeFormat.CODE_39, ZX.BarcodeFormat.CODE_93,
@@ -3066,11 +3067,16 @@ async function startPanelBarcodeScanner(type = "panel"){
                 const advanced = [];
                 if(caps.focusMode?.includes("continuous")) advanced.push({focusMode:"continuous"});
                 if(caps.exposureMode?.includes("continuous")) advanced.push({exposureMode:"continuous"});
+                // Optical/digital camera zoom helps narrow 1D barcodes fill more pixels.
+                if(caps.zoom && Number.isFinite(caps.zoom.max)){
+                    const targetZoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min || 1, 1.8));
+                    if(targetZoom > (caps.zoom.min || 1)) advanced.push({zoom:targetZoom});
+                }
                 if(advanced.length) await track.applyConstraints({advanced});
             }catch(e){ console.warn("Camera focus optimization unavailable", e); }
         }
         startAutoTorchCheck();
-        setPanelScannerStatus("Fast multi-format scan চালু। Barcode সোজা, কাত বা উল্টো থাকলেও চেষ্টা করবে। Barcode পুরোটা ফ্রেমে রাখুন; কম আলোতে Flashlight auto চালু হবে (ফোন support করলে)।");
+        setPanelScannerStatus("দ্রুত ও sensitive barcode scan চালু। লম্বা barcode-ও পড়ার চেষ্টা করবে। Barcode পুরোটা ফ্রেমে রাখুন; ক্যামেরা support করলে focus ও zoom নিজে ঠিক হবে।");
     }catch(error){
         console.error(error);
         setPanelScannerStatus("ক্যামেরা চালু হয়নি: " + (error?.message || "Camera permission Allow করুন"));
