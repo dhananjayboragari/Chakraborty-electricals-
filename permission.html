@@ -86,23 +86,18 @@ button,a{font:inherit}
 
 
 
-.user-picker{position:relative;width:100%;max-width:100%;z-index:2}
-/* Lift the entire selector panel above following panels while the menu is open. */
-.panel.user-select-panel{position:relative;z-index:auto}
-.panel.user-select-panel.picker-is-open{z-index:500}
-/* After a user is selected, restore every permission panel/card to the front layer. */
-body.user-selected .panel{position:relative!important;z-index:20!important;transform:translateZ(0)}
-body.user-selected .panel .item,
-body.user-selected .panel .perm-row{position:relative;z-index:21}
-.user-picker-menu{z-index:2147483647!important;isolation:isolate}
+/* Stable in-flow dropdown: no body portal or fixed-position layer */
+.user-picker{position:relative;width:100%;max-width:100%;z-index:1}
+.panel.user-select-panel{position:relative;z-index:1;overflow:visible;backdrop-filter:none}
+.panel.user-select-panel.picker-is-open{z-index:1000}
 .user-picker-trigger{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid rgba(150,205,220,.2);border-radius:15px;background:linear-gradient(135deg,rgba(31,67,85,.98),rgba(18,43,59,.98));color:#eefaff;font:inherit;font-weight:750;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.12)}
 .user-picker-trigger:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .picker-chevron{font-size:22px;color:var(--mint);transition:transform .18s ease}
 .user-picker.open .picker-chevron{transform:rotate(180deg)}
-.user-picker-menu{position:fixed;top:0;left:0;width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:12px;border:1px solid rgba(100,220,195,.3);border-radius:16px;background:#102b3b;box-shadow:0 18px 45px rgba(0,0,0,.65);z-index:2147483647;max-height:min(390px,65vh);overflow:hidden}
+.user-picker-menu{position:absolute;top:calc(100% + 10px);left:0;width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(100,220,195,.3);border-radius:16px;background:#102b3b;box-shadow:0 18px 45px rgba(0,0,0,.65);z-index:1001;max-height:min(390px,65vh);overflow:hidden}
 .user-picker-menu[hidden]{display:none!important}
 .user-search{width:100%;margin:0 0 10px;box-sizing:border-box}
-.user-grid{display:grid;grid-template-columns:1fr;gap:8px;max-height: min(300px, 48vh);overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 3px 2px;align-content:start}
+.user-grid{display:grid;grid-template-columns:1fr;gap:8px;max-height:min(300px,48vh);overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 3px 2px;align-content:start;-webkit-overflow-scrolling:touch}
 .user-grid::-webkit-scrollbar{width:6px}.user-grid::-webkit-scrollbar-thumb{background:rgba(100,220,195,.45);border-radius:10px}
 .user-card{width:100%;text-align:left;display:flex;align-items:center;gap:10px}
 .user-card.selected{outline:2px solid var(--mint)}
@@ -297,45 +292,24 @@ async function loadSelected(){
  $$('input[data-ccc]').forEach(x=>x.checked=cp.includes(x.dataset.ccc));
  updateCount();
 }
-function positionUserPickerMenu(){
- const trigger=$('userPickerTrigger'),menu=$('userPickerMenu');
- if(!trigger||!menu||menu.hidden)return;
- const r=trigger.getBoundingClientRect();
- const margin=12, maxW=Math.min(560,window.innerWidth-margin*2);
- const left=Math.max(margin,Math.min(r.left,window.innerWidth-maxW-margin));
- const below=window.innerHeight-r.bottom-16;
- const above=r.top-16;
- const maxH=Math.min(390,window.innerHeight*.62);
- const placeBelow=below>=Math.min(220,maxH)||above<Math.min(220,maxH);
- menu.style.left=left+'px';menu.style.width=maxW+'px';
- menu.style.top=placeBelow?Math.min(r.bottom+8,window.innerHeight-maxH-margin)+'px':Math.max(margin,r.top-maxH-8)+'px';
- menu.style.maxHeight=maxH+'px';
-}
 function closeUserPicker(){
  const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger'),panel=$('userSelectPanel');
  if(!picker||!menu||!trigger)return;
- picker.classList.remove('open');menu.hidden=true;menu.style.display='none';trigger.setAttribute('aria-expanded','false');
- if(menu.parentElement!==picker)picker.appendChild(menu);
- menu.style.position='';menu.style.left='';menu.style.top='';menu.style.width='';menu.style.maxHeight='';menu.style.display='';
- panel?.classList.remove('picker-is-open');if(panel)panel.style.zIndex=document.body.classList.contains('user-selected')?'20':'';
+ picker.classList.remove('open');menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+ panel?.classList.remove('picker-is-open');
 }
 $('userPickerTrigger').addEventListener('click',()=>{
  const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger');
  const willOpen=menu.hidden;
- if(willOpen){document.body.appendChild(menu);menu.hidden=false;picker.classList.add('open');$('userSelectPanel').classList.add('picker-is-open');$('userSelectPanel').style.zIndex='600';trigger.setAttribute('aria-expanded','true');positionUserPickerMenu();$('userSearch').focus();}
+ if(willOpen){menu.hidden=false;picker.classList.add('open');$('userSelectPanel').classList.add('picker-is-open');trigger.setAttribute('aria-expanded','true');}
  else closeUserPicker();
 });
-document.addEventListener('click',e=>{if(!$('userPicker').contains(e.target)&&!$('userPickerMenu').contains(e.target))closeUserPicker();});
-window.addEventListener('resize',positionUserPickerMenu);
-window.addEventListener('scroll',positionUserPickerMenu,true);
+document.addEventListener('click',e=>{if(!$('userPicker').contains(e.target))closeUserPicker();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeUserPicker();});
 $('userList').addEventListener('click',e=>{
  const card=e.target.closest('[data-user-id]');
  if(!card)return;
  selectedUserId=card.dataset.userId;
- document.body.classList.add('user-selected');
- // Bring all permission sections and their checkbox cards to the front after selection.
- document.querySelectorAll('.panel').forEach(panel=>{panel.style.position='relative';panel.style.zIndex='20';});
  const chosen=users.find(u=>u.id===selectedUserId);
  $('selectedUserLabel').textContent=chosen?(chosen.name||chosen.email||chosen.id):'Select a Sub User';
  renderUsers($('userSearch').value);
