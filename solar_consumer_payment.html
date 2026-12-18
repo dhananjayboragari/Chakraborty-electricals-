@@ -3177,6 +3177,7 @@ async function decodeUploadedBarcodeImage(file){
         // 1) Try the browser's native detector first. If it locates a barcode,
         // crop that exact area and enlarge it before handing it to ZXing.
         let detectedBox = null;
+        let nativeRawValue = "";
         if("BarcodeDetector" in window){
             try{
                 const supported = await BarcodeDetector.getSupportedFormats?.();
@@ -3185,8 +3186,8 @@ async function decodeUploadedBarcodeImage(file){
                 const detector = new BarcodeDetector({formats});
                 const found = await detector.detect(image);
                 if(found?.length){
-                    const item=found.find(x=>x.rawValue) || found[0];
-                    if(item.rawValue) return item.rawValue.trim();
+                    const item=found.find(x=>x.boundingBox) || found[0];
+                    if(item.rawValue) nativeRawValue=item.rawValue.trim();
                     if(item.boundingBox) detectedBox=item.boundingBox;
                 }
             }catch(e){ console.debug("Native barcode location unavailable; automatic crop fallback",e); }
@@ -3242,13 +3243,30 @@ async function decodeUploadedBarcodeImage(file){
             return c;
         }
 
-        // Prioritize the exact barcode area if the browser supplied its location.
+        // Browser barcode locator পাওয়া গেলে পুরো ছবির বদলে শুধু barcode অংশ crop করে বড় করে দেখাই।
         const regions=[];
         if(detectedBox){
             const b=detectedBox, factor=scale;
-            const x=b.x*factor, y=b.y*factor, w=b.width*factor, h=b.height*factor;
-            const padX=w*.28, padY=h*.55;
-            regions.push([x-padX,y-padY,w+2*padX,h+2*padY]);
+            const x=Math.max(0,b.x*factor), y=Math.max(0,b.y*factor);
+            const w=Math.min(W-x,b.width*factor), h=Math.min(H-y,b.height*factor);
+            const padX=w*.22, padY=h*.45;
+            const cropX=Math.max(0,x-padX), cropY=Math.max(0,y-padY);
+            const cropW=Math.min(W-cropX,w+2*padX), cropH=Math.min(H-cropY,h+2*padY);
+            regions.push([cropX,cropY,cropW,cropH]);
+            // User sees the automatically located, cropped and enlarged barcode region.
+            const previewZoom=Math.min(4,Math.max(2,1800/Math.max(cropW,cropH)));
+            const preview=cropCanvas(cropX,cropY,cropW,cropH,previewZoom,0,false);
+            showScannerImage(preview.toDataURL("image/jpeg",0.94));
+            setScannerWorking("ছবির মধ্যে Barcode খুঁজে Crop ও Zoom করা হয়েছে…");
+            await new Promise(resolve=>setTimeout(resolve,450));
+            const croppedValue=await decodeCanvas(preview);
+            if(croppedValue) return croppedValue;
+            if(nativeRawValue) return nativeRawValue;
+        }else if(nativeRawValue){
+            // Native detector text পাওয়া গেলে তবুও ছবিটি preview-তে দেখিয়ে তারপর গ্রহণ করি।
+            showScannerImage(imageUrl);
+            await new Promise(resolve=>setTimeout(resolve,350));
+            return nativeRawValue;
         }
         // Automatic image zoom: center, full-width bands, then overlapping tiles.
         regions.push([0,0,W,H]);
