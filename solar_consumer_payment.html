@@ -2899,6 +2899,8 @@ setInverterSerialNumbers([]);
 /* ================= PANEL SERIAL NUMBERS ================= */
 let panelBarcodeReader = null;
 let panelBarcodeControls = null;
+let panelNativeDetectorTimer = null;
+let panelNativeDetectorRunning = false;
 let panelScannerFacingMode = "environment";
 let panelScannerBusy = false;
 let scannerTorchMode = "auto";
@@ -2916,6 +2918,8 @@ function setPanelScannerStatus(message){
 }
 
 async function stopPanelBarcodeScanner(){
+    if(panelNativeDetectorTimer){ clearInterval(panelNativeDetectorTimer); panelNativeDetectorTimer = null; }
+    panelNativeDetectorRunning = false;
     try{
         if(panelBarcodeControls){ panelBarcodeControls.stop(); panelBarcodeControls = null; }
         if(panelBarcodeReader && typeof panelBarcodeReader.reset === "function") panelBarcodeReader.reset();
@@ -2925,6 +2929,66 @@ async function stopPanelBarcodeScanner(){
     if(video && video.srcObject){ video.srcObject.getTracks().forEach(track => track.stop()); video.srcObject = null; }
     scannerTorchOn = false;
     panelScannerBusy = false;
+}
+
+// Chrome-এর native BarcodeDetector live camera frame-এ scan করে।
+// ZXing scan পাশাপাশি চলবে; native API না থাকলে আগের scanner-ই কাজ করবে।
+function startNativeLiveBarcodeDetection(video){
+    if(!("BarcodeDetector" in window) || !video) return;
+    if(panelNativeDetectorTimer){ clearInterval(panelNativeDetectorTimer); panelNativeDetectorTimer = null; }
+
+    (async () => {
+        try{
+            const wanted = [
+                "code_128","code_39","code_93","codabar","ean_13","ean_8",
+                "itf","upc_a","upc_e","qr_code","data_matrix","pdf417","aztec"
+            ];
+            let formats = wanted;
+            try{
+                const supported = await BarcodeDetector.getSupportedFormats();
+                if(Array.isArray(supported) && supported.length){
+                    formats = wanted.filter(format => supported.includes(format));
+                }
+            }catch(e){}
+            if(!formats.length) return;
+
+            const detector = new BarcodeDetector({formats});
+            let detecting = false;
+            panelNativeDetectorRunning = true;
+
+            panelNativeDetectorTimer = setInterval(async () => {
+                if(!panelNativeDetectorRunning || panelScannerBusy || detecting ||
+                   !video.srcObject || video.readyState < 2 || !video.videoWidth) return;
+
+                detecting = true;
+                try{
+                    const results = await detector.detect(video);
+                    const item = results && results.find(result => result.rawValue);
+                    const scanned = item?.rawValue?.trim();
+                    if(scanned && !panelScannerBusy){
+                        const now = Date.now();
+                        if(scanned === scannerLastScanText && now - scannerLastScanAt < 1800) return;
+                        scannerLastScanText = scanned;
+                        scannerLastScanAt = now;
+                        panelScannerBusy = true;
+                        if(panelNativeDetectorTimer){ clearInterval(panelNativeDetectorTimer); panelNativeDetectorTimer = null; }
+                        panelNativeDetectorRunning = false;
+                        await stopPanelBarcodeScanner();
+                        $("serialScannerModal").classList.remove("show");
+                        await acceptScannedSerial(scanned);
+                    }
+                }catch(error){
+                    // Unsupported frame / temporary camera frame errors are ignored;
+                    // ZXing continues scanning in parallel.
+                }finally{
+                    detecting = false;
+                }
+            }, 220);
+        }catch(error){
+            panelNativeDetectorRunning = false;
+            console.debug("Native live BarcodeDetector unavailable; ZXing remains active.", error);
+        }
+    })();
 }
 
 function showBarcodeResultPopup(value){
@@ -3040,7 +3104,7 @@ async function startPanelBarcodeScanner(type = "panel"){
         panelBarcodeReader = new ZX.BrowserMultiFormatReader(hints, 85);
         const videoConstraints = {
             facingMode: {ideal: panelScannerFacingMode},
-            width: {ideal: 1280}, height: {ideal: 720},
+            width: {ideal: 1920}, height: {ideal: 1080},
             frameRate: {ideal: 30, max: 30}
         };
         panelBarcodeControls = await panelBarcodeReader.decodeFromConstraints(
@@ -3075,8 +3139,10 @@ async function startPanelBarcodeScanner(type = "panel"){
                 if(advanced.length) await track.applyConstraints({advanced});
             }catch(e){ console.warn("Camera focus optimization unavailable", e); }
         }
+        // Native Chrome detector + ZXing একসঙ্গে live frame scan করবে।
+        startNativeLiveBarcodeDetection($("serialScannerVideo"));
         startAutoTorchCheck();
-        setPanelScannerStatus("দ্রুত ও sensitive barcode scan চালু। লম্বা barcode-ও পড়ার চেষ্টা করবে। Barcode পুরোটা ফ্রেমে রাখুন; ক্যামেরা support করলে focus ও zoom নিজে ঠিক হবে।");
+        setPanelScannerStatus("দ্রুত ও sensitive barcode scan চালু। Chrome-এর native scan ও ZXing একসঙ্গে barcode পড়ার চেষ্টা করবে। Barcode পুরোটা ফ্রেমে রাখুন; ক্যামেরা support করলে focus ও zoom নিজে ঠিক হবে।");
     }catch(error){
         console.error(error);
         setPanelScannerStatus("ক্যামেরা চালু হয়নি: " + (error?.message || "Camera permission Allow করুন"));
