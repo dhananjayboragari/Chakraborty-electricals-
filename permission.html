@@ -295,13 +295,31 @@ async function loadSelected(){
 function closeUserPicker(){
  const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger'),panel=$('userSelectPanel');
  if(!picker||!menu||!trigger)return;
- picker.classList.remove('open');menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+ picker.classList.remove('open');
+ menu.hidden=true;
+ menu.style.display='none';
+ menu.style.visibility='hidden';
+ menu.style.pointerEvents='none';
+ trigger.setAttribute('aria-expanded','false');
  panel?.classList.remove('picker-is-open');
+ if(panel){panel.style.zIndex='1';panel.style.position='relative';}
+
 }
 $('userPickerTrigger').addEventListener('click',()=>{
  const picker=$('userPicker'),menu=$('userPickerMenu'),trigger=$('userPickerTrigger');
  const willOpen=menu.hidden;
- if(willOpen){menu.hidden=false;picker.classList.add('open');$('userSelectPanel').classList.add('picker-is-open');trigger.setAttribute('aria-expanded','true');}
+ if(willOpen){
+   menu.hidden=false;
+   menu.style.display='block';
+   menu.style.visibility='visible';
+   menu.style.pointerEvents='auto';
+   picker.classList.add('open');
+   const panel=$('userSelectPanel');
+   panel.classList.add('picker-is-open');
+   panel.style.position='relative';
+   panel.style.zIndex='1000';
+   trigger.setAttribute('aria-expanded','true');
+ }
  else closeUserPicker();
 });
 document.addEventListener('click',e=>{if(!$('userPicker').contains(e.target))closeUserPicker();});
@@ -314,7 +332,11 @@ $('userList').addEventListener('click',e=>{
  $('selectedUserLabel').textContent=chosen?(chosen.name||chosen.email||chosen.id):'Select a Sub User';
  renderUsers($('userSearch').value);
  closeUserPicker();
- loadSelected().catch(err=>{console.error(err);showPopup('Permission Load Failed',err.message||'Unable to load permissions.','error')});
+ loadSelected().then(()=>closeUserPicker()).catch(err=>{
+   closeUserPicker();
+   console.error(err);
+   showPopup('Permission Load Failed',err.message||'Unable to load permissions.','error')
+ });
 });
 $('userSearch').addEventListener('input',()=>renderUsers($('userSearch').value));
 closeUserPicker();
