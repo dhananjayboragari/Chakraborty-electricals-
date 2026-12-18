@@ -3027,7 +3027,7 @@ async function startPanelBarcodeScanner(type = "panel"){
     try{
         const ZX = window.ZXing;
         const hints = new Map();
-        if(ZX.DecodeHintType && ZX.DecodeHintType.TRY_HARDER) hints.set(ZX.DecodeHintType.TRY_HARDER, true);
+        // Live camera uses the normal fast decoder; TRY_HARDER is reserved for photo fallback.
         if(ZX.DecodeHintType && ZX.DecodeHintType.POSSIBLE_FORMATS && ZX.BarcodeFormat){
             hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [
                 ZX.BarcodeFormat.CODE_128, ZX.BarcodeFormat.CODE_39, ZX.BarcodeFormat.CODE_93,
@@ -3036,11 +3036,11 @@ async function startPanelBarcodeScanner(type = "panel"){
                 ZX.BarcodeFormat.QR_CODE, ZX.BarcodeFormat.DATA_MATRIX, ZX.BarcodeFormat.PDF_417
             ].filter(v => v !== undefined));
         }
-        panelBarcodeReader = new ZX.BrowserMultiFormatReader(hints, 120);
+        panelBarcodeReader = new ZX.BrowserMultiFormatReader(hints, 85);
         const videoConstraints = {
             facingMode: {ideal: panelScannerFacingMode},
-            width: {ideal: 1920}, height: {ideal: 1080},
-            frameRate: {ideal: 30, max: 60}
+            width: {ideal: 1280}, height: {ideal: 720},
+            frameRate: {ideal: 30, max: 30}
         };
         panelBarcodeControls = await panelBarcodeReader.decodeFromConstraints(
             {audio:false, video:videoConstraints}, $("serialScannerVideo"),
@@ -3070,7 +3070,7 @@ async function startPanelBarcodeScanner(type = "panel"){
             }catch(e){ console.warn("Camera focus optimization unavailable", e); }
         }
         startAutoTorchCheck();
-        setPanelScannerStatus("দ্রুত multi-format scan চালু। Barcode সামনে/পাশ থেকে ধরে একটু স্থির রাখুন। কম আলোতে Flashlight auto চালু হবে যদি ফোন support করে।");
+        setPanelScannerStatus("Fast multi-format scan চালু। Barcode সোজা, কাত বা উল্টো থাকলেও চেষ্টা করবে। Barcode পুরোটা ফ্রেমে রাখুন; কম আলোতে Flashlight auto চালু হবে (ফোন support করলে)।");
     }catch(error){
         console.error(error);
         setPanelScannerStatus("ক্যামেরা চালু হয়নি: " + (error?.message || "Camera permission Allow করুন"));
@@ -3092,54 +3092,98 @@ async function decodeUploadedBarcodeImage(file){
     const imageUrl = URL.createObjectURL(file);
     try{
         const image = new Image();
+        image.decoding = "async";
         image.src = imageUrl;
         await new Promise((resolve,reject)=>{
             image.onload = resolve;
             image.onerror = () => reject(new Error("ছবিটি খোলা যায়নি"));
         });
 
-        // Try browser's native detector first where supported.
+        // Native decoder first: fast path for supported 1D/2D barcode formats.
         if("BarcodeDetector" in window){
             try{
-                const detector = new BarcodeDetector();
-                const nativeResults = await detector.detect(image);
-                if(nativeResults && nativeResults.length) return nativeResults[0].rawValue;
-            }catch(e){ console.warn("Native barcode detection failed; trying enhanced image.", e); }
+                const supported = await BarcodeDetector.getSupportedFormats?.();
+                const wanted = ["code_128","code_39","code_93","codabar","ean_13","ean_8",
+                    "itf","upc_a","upc_e","qr_code","data_matrix","pdf417","aztec"];
+                const formats = supported ? wanted.filter(x=>supported.includes(x)) : wanted;
+                const detector = new BarcodeDetector({formats});
+                const results = await detector.detect(image);
+                if(results?.length && results[0].rawValue) return results[0].rawValue.trim();
+            }catch(e){ console.debug("Native decoder fallback to ZXing",e); }
         }
 
-        const reader = new window.ZXing.BrowserMultiFormatReader();
-        const rotations = [0, 180, 90, 270];
-        for(const angle of rotations){
-            for(const enhance of [false, true]){
-                const canvas = document.createElement("canvas");
-                const sideways = angle === 90 || angle === 270;
-                canvas.width = sideways ? image.naturalHeight : image.naturalWidth;
-                canvas.height = sideways ? image.naturalWidth : image.naturalHeight;
-                const ctx = canvas.getContext("2d", {willReadFrequently:true});
-                ctx.save();
-                ctx.translate(canvas.width/2, canvas.height/2);
-                ctx.rotate(angle * Math.PI / 180);
-                ctx.drawImage(image, -image.naturalWidth/2, -image.naturalHeight/2);
-                ctx.restore();
+        if(!window.ZXing?.BrowserMultiFormatReader) throw new Error("Scanner library load হয়নি");
 
-                if(enhance){
-                    try{
-                        const frame = ctx.getImageData(0,0,canvas.width,canvas.height);
-                        const px = frame.data;
-                        for(let i=0;i<px.length;i+=4){
-                            const gray = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
-                            const contrast = Math.max(0, Math.min(255, (gray - 128)*1.65 + 128));
-                            px[i] = px[i+1] = px[i+2] = contrast;
-                        }
-                        ctx.putImageData(frame,0,0);
-                    }catch(e){ console.warn("Image enhancement skipped",e); }
-                }
+        // Resize huge phone photos before decoding to reduce delay and memory use.
+        const maxSide=1800;
+        const scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+        const baseW=Math.max(1,Math.round(image.naturalWidth*scale));
+        const baseH=Math.max(1,Math.round(image.naturalHeight*scale));
+        const ZX=window.ZXing;
+        const hints=new Map();
+        if(ZX.DecodeHintType?.TRY_HARDER) hints.set(ZX.DecodeHintType.TRY_HARDER,true);
+        if(ZX.DecodeHintType?.POSSIBLE_FORMATS && ZX.BarcodeFormat){
+            hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[
+                ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,ZX.BarcodeFormat.CODE_93,
+                ZX.BarcodeFormat.CODABAR,ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,
+                ZX.BarcodeFormat.ITF,ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,
+                ZX.BarcodeFormat.QR_CODE,ZX.BarcodeFormat.DATA_MATRIX,ZX.BarcodeFormat.PDF_417,
+                ZX.BarcodeFormat.AZTEC
+            ].filter(v=>v!==undefined));
+        }
+        const reader=new ZX.BrowserMultiFormatReader(hints,250);
 
+        async function tryCanvas(canvas){
+            try{
+                const result=await reader.decodeFromCanvas(canvas);
+                const value=result?.getText?.().trim();
+                if(value) return value;
+            }catch(e){}
+            return "";
+        }
+        function makeCanvas(angle,enhance=false){
+            const sideways=angle===90||angle===270;
+            const canvas=document.createElement("canvas");
+            canvas.width=sideways?baseH:baseW;
+            canvas.height=sideways?baseW:baseH;
+            const ctx=canvas.getContext("2d",{willReadFrequently:true});
+            ctx.save();
+            ctx.translate(canvas.width/2,canvas.height/2);
+            ctx.rotate(angle*Math.PI/180);
+            ctx.drawImage(image,-baseW/2,-baseH/2,baseW,baseH);
+            ctx.restore();
+            if(enhance){
                 try{
-                    const result = await reader.decodeFromCanvas(canvas);
-                    const value = (result?.getText ? result.getText() : "").trim();
-                    if(value) return value;
-                }catch(e){ /* try next orientation/enhancement */ }
+                    const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+                    const px=frame.data;
+                    for(let i=0;i<px.length;i+=4){
+                        const gray=.299*px[i]+.587*px[i+1]+.114*px[i+2];
+                        const v=Math.max(0,Math.min(255,(gray-118)*1.9+128));
+                        px[i]=px[i+1]=px[i+2]=v;
+                    }
+                    ctx.putImageData(frame,0,0);
+                }catch(e){}
+            }
+            return canvas;
+        }
+
+        // Fast path: normal direction, then contrast enhancement.
+        let canvas=makeCanvas(0,false);
+        let value=await tryCanvas(canvas);
+        if(value) return value;
+        canvas=makeCanvas(0,true);
+        value=await tryCanvas(canvas);
+        if(value) return value;
+
+        // Retry sideways and upside-down images only if the quick path fails.
+        for(const angle of [180,90,270]){
+            canvas=makeCanvas(angle,false);
+            value=await tryCanvas(canvas);
+            if(value) return value;
+            if(angle!==180){
+                canvas=makeCanvas(angle,true);
+                value=await tryCanvas(canvas);
+                if(value) return value;
             }
         }
         throw new Error("Barcode not detected");
