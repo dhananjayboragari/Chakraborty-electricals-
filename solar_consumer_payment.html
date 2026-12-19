@@ -3302,6 +3302,45 @@ async function decodeUploadedBarcodeImage(file){
             }
         }
 
+        // STAGE 1B: দ্রুত overlapping tiles-এ multi-reader দিয়ে বাদ পড়া barcode-এর
+        // অবস্থান খোঁজা। এখানে serial চূড়ান্ত করা নয়—প্রতিটি hit-এর crop location সংগ্রহ করা হয়।
+        if(ZX.GenericMultipleBarcodeReader && ZX.MultiFormatReader && ZX.RGBLuminanceSource && ZX.HybridBinarizer && ZX.BinaryBitmap){
+            const rows=3, cols=3, overlap=.16;
+            for(let r=0;r<rows;r++){
+                for(let c=0;c<cols;c++){
+                    const tw=W/cols, th=H/rows;
+                    const x=Math.max(0,Math.floor(c*tw-tw*overlap));
+                    const y=Math.max(0,Math.floor(r*th-th*overlap));
+                    const right=Math.min(W,Math.ceil((c+1)*tw+tw*overlap));
+                    const bottom=Math.min(H,Math.ceil((r+1)*th+th*overlap));
+                    const tile=document.createElement("canvas");
+                    tile.width=right-x; tile.height=bottom-y;
+                    tile.getContext("2d",{willReadFrequently:true}).drawImage(source,x,y,tile.width,tile.height,0,0,tile.width,tile.height);
+                    try{
+                        const px=tile.getContext("2d",{willReadFrequently:true}).getImageData(0,0,tile.width,tile.height);
+                        const lum=new ZX.RGBLuminanceSource(px.data,tile.width,tile.height);
+                        const bitmap=new ZX.BinaryBitmap(new ZX.HybridBinarizer(lum));
+                        const mf=new ZX.MultiFormatReader(); mf.setHints(hints);
+                        const found=new ZX.GenericMultipleBarcodeReader(mf).decodeMultiple(bitmap)||[];
+                        for(const result of found){
+                            const value=(result.getText?.()||"").trim(); if(!value) continue;
+                            const pts=result.getResultPoints?.()||[];
+                            if(!pts.length){ multiResults.push({text:value}); continue; }
+                            const xs=pts.map(q=>q.getX()), ys=pts.map(q=>q.getY());
+                            const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+                            // Linear barcode-এ ZXing points অনেক সময় একই লাইনে থাকে,
+                            // তাই crop-এ যথেষ্ট উপর-নিচের জায়গা রাখা হয়।
+                            const spanX=Math.max(40,maxX-minX), spanY=Math.max(40,maxY-minY);
+                            const padX=Math.max(35,spanX*.18), padY=Math.max(55,spanY*.9);
+                            const bx=Math.max(0,x+minX-padX), by=Math.max(0,y+minY-padY);
+                            const br=Math.min(W,x+maxX+padX), bb=Math.min(H,y+maxY+padY);
+                            multiResults.push({x:bx,y:by,width:Math.max(1,br-bx),height:Math.max(1,bb-by),text:value});
+                        }
+                    }catch(_){ /* ওই tile-এ কিছু না পেলে পরের tile */ }
+                }
+            }
+        }
+
         // Merge native and ZXing hits by decoded text; order by position on the image.
         const all=[];
         const addHit=(hit)=>{
@@ -3334,6 +3373,9 @@ async function decodeUploadedBarcodeImage(file){
             if(value && !serials.some(v=>v.toUpperCase()===value.toUpperCase())) serials.push(value);
             await new Promise(resolve=>setTimeout(resolve,0));
         }
+
+        // STAGE 2: Stage 1-এ পাওয়া প্রতিটি barcode-এর নির্দিষ্ট জায়গা crop করে
+        // zoom-এ decodeOne দিয়ে আবার পড়া হয়েছে। অপ্রয়োজনীয় full-image grid rescan বাদ।
 
         // If location APIs returned nothing, try full-image multi decode with a second
         // binarizer, then a single decode as a compatibility fallback.
