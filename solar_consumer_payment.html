@@ -3322,8 +3322,25 @@ async function decodeUploadedBarcodeImageMulti(file){
                 const supported=await BarcodeDetector.getSupportedFormats?.();
                 const formats=Array.isArray(supported)&&supported.length?wanted.filter(f=>supported.includes(f)):wanted;
                 const detector=new BarcodeDetector({formats});
-                const hits=await detector.detect(image);
-                (hits||[]).forEach(hit=>addValue(hit.rawValue));
+                // Detect at original size and enlarged sizes. Small QR stickers
+                // in a full-panel photo are often missed until enlarged.
+                const nativeSources=[image];
+                for(const factor of [1.5,2]){
+                    const nw=Math.round(image.naturalWidth*factor), nh=Math.round(image.naturalHeight*factor);
+                    const cap=Math.min(1,4000/Math.max(nw,nh));
+                    const enlarged=document.createElement('canvas');
+                    enlarged.width=Math.max(1,Math.round(nw*cap)); enlarged.height=Math.max(1,Math.round(nh*cap));
+                    const ectx=enlarged.getContext('2d');
+                    ectx.imageSmoothingEnabled=true;ectx.imageSmoothingQuality='high';
+                    ectx.drawImage(image,0,0,enlarged.width,enlarged.height);
+                    nativeSources.push(enlarged);
+                }
+                for(const source of nativeSources){
+                    try{
+                        const hits=await detector.detect(source);
+                        (hits||[]).forEach(hit=>addValue(hit.rawValue));
+                    }catch(sourceError){console.debug('Barcode detection pass skipped',sourceError);}
+                }
             }catch(e){console.debug('Multi native detection unavailable; using ZXing crop scan',e);}
         }
 
