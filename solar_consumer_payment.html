@@ -3174,19 +3174,19 @@ async function decodeUploadedBarcodeImage(file){
         const ZX = window.ZXing;
         if(!ZX?.BrowserMultiFormatReader) throw new Error("Scanner library load হয়নি");
 
-        const maxSide=2600;
-        const scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
-        const W=Math.max(1,Math.round(image.naturalWidth*scale));
-        const H=Math.max(1,Math.round(image.naturalHeight*scale));
-        const source=document.createElement("canvas");
+        const maxSide = 3000;
+        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth,image.naturalHeight));
+        const W = Math.max(1,Math.round(image.naturalWidth*scale));
+        const H = Math.max(1,Math.round(image.naturalHeight*scale));
+        const source = document.createElement("canvas");
         source.width=W; source.height=H;
         const sctx=source.getContext("2d",{willReadFrequently:true});
         sctx.imageSmoothingEnabled=true;
         sctx.imageSmoothingQuality="high";
         sctx.drawImage(image,0,0,W,H);
 
-        const wanted=["code_128","code_39","code_93","codabar","ean_13","ean_8","itf","upc_a","upc_e","qr_code","data_matrix","pdf417","aztec"];
-        const hints=new Map();
+        const formats = ["code_128","code_39","code_93","codabar","ean_13","ean_8","itf","upc_a","upc_e","qr_code","data_matrix","pdf417","aztec"];
+        const hints = new Map();
         if(ZX.DecodeHintType?.TRY_HARDER) hints.set(ZX.DecodeHintType.TRY_HARDER,true);
         if(ZX.DecodeHintType?.POSSIBLE_FORMATS && ZX.BarcodeFormat){
             hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[
@@ -3197,129 +3197,186 @@ async function decodeUploadedBarcodeImage(file){
                 ZX.BarcodeFormat.AZTEC
             ].filter(v=>v!==undefined));
         }
-        const reader=new ZX.BrowserMultiFormatReader(hints,100);
-        async function decodeCanvas(canvas){
+        const reader = new ZX.BrowserMultiFormatReader(hints,100);
+        async function decodeOne(canvas){
             try{
                 const result=await reader.decodeFromCanvas(canvas);
                 return result?.getText?.().trim() || "";
             }catch(_){ return ""; }
         }
-        function cropBarcode(box){
-            // Crop only the barcode itself with a small safety margin, not the full label/photo.
-            const padX=Math.max(8,box.width*.12);
-            const padY=Math.max(8,box.height*.28);
+        function makeCrop(box){
+            const padX=Math.max(10,box.width*.18);
+            const padY=Math.max(10,box.height*.35);
             const x=Math.max(0,Math.floor(box.x-padX));
             const y=Math.max(0,Math.floor(box.y-padY));
             const right=Math.min(W,Math.ceil(box.x+box.width+padX));
             const bottom=Math.min(H,Math.ceil(box.y+box.height+padY));
             const sw=Math.max(1,right-x), sh=Math.max(1,bottom-y);
-            const zoom=Math.min(5,Math.max(2,1800/Math.max(sw,sh)));
-            const canvas=document.createElement("canvas");
-            canvas.width=Math.min(3000,Math.round(sw*zoom));
-            canvas.height=Math.min(2200,Math.round(sh*zoom));
-            const ctx=canvas.getContext("2d",{willReadFrequently:true});
+            const zoom=Math.min(6,Math.max(2,1900/Math.max(sw,sh)));
+            const c=document.createElement("canvas");
+            c.width=Math.min(3000,Math.round(sw*zoom));
+            c.height=Math.min(2400,Math.round(sh*zoom));
+            const ctx=c.getContext("2d",{willReadFrequently:true});
             ctx.imageSmoothingEnabled=true;
             ctx.imageSmoothingQuality="high";
-            ctx.drawImage(source,x,y,sw,sh,0,0,canvas.width,canvas.height);
-            return canvas;
+            ctx.drawImage(source,x,y,sw,sh,0,0,c.width,c.height);
+            return c;
         }
 
-        // Detect all barcode positions in the original image first.
-        const boxes=[];
+        // Stage 1: ask Chrome to locate ALL QR/barcodes, not just the first result.
+        const located=[];
         if("BarcodeDetector" in window){
             try{
                 const supported=await BarcodeDetector.getSupportedFormats?.();
-                const formats=supported ? wanted.filter(f=>supported.includes(f)) : wanted;
-                const detector=new BarcodeDetector({formats});
-                const found=await detector.detect(image);
-                for(const hit of found||[]){
+                const wanted=supported ? formats.filter(f=>supported.includes(f)) : formats;
+                const detector=new BarcodeDetector({formats:wanted});
+                const hits=await detector.detect(image);
+                for(const hit of hits||[]){
                     const b=hit.boundingBox;
                     if(!b || !b.width || !b.height) continue;
-                    boxes.push({
+                    located.push({
                         x:b.x*scale,y:b.y*scale,width:b.width*scale,height:b.height*scale,
-                        rawValue:(hit.rawValue||"").trim()
+                        text:(hit.rawValue||"").trim()
                     });
                 }
-            }catch(error){
-                console.debug("Native multi barcode locator unavailable",error);
+            }catch(e){ console.debug("Native multi-detect unavailable",e); }
+        }
+
+        // Stage 2: ZXing's actual multi-reader searches the whole photo recursively.
+        // It is not a fixed 2/3/6/10-region scan.
+        let multiResults=[];
+        if(ZX.GenericMultipleBarcodeReader && ZX.MultiFormatReader &&
+           ZX.RGBLuminanceSource && ZX.HybridBinarizer && ZX.BinaryBitmap){
+            const attempts=[
+                {canvas:source, rotate:0},
+                {canvas:source, rotate:180}
+            ];
+            for(const attempt of attempts){
+                try{
+                    let c=attempt.canvas;
+                    if(attempt.rotate){
+                        const rotated=document.createElement("canvas");
+                        rotated.width=H; rotated.height=W;
+                        const rc=rotated.getContext("2d",{willReadFrequently:true});
+                        rc.translate(rotated.width/2,rotated.height/2);
+                        rc.rotate(Math.PI);
+                        rc.drawImage(source,-W/2,-H/2);
+                        c=rotated;
+                    }
+                    const pixels=c.getContext("2d",{willReadFrequently:true}).getImageData(0,0,c.width,c.height);
+                    const luminance=new ZX.RGBLuminanceSource(pixels.data,c.width,c.height);
+                    const bitmap=new ZX.BinaryBitmap(new ZX.HybridBinarizer(luminance));
+                    const mf=new ZX.MultiFormatReader();
+                    mf.setHints(hints);
+                    const multi=new ZX.GenericMultipleBarcodeReader(mf);
+                    const found=multi.decodeMultiple(bitmap)||[];
+                    for(const result of found){
+                        const text=(result.getText?.()||"").trim();
+                        if(!text) continue;
+                        const pts=result.getResultPoints?.()||[];
+                        if(pts.length){
+                            const xs=pts.map(q=>q.getX()), ys=pts.map(q=>q.getY());
+                            const minX=Math.min(...xs),maxX=Math.max(...xs);
+                            const minY=Math.min(...ys),maxY=Math.max(...ys);
+                            // QR corners/result points define an individual crop region.
+                            const pad=Math.max(28,(maxX-minX+maxY-minY)*.28);
+                            multiResults.push({
+                                x:Math.max(0,minX-pad),y:Math.max(0,minY-pad),
+                                width:Math.min(c.width,maxX-minX+pad*2),
+                                height:Math.min(c.height,maxY-minY+pad*2),
+                                text, rotated:!!attempt.rotate
+                            });
+                        }else multiResults.push({text,rotated:!!attempt.rotate});
+                    }
+                    if(multiResults.length) break;
+                }catch(e){ console.debug("ZXing multi-reader pass failed",e); }
             }
         }
 
-        // Sort serials in natural reading order (top-to-bottom, then left-to-right).
-        boxes.sort((a,b)=>Math.abs(a.y-b.y)>Math.max(a.height,b.height)*.45 ? a.y-b.y : a.x-b.x);
-
-        const values=[];
-        const addUnique=value=>{
-            const v=String(value||"").trim();
-            if(v && !values.some(old=>old.toUpperCase()===v.toUpperCase())) values.push(v);
+        // Merge native and ZXing hits by decoded text; order by position on the image.
+        const all=[];
+        const addHit=(hit)=>{
+            const text=String(hit.text||"").trim();
+            if(!text) return;
+            const key=text.toUpperCase();
+            if(all.some(v=>v.text.toUpperCase()===key)) return;
+            all.push({...hit,text});
         };
+        located.forEach(addHit);
+        multiResults.forEach(addHit);
 
-        // Each located barcode is separately cropped, enlarged and decoded, one by one.
-        for(let i=0;i<boxes.length;i++){
-            const crop=cropBarcode(boxes[i]);
-            showScannerImage(crop.toDataURL("image/jpeg",.94));
-            setScannerWorking("Barcode "+(i+1)+" / "+boxes.length+" — আলাদা Crop ও Zoom করে পড়া হচ্ছে…");
-            let value=await decodeCanvas(crop);
-            if(!value) value=boxes[i].rawValue;
-            addUnique(value);
+        // If the QR's payload is not the printed serial, the crop is still displayed
+        // separately so the user can visually verify the exact code being processed.
+        all.sort((a,b)=>(a.y??0)-(b.y??0) || (a.x??0)-(b.x??0));
+        const serials=[];
+        for(let i=0;i<all.length;i++){
+            const hit=all[i];
+            let value=hit.text;
+            if(hit.x!==undefined && hit.y!==undefined && !hit.rotated){
+                const crop=makeCrop(hit);
+                showScannerImage(crop.toDataURL("image/jpeg",.95));
+                setScannerWorking("Barcode "+(i+1)+" / "+all.length+" — আলাদা Crop ও Zoom করে পড়া হচ্ছে…");
+                const cropValue=await decodeOne(crop);
+                if(cropValue) value=cropValue;
+            }else{
+                showScannerImage(imageUrl);
+                setScannerWorking("Barcode "+(i+1)+" / "+all.length+" পাওয়া হয়েছে…");
+            }
+            if(value && !serials.some(v=>v.toUpperCase()===value.toUpperCase())) serials.push(value);
             await new Promise(resolve=>setTimeout(resolve,0));
         }
 
-        // Fallback: ZXing multi-reader can decode more than one barcode from the full image.
-        if(!values.length && ZX.GenericMultipleBarcodeReader && ZX.MultiFormatReader &&
-           ZX.RGBLuminanceSource && ZX.HybridBinarizer && ZX.BinaryBitmap){
+        // If location APIs returned nothing, try full-image multi decode with a second
+        // binarizer, then a single decode as a compatibility fallback.
+        if(!serials.length && ZX.GenericMultipleBarcodeReader && ZX.MultiFormatReader &&
+           ZX.RGBLuminanceSource && ZX.GlobalHistogramBinarizer && ZX.BinaryBitmap){
             try{
-                const pixels=sctx.getImageData(0,0,W,H);
-                const luminance=new ZX.RGBLuminanceSource(pixels.data,W,H);
-                const bitmap=new ZX.BinaryBitmap(new ZX.HybridBinarizer(luminance));
-                const multiReader=new ZX.MultiFormatReader();
-                multiReader.setHints(hints);
-                const multi=new ZX.GenericMultipleBarcodeReader(multiReader);
-                const results=multi.decodeMultiple(bitmap)||[];
-                for(const result of results) addUnique(result.getText?.());
-            }catch(error){ console.debug("ZXing multi barcode fallback failed",error); }
+                const px=sctx.getImageData(0,0,W,H);
+                const lum=new ZX.RGBLuminanceSource(px.data,W,H);
+                const bitmap=new ZX.BinaryBitmap(new ZX.GlobalHistogramBinarizer(lum));
+                const mf=new ZX.MultiFormatReader(); mf.setHints(hints);
+                const found=new ZX.GenericMultipleBarcodeReader(mf).decodeMultiple(bitmap)||[];
+                found.forEach(r=>{
+                    const v=(r.getText?.()||"").trim();
+                    if(v && !serials.some(x=>x.toUpperCase()===v.toUpperCase())) serials.push(v);
+                });
+            }catch(e){ console.debug("Second multi-decode pass failed",e); }
         }
-
-        // Last fallback keeps the old single-barcode behavior for browsers without
-        // native multi-detection and ZXing multi-reader support.
-        if(!values.length){
+        if(!serials.length){
+            showScannerImage(imageUrl);
             const full=document.createElement("canvas");
             full.width=W; full.height=H;
             full.getContext("2d").drawImage(source,0,0);
-            showScannerImage(imageUrl);
-            setScannerWorking("ছবির Barcode খোঁজা হচ্ছে…");
-            const single=await decodeCanvas(full);
-            addUnique(single);
+            const one=await decodeOne(full);
+            if(one) serials.push(one);
         }
-
-        if(!values.length) throw new Error("Barcode পাওয়া যায়নি। Barcode-গুলি পরিষ্কার ও সোজা করে ছবি তুলুন।");
-        return values;
+        if(!serials.length) throw new Error("ছবির Barcode শনাক্ত করা যায়নি।");
+        return serials;
     }finally{
         URL.revokeObjectURL(imageUrl);
     }
 }
 
 async function acceptScannedSerials(scannedValues){
-    const list=[...new Set((Array.isArray(scannedValues)?scannedValues:[scannedValues])
+    const values=[...new Set((Array.isArray(scannedValues)?scannedValues:[scannedValues])
         .map(v=>String(v||"").trim()).filter(Boolean))];
-    if(!list.length) return false;
-    const isInverter=activeSerialType==="inverter";
-    let added=0;
-    for(const scanned of list){
-        const existing=[...document.querySelectorAll(isInverter ? "#inverterSerialList .inverter-serial-input" : "#panelSerialList .panel-serial-input")]
-            .map(input=>input.value.trim().toUpperCase());
-        if(existing.includes(scanned.toUpperCase())) continue;
-        const confirmed=await showBarcodeResultPopup(scanned);
+    let accepted=0;
+    for(const value of values){
+        const isInverter=activeSerialType==="inverter";
+        const selector=isInverter ? "#inverterSerialList .inverter-serial-input" : "#panelSerialList .panel-serial-input";
+        const existing=[...document.querySelectorAll(selector)].map(el=>el.value.trim().toUpperCase());
+        if(existing.includes(value.toUpperCase())) continue;
+        const confirmed=await showBarcodeResultPopup(value);
         if(!confirmed) continue;
-        let inputs=[...document.querySelectorAll(isInverter ? "#inverterSerialList .inverter-serial-input" : "#panelSerialList .panel-serial-input")];
-        let target=inputs.find(input=>!input.value.trim());
+        let inputs=[...document.querySelectorAll(selector)];
+        let target=inputs.find(el=>!el.value.trim());
         if(!target) target=isInverter ? addInverterSerialRow("",false) : addPanelSerialRow("",false);
         target.value=confirmed;
         target.dispatchEvent(new Event("input",{bubbles:true}));
         if(isInverter) addInverterSerialRow("",true); else addPanelSerialRow("",true);
-        added++;
+        accepted++;
     }
-    return added>0;
+    return accepted>0;
 }
 async function captureAndDecodeBarcodePhoto(){
     const video = $("serialScannerVideo");
