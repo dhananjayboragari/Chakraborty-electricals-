@@ -3312,84 +3312,74 @@ async function decodeUploadedBarcodeImageMulti(file){
     try{
         const image=new Image(); image.decoding='async'; image.src=imageUrl;
         await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('ছবিটি খোলা যায়নি'));});
-        const foundValues=[];
-        const addValue=value=>{value=String(value||'').trim();if(value && !foundValues.some(v=>v.toUpperCase()===value.toUpperCase())) foundValues.push(value);};
+        const values=[];
+        const addValue=value=>{value=String(value||'').trim();if(value&&!values.some(v=>v.toUpperCase()===value.toUpperCase()))values.push(value);};
+        const ZX=window.ZXing;
+        if(!ZX?.BrowserMultiFormatReader) throw new Error('Scanner library load হয়নি');
+        const maxSide=2600,scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+        const W=Math.max(1,Math.round(image.naturalWidth*scale)),H=Math.max(1,Math.round(image.naturalHeight*scale));
+        const base=document.createElement('canvas');base.width=W;base.height=H;
+        const ctx=base.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,W,H);
+        const hints=new Map();
+        if(ZX.DecodeHintType?.TRY_HARDER)hints.set(ZX.DecodeHintType.TRY_HARDER,true);
+        if(ZX.DecodeHintType?.POSSIBLE_FORMATS&&ZX.BarcodeFormat)hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,ZX.BarcodeFormat.CODE_93,ZX.BarcodeFormat.CODABAR,ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,ZX.BarcodeFormat.ITF,ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,ZX.BarcodeFormat.QR_CODE,ZX.BarcodeFormat.DATA_MATRIX,ZX.BarcodeFormat.PDF_417,ZX.BarcodeFormat.AZTEC].filter(v=>v!==undefined));
+        const reader=new ZX.BrowserMultiFormatReader(hints,80);
+        async function decode(c){try{const r=await reader.decodeFromCanvas(c);addValue(r?.getText?.());return !!r;}catch(e){return false;}}
+        function crop(x,y,w,h,zoom=2,enhance=false){
+            x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.max(1,Math.min(W-x,Math.ceil(w)));h=Math.max(1,Math.min(H-y,Math.ceil(h)));
+            const factor=Math.max(zoom,500/w,180/h),out=document.createElement('canvas');
+            out.width=Math.min(3000,Math.round(w*factor));out.height=Math.min(1800,Math.round(h*factor));
+            const c=out.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(base,x,y,w,h,0,0,out.width,out.height);
+            if(enhance){try{const d=c.getImageData(0,0,out.width,out.height),p=d.data;for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2],v=Math.max(0,Math.min(255,(g-123)*2.1+128));p[i]=p[i+1]=p[i+2]=v;}c.putImageData(d,0,0);}catch(e){}}
+            return out;
+        }
 
-        // BarcodeDetector can identify multiple labels in one photo.
+        // 1) Native detector এক ছবির সব barcode box দিলে প্রতিটি আলাদা crop করে পড়ি।
         if('BarcodeDetector' in window){
             try{
                 const wanted=['code_128','code_39','code_93','codabar','ean_13','ean_8','itf','upc_a','upc_e','qr_code','data_matrix','pdf417','aztec'];
                 const supported=await BarcodeDetector.getSupportedFormats?.();
                 const formats=Array.isArray(supported)&&supported.length?wanted.filter(f=>supported.includes(f)):wanted;
                 const detector=new BarcodeDetector({formats});
-                // Detect at original size and enlarged sizes. Small QR stickers
-                // in a full-panel photo are often missed until enlarged.
-                const nativeSources=[image];
-                for(const factor of [1.5,2]){
-                    const nw=Math.round(image.naturalWidth*factor), nh=Math.round(image.naturalHeight*factor);
-                    const cap=Math.min(1,4000/Math.max(nw,nh));
-                    const enlarged=document.createElement('canvas');
-                    enlarged.width=Math.max(1,Math.round(nw*cap)); enlarged.height=Math.max(1,Math.round(nh*cap));
-                    const ectx=enlarged.getContext('2d');
-                    ectx.imageSmoothingEnabled=true;ectx.imageSmoothingQuality='high';
-                    ectx.drawImage(image,0,0,enlarged.width,enlarged.height);
-                    nativeSources.push(enlarged);
+                const hits=await detector.detect(image);
+                for(const hit of hits||[]){
+                    addValue(hit.rawValue);
+                    if(hit.boundingBox){const b=hit.boundingBox,px=b.width*.35,py=b.height*.5;const x=Math.max(0,b.x-px),y=Math.max(0,b.y-py),w=Math.min(W-x,b.width+2*px),h=Math.min(H-y,b.height+2*py);await decode(crop(x,y,w,h,2.4));}
                 }
-                for(const source of nativeSources){
-                    try{
-                        const hits=await detector.detect(source);
-                        (hits||[]).forEach(hit=>addValue(hit.rawValue));
-                    }catch(sourceError){console.debug('Barcode detection pass skipped',sourceError);}
-                }
-            }catch(e){console.debug('Multi native detection unavailable; using ZXing crop scan',e);}
+            }catch(e){console.debug('Native multi barcode detection skipped',e);}
         }
 
-        const ZX=window.ZXing;
-        if(!ZX?.BrowserMultiFormatReader) throw new Error('Scanner library load হয়নি');
-        const maxSide=2600, scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
-        const W=Math.max(1,Math.round(image.naturalWidth*scale)), H=Math.max(1,Math.round(image.naturalHeight*scale));
-        const base=document.createElement('canvas'); base.width=W;base.height=H;
-        const bctx=base.getContext('2d',{willReadFrequently:true}); bctx.imageSmoothingEnabled=true;bctx.imageSmoothingQuality='high';bctx.drawImage(image,0,0,W,H);
-        const hints=new Map();
-        if(ZX.DecodeHintType?.TRY_HARDER) hints.set(ZX.DecodeHintType.TRY_HARDER,true);
-        if(ZX.DecodeHintType?.POSSIBLE_FORMATS&&ZX.BarcodeFormat){
-            hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,ZX.BarcodeFormat.CODE_93,ZX.BarcodeFormat.CODABAR,ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,ZX.BarcodeFormat.ITF,ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,ZX.BarcodeFormat.QR_CODE,ZX.BarcodeFormat.DATA_MATRIX,ZX.BarcodeFormat.PDF_417,ZX.BarcodeFormat.AZTEC].filter(Boolean));
-        }
-        const reader=new ZX.BrowserMultiFormatReader(hints,120);
-        async function scanCanvas(canvas){
-            try{const result=await reader.decodeFromCanvas(canvas);addValue(result?.getText?.());return !!result;}catch(e){return false;}
-        }
-        function makeCrop(y,height,enhance=false){
-            const c=document.createElement('canvas'); c.width=W;c.height=Math.max(1,Math.min(H-y,Math.round(height)));
-            const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-            ctx.drawImage(base,0,y,W,c.height,0,0,W,c.height);
-            if(enhance){try{const d=ctx.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const g=.299*a[i]+.587*a[i+1]+.114*a[i+2],v=Math.max(0,Math.min(255,(g-122)*2.15+128));a[i]=a[i+1]=a[i+2]=v;}ctx.putImageData(d,0,0);}catch(e){}}
-            return c;
-        }
-        // Horizontal overlapping strips suit stacked panel labels; several
-        // divisions are tried so the method is not tied to a fixed panel count.
-        for(const divisions of [1,2,3,4,5,6,7,8,10,12]){
-            const band=H/divisions, overlap=Math.max(12,band*.28);
-            for(let i=0;i<divisions;i++){
-                const y=Math.max(0,Math.floor(i*band-overlap/2));
-                const bottom=Math.min(H,Math.ceil((i+1)*band+overlap/2));
-                const crop=makeCrop(y,bottom-y,false);
-                if(crop.width<700){
-                    const enlarged=document.createElement('canvas');enlarged.width=Math.min(2600,crop.width*2);enlarged.height=Math.round(crop.height*2);
-                    enlarged.getContext('2d').drawImage(crop,0,0,enlarged.width,enlarged.height);
-                    await scanCanvas(enlarged);
-                }else await scanCanvas(crop);
-                if(foundValues.length>=80) break;
+        // 2) দ্রুত row-by-row crop: fixed panel count নয়; overlapping slices-এ
+        // প্রতিটি barcode আলাদা অংশে পড়ার চেষ্টা হয়। label area আগে crop/zoom হয়।
+        async function scanSlices(count){
+            const before=values.length,band=H/count,overlap=band*.62;
+            for(let i=0;i<count;i++){
+                const y=Math.max(0,Math.floor(i*band-overlap/2)),bottom=Math.min(H,Math.ceil((i+1)*band+overlap/2)),height=bottom-y;
+                const label=crop(W*.16,y,W*.82,height,2.15,false);
+                const beforeStrip=values.length;
+                showScannerImage(label.toDataURL('image/jpeg',.86));
+                setScannerWorking('ছবির Barcode '+(i+1)+' আলাদা করে Crop ও Zoom করা হচ্ছে…');
+                await decode(label);
+                // এই strip-এ serial না মিললেই full-width crop চেষ্টা করে।
+                if(values.length===beforeStrip) await decode(crop(0,y,W,height,1.8,false));
             }
-            if(foundValues.length>=80) break;
+            return values.length-before;
         }
-        // Contrast-enhanced full image and central horizontal region fallback.
-        if(foundValues.length===0){await scanCanvas(makeCrop(0,H,true));}
-        if(!foundValues.length) throw new Error('এই ছবিতে Barcode পাওয়া যায়নি। Barcode-গুলি পরিষ্কার ও সোজা করে ছবি তুলুন।');
-        return foundValues;
+        const added20=await scanSlices(20);
+        const added28=await scanSlices(28);
+        // দ্বিতীয় pass-এ নতুন নম্বর এলে finer scan; নতুন কিছু না এলে এখানেই থামে।
+        if(added28>0) await scanSlices(36);
+        // কম আলো/ঝাপসা ছবিতে contrast crop fallback।
+        if(!values.length){
+            for(let i=0;i<24;i++){
+                const band=H/24,ov=band*.6,y=Math.max(0,Math.floor(i*band-ov/2)),bottom=Math.min(H,Math.ceil((i+1)*band+ov/2));
+                await decode(crop(W*.16,y,W*.82,bottom-y,2.2,true));
+            }
+        }
+        if(!values.length)throw new Error('এই ছবিতে Barcode পাওয়া যায়নি। Barcode-গুলি পরিষ্কার ও সোজা করে ছবি তুলুন।');
+        return values;
     }finally{URL.revokeObjectURL(imageUrl);}
 }
-
 async function acceptScannedSerials(scannedValues){
     const values=[...new Set((Array.isArray(scannedValues)?scannedValues:[scannedValues]).map(v=>String(v||'').trim()).filter(Boolean))];
     if(!values.length) return false;
