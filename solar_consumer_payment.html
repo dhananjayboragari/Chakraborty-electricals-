@@ -1763,7 +1763,7 @@ td{
 <div class="serial-actions">
 <button class="serial-scan-btn" id="openSerialScannerBtn" type="button">📷 Scan with Camera</button>
 <button class="serial-add" id="uploadBarcodeImageBtn" type="button">🖼️ Upload Barcode Image</button>
-<input accept="image/*,application/pdf,.pdf" id="barcodeImageInput" style="display:none" type="file"/>
+<input accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" id="barcodeImageInput" style="display:none" type="file"/>
 <button class="serial-add" id="addSerialBtn" type="button">＋ Add Serial Number</button>
 </div>
 <small style="display:block;margin-top:8px;color:#64748b;font-size:11px;line-height:1.5;">
@@ -3164,7 +3164,6 @@ $("uploadInverterBarcodeImageBtn").addEventListener("click", () => openBarcodeIm
 async function decodeCanvasBarcodeList(inputCanvas, labelPrefix, isPdfPage){
     const ZX=window.ZXing;
     if(!ZX?.BrowserMultiFormatReader) throw new Error("Scanner library load হয়নি");
-
     const hints=new Map();
     if(ZX.DecodeHintType?.TRY_HARDER) hints.set(ZX.DecodeHintType.TRY_HARDER,true);
     if(ZX.DecodeHintType?.POSSIBLE_FORMATS && ZX.BarcodeFormat){
@@ -3176,146 +3175,83 @@ async function decodeCanvasBarcodeList(inputCanvas, labelPrefix, isPdfPage){
             ZX.BarcodeFormat.AZTEC
         ].filter(v=>v!==undefined));
     }
-    const reader=new ZX.BrowserMultiFormatReader(hints,100);
-    const results=[];
-    const add=value=>{
-        const v=String(value||"").trim();
-        if(v && !results.some(x=>x.toUpperCase()===v.toUpperCase())) results.push(v);
-    };
-    const decodeSingle=async canvas=>{
+    const reader=new ZX.BrowserMultiFormatReader(hints,100), found=[];
+    const add=v=>{v=String(v||'').trim();if(v&&!found.some(x=>x.toUpperCase()===v.toUpperCase()))found.push(v);};
+    const decodeSingle=async c=>{try{return (await reader.decodeFromCanvas(c))?.getText?.().trim()||'';}catch(_){return '';}};
+    const decodeMulti=c=>{
         try{
-            const r=await reader.decodeFromCanvas(canvas);
-            return r?.getText?.().trim()||"";
-        }catch(_){return "";}
-    };
-    const decodeMulti=canvas=>{
-        if(!(ZX.GenericMultipleBarcodeReader && ZX.MultiFormatReader &&
-             ZX.RGBLuminanceSource && ZX.HybridBinarizer && ZX.BinaryBitmap)) return [];
-        try{
-            const c=canvas.getContext("2d",{willReadFrequently:true});
-            const d=c.getImageData(0,0,canvas.width,canvas.height);
-            const lum=new ZX.RGBLuminanceSource(d.data,canvas.width,canvas.height);
-            const bitmap=new ZX.BinaryBitmap(new ZX.HybridBinarizer(lum));
-            const mf=new ZX.MultiFormatReader(); mf.setHints(hints);
-            return (new ZX.GenericMultipleBarcodeReader(mf).decodeMultiple(bitmap)||[])
-                .map(x=>x.getText?.()).filter(Boolean);
+            if(!ZX.GenericMultipleBarcodeReader||!ZX.MultiFormatReader||!ZX.RGBLuminanceSource||!ZX.HybridBinarizer||!ZX.BinaryBitmap)return [];
+            const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height);
+            const lum=new ZX.RGBLuminanceSource(d.data,c.width,c.height), bitmap=new ZX.BinaryBitmap(new ZX.HybridBinarizer(lum));
+            const mf=new ZX.MultiFormatReader();mf.setHints(hints);
+            return (new ZX.GenericMultipleBarcodeReader(mf).decodeMultiple(bitmap)||[]).map(r=>r.getText?.()).filter(Boolean);
         }catch(_){return [];}
     };
-    const makeZoom=crop=>{
-        const zoom=Math.min(5,Math.max(2,1500/Math.max(crop.width,crop.height)));
-        const z=document.createElement("canvas");
-        z.width=Math.max(1,Math.min(3000,Math.round(crop.width*zoom)));
-        z.height=Math.max(1,Math.min(3000,Math.round(crop.height*zoom)));
-        const c=z.getContext("2d",{willReadFrequently:true});
-        c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
-        c.drawImage(crop,0,0,crop.width,crop.height,0,0,z.width,z.height);
-        return z;
-    };
-    const scanVariant=async canvas=>{
-        decodeMulti(canvas).forEach(add);
-        const one=await decodeSingle(canvas); add(one);
-    };
-
-    // Always scan a high-resolution full-page image first.
-    const base=document.createElement("canvas");
-    const maxSide=isPdfPage?4200:3600;
-    const scale=Math.min(1,maxSide/Math.max(inputCanvas.width,inputCanvas.height));
-    base.width=Math.max(1,Math.round(inputCanvas.width*scale));
-    base.height=Math.max(1,Math.round(inputCanvas.height*scale));
-    const bctx=base.getContext("2d",{willReadFrequently:true});
-    bctx.imageSmoothingEnabled=true;bctx.imageSmoothingQuality="high";
-    bctx.drawImage(inputCanvas,0,0,base.width,base.height);
-
-    if(isPdfPage){
-        // PDF: each PDF page is a separate scan target. Try full page, then
-        // enlarged and rotated versions for long Code-39 / Code-128 labels.
-        await scanVariant(base);
-        if(!results.length){
-            const rotations=[90,180,270];
-            for(const deg of rotations){
-                const rotated=document.createElement("canvas");
-                rotated.width=(deg%180)?base.height:base.width;
-                rotated.height=(deg%180)?base.width:base.height;
-                const rc=rotated.getContext("2d",{willReadFrequently:true});
-                rc.translate(rotated.width/2,rotated.height/2);
-                rc.rotate(deg*Math.PI/180);
-                rc.drawImage(base,-base.width/2,-base.height/2);
-                await scanVariant(rotated);
-                if(results.length) break;
-            }
-        }
-        if(!results.length){
-            // Try contrast-enhanced / binarized page image.
-            const variants=[];
-            const gray=document.createElement("canvas");
-            gray.width=base.width;gray.height=base.height;
-            const gc=gray.getContext("2d",{willReadFrequently:true});
-            gc.drawImage(base,0,0);
-            const frame=gc.getImageData(0,0,gray.width,gray.height);
-            const px=frame.data;
-            for(let i=0;i<px.length;i+=4){
-                const v=.299*px[i]+.587*px[i+1]+.114*px[i+2];
-                const contrast=Math.max(0,Math.min(255,(v-128)*2.15+128));
-                px[i]=px[i+1]=px[i+2]=contrast;
-            }
-            gc.putImageData(frame,0,0);
-            variants.push(gray);
-            const bw=document.createElement("canvas");
-            bw.width=gray.width;bw.height=gray.height;
-            const wc=bw.getContext("2d",{willReadFrequently:true});
-            wc.drawImage(gray,0,0);
-            const wf=wc.getImageData(0,0,bw.width,bw.height);
-            for(let i=0;i<wf.data.length;i+=4){
-                const v=wf.data[i]>155?255:0;
-                wf.data[i]=wf.data[i+1]=wf.data[i+2]=v;
-            }
-            wc.putImageData(wf,0,0);variants.push(bw);
-            for(const v of variants){await scanVariant(v);if(results.length)break;}
-        }
-        return results;
-    }
-
-    // Photo: use a multi-pass, overlapping tile search. Each tile is zoomed
-    // separately, so a barcode missed by a whole-image detector can still be found.
-    await scanVariant(base);
-
+    const scan=async c=>{decodeMulti(c).forEach(add);add(await decodeSingle(c));};
+    const base=document.createElement('canvas');
+    const maxSide=isPdfPage?4600:4000, scale=Math.min(1,maxSide/Math.max(inputCanvas.width,inputCanvas.height));
+    base.width=Math.max(1,Math.round(inputCanvas.width*scale));base.height=Math.max(1,Math.round(inputCanvas.height*scale));
+    const bc=base.getContext('2d',{willReadFrequently:true});bc.imageSmoothingEnabled=true;bc.imageSmoothingQuality='high';bc.drawImage(inputCanvas,0,0,base.width,base.height);
     const W=base.width,H=base.height;
-    const shortSide=Math.min(W,H);
-    const tileSize=Math.max(220,Math.min(Math.max(W,H),Math.round(shortSide*.82)));
-    const tileW=Math.min(W,tileSize);
-    const tileH=Math.min(H,tileSize);
-    const stepX=Math.max(90,Math.round(tileW*.52));
-    const stepY=Math.max(90,Math.round(tileH*.52));
-    const xs=[],ys=[];
-    for(let x=0;x+tileW<W;x+=stepX) xs.push(x);
-    xs.push(Math.max(0,W-tileW));
-    for(let y=0;y+tileH<H;y+=stepY) ys.push(y);
-    ys.push(Math.max(0,H-tileH));
-    const positions=[];
-    for(const y of [...new Set(ys)]) for(const x of [...new Set(xs)]) positions.push({x,y});
-    for(let i=0;i<positions.length;i++){
-        const pos=positions[i];
-        const crop=document.createElement("canvas");
-        crop.width=tileW;crop.height=tileH;
-        crop.getContext("2d",{willReadFrequently:true}).drawImage(base,pos.x,pos.y,tileW,tileH,0,0,tileW,tileH);
-        const zoomed=makeZoom(crop);
-        showScannerImage(zoomed.toDataURL("image/jpeg",.92));
-        setScannerWorking((labelPrefix||"ছবি")+" — আলাদা Crop/Zoom Scan "+(i+1)+" / "+positions.length);
-        await scanVariant(zoomed);
-        if(i%2===1) await new Promise(resolve=>setTimeout(resolve,0));
+    const crop=(x,y,w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));c.getContext('2d',{willReadFrequently:true}).drawImage(base,x,y,w,h,0,0,c.width,c.height);return c;};
+    const zoom=c=>{const z=document.createElement('canvas'),k=Math.min(4,Math.max(1.5,1700/Math.max(c.width,c.height)));z.width=Math.min(3600,Math.round(c.width*k));z.height=Math.min(3600,Math.round(c.height*k));const x=z.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,0,0,c.width,c.height,0,0,z.width,z.height);return z;};
+    const rotate=(c,deg)=>{const r=document.createElement('canvas');r.width=deg%180?c.height:c.width;r.height=deg%180?c.width:c.height;const x=r.getContext('2d',{willReadFrequently:true});x.translate(r.width/2,r.height/2);x.rotate(deg*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);return r;};
+
+    // Pass 1: complete page/photo, then all four reading orientations.
+    setScannerWorking((labelPrefix||'ছবি')+' — পুরো ছবি Scan হচ্ছে…');
+    await scan(base);
+    for(const deg of [90,180,270]){await scan(rotate(base,deg));}
+
+    // Pass 2: scan overlapping regions from TOP, BOTTOM, LEFT and RIGHT.
+    // This deliberately repeats the image so codes near edges are not skipped.
+    const regions=[];
+    const addRegion=(x,y,w,h,side)=>regions.push({x,y,w,h,side});
+    const bandX=Math.max(120,Math.round(W*.58)),bandY=Math.max(120,Math.round(H*.58));
+    // Top-to-bottom and bottom-to-top overlapping horizontal bands.
+    const bh=Math.max(100,Math.round(H*.30)), sy=Math.max(55,Math.round(bh*.48));
+    let ys=[];for(let y=0;y+bh<H;y+=sy)ys.push(y);ys.push(Math.max(0,H-bh));
+    [...new Set(ys)].forEach(y=>addRegion(0,y,W,bh,'top-bottom'));
+    [...new Set(ys)].reverse().forEach(y=>addRegion(0,y,W,bh,'bottom-top'));
+    // Left-to-right and right-to-left overlapping vertical bands.
+    const bw=Math.max(100,Math.round(W*.30)), sx=Math.max(55,Math.round(bw*.48));
+    let xs=[];for(let x=0;x+bw<W;x+=sx)xs.push(x);xs.push(Math.max(0,W-bw));
+    [...new Set(xs)].forEach(x=>addRegion(x,0,bw,H,'left-right'));
+    [...new Set(xs)].reverse().forEach(x=>addRegion(x,0,bw,H,'right-left'));
+    // Four large overlapping quadrants, then center cross strips.
+    const hw=W/2,hh=H/2;
+    addRegion(0,0,Math.min(W,hw*1.25),Math.min(H,hh*1.25),'top-left');
+    addRegion(Math.max(0,W-hw*1.25),0,Math.min(W,hw*1.25),Math.min(H,hh*1.25),'top-right');
+    addRegion(0,Math.max(0,H-hh*1.25),Math.min(W,hw*1.25),Math.min(H,hh*1.25),'bottom-left');
+    addRegion(Math.max(0,W-hw*1.25),Math.max(0,H-hh*1.25),Math.min(W,hw*1.25),Math.min(H,hh*1.25),'bottom-right');
+    addRegion(0,Math.max(0,H*.38),W,Math.min(H*.24,H),'middle-horizontal');
+    addRegion(Math.max(0,W*.38),0,Math.min(W*.24,W),H,'middle-vertical');
+
+    for(let i=0;i<regions.length;i++){
+        const r=regions[i], part=crop(r.x,r.y,r.w,r.h), enlarged=zoom(part);
+        showScannerImage(enlarged.toDataURL('image/jpeg',.92));
+        setScannerWorking((labelPrefix||'ছবি')+' — '+r.side+' দিক Scan '+(i+1)+'/'+regions.length+' | পাওয়া '+found.length);
+        await scan(enlarged);
+        // Try the unzoomed crop too; interpolation can occasionally hurt narrow bars.
+        await scan(part);
+        if(i%2===1)await new Promise(resolve=>setTimeout(resolve,0));
     }
 
-    // Additional overlapping horizontal strips are useful for labels placed
-    // in rows and preserve the full width of wide barcodes.
-    const stripH=Math.max(120,Math.round(H*.22));
-    const stripStep=Math.max(70,Math.round(stripH*.48));
-    for(let y=0;y+stripH<H;y+=stripStep){
-        const strip=document.createElement("canvas");
-        strip.width=W;strip.height=stripH;
-        strip.getContext("2d",{willReadFrequently:true}).drawImage(base,0,y,W,stripH,0,0,W,stripH);
-        await scanVariant(makeZoom(strip));
+    // Pass 3: contrast/threshold variants across the entire image, regardless of PDF/photo.
+    const gray=document.createElement('canvas');gray.width=W;gray.height=H;
+    const gc=gray.getContext('2d',{willReadFrequently:true});gc.drawImage(base,0,0);
+    const frame=gc.getImageData(0,0,W,H),px=frame.data;
+    for(let i=0;i<px.length;i+=4){const v=.299*px[i]+.587*px[i+1]+.114*px[i+2];const q=Math.max(0,Math.min(255,(v-128)*2.1+128));px[i]=px[i+1]=px[i+2]=q;}
+    gc.putImageData(frame,0,0);await scan(gray);
+    const bwc=document.createElement('canvas');bwc.width=W;bwc.height=H;
+    const wc=bwc.getContext('2d',{willReadFrequently:true});wc.drawImage(gray,0,0);
+    const wf=wc.getImageData(0,0,W,H),wp=wf.data;
+    for(let i=0;i<wp.length;i+=4){const q=wp[i]>150?255:0;wp[i]=wp[i+1]=wp[i+2]=q;}
+    wc.putImageData(wf,0,0);await scan(bwc);
+    // Re-run directional strips on enhanced image if the first passes found few.
+    if(found.length<2){
+        for(const r of regions){await scan(zoom(crop(r.x,r.y,r.w,r.h)));}
     }
-    return results;
+    return found;
 }
 
 async function decodeUploadedBarcodeImage(file){
@@ -3439,8 +3375,11 @@ $("barcodeImageInput").addEventListener("change", async event => {
     if(!file.type.startsWith("image/") && !isPdf){
         toast("ছবি অথবা PDF ফাইল নির্বাচন করুন।", "error"); event.target.value = ""; return;
     }
-    if(!window.ZXing || !window.ZXing.BrowserMultiFormatReader){
+    if(!isPdf && (!window.ZXing || !window.ZXing.BrowserMultiFormatReader)){
         toast("Scanner library load হয়নি।", "error"); event.target.value = ""; return;
+    }
+    if(isPdf && !window.pdfjsLib && !window['pdfjs-dist/build/pdf'] && !window.PDFJS){
+        toast("PDF Reader load হয়নি। Internet connection চালু করে আবার চেষ্টা করুন।", "error"); event.target.value = ""; return;
     }
     const modal = $("serialScannerModal");
     modal.classList.add("show");
