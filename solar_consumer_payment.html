@@ -606,7 +606,7 @@ td{
 .barcode-result-icon{width:58px;height:58px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(135deg,#16a34a,#059669);color:#fff;font-size:30px;font-weight:900;box-shadow:0 8px 20px #16a34a40;}
 .barcode-result-title{font-size:20px;font-weight:800;color:#12336b;margin-bottom:7px;}
 .barcode-result-subtitle{font-size:13px;color:#64748b;line-height:1.5;}
-.barcode-result-value{margin-top:16px;padding:15px 12px;border:1px solid #bfdbfe;background:linear-gradient(135deg,#eff6ff,#f0fdf4);border-radius:12px;color:#12336b;font-size:19px;font-weight:800;overflow-wrap:anywhere;letter-spacing:.3px;}
+.barcode-result-value{white-space:pre-line;max-height:42vh;overflow:auto;text-align:left;margin-top:16px;padding:15px 12px;border:1px solid #bfdbfe;background:linear-gradient(135deg,#eff6ff,#f0fdf4);border-radius:12px;color:#12336b;font-size:19px;font-weight:800;overflow-wrap:anywhere;letter-spacing:.3px;}
 @keyframes barcodePop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 
 /* CAMERA BARCODE SCANNER */
@@ -1762,7 +1762,7 @@ td{
 <button class="serial-options-trigger" data-serial-options="panel" type="button">＋ Serial Tools · Scan / Upload / Add</button>
 <div class="serial-actions">
 <button class="serial-scan-btn" id="openSerialScannerBtn" type="button">📷 Scan with Camera</button>
-<button class="serial-add" id="uploadBarcodeImageBtn" type="button">🖼️ Upload Barcode Image</button>
+<button class="serial-add" id="uploadBarcodeImageBtn" type="button">🖼️ Upload Barcode Image (Multi Scan)</button>
 <input accept="image/*" id="barcodeImageInput" style="display:none" type="file"/>
 <button class="serial-add" id="addSerialBtn" type="button">＋ Add Serial Number</button>
 </div>
@@ -1936,7 +1936,7 @@ td{
 </div>
 
 
-<div class="serial-options-modal" id="serialOptionsModal" role="dialog" aria-modal="true" aria-label="Serial number tools"><div class="serial-options-card"><h3 id="serialOptionsTitle">Serial Number Tools</h3><p>আপনার প্রয়োজনীয় কাজটি বেছে নিন। Scan হলে serial যাচাই করে যোগ করতে পারবেন।</p><div class="serial-option-grid"><button type="button" id="serialOptionScan">📷 Barcode Scan with Camera</button><button type="button" id="serialOptionUpload">🖼️ Upload Barcode Photo</button><button type="button" id="serialOptionAdd">＋ Add Serial Number Manually</button></div><button type="button" class="serial-options-close" id="serialOptionsClose">Close</button></div></div>
+<div class="serial-options-modal" id="serialOptionsModal" role="dialog" aria-modal="true" aria-label="Serial number tools"><div class="serial-options-card"><h3 id="serialOptionsTitle">Serial Number Tools</h3><p>আপনার প্রয়োজনীয় কাজটি বেছে নিন। Scan হলে serial যাচাই করে যোগ করতে পারবেন।</p><div class="serial-option-grid"><button type="button" id="serialOptionScan">📷 Barcode Scan with Camera</button><button type="button" id="serialOptionUpload">🖼️ Upload Barcode Photo · Multi Scan</button><button type="button" id="serialOptionAdd">＋ Add Serial Number Manually</button></div><button type="button" class="serial-options-close" id="serialOptionsClose">Close</button></div></div>
 
 <div class="scanner-overlay" id="serialScannerModal" role="dialog" aria-modal="true" aria-label="Scan solar panel barcode">
     <div class="scanner-card">
@@ -1963,11 +1963,11 @@ td{
   <div class="scanner-card barcode-result-card">
     <div class="barcode-result-icon">✓</div>
     <div class="barcode-result-title">Barcode Successfully Scanned</div>
-    <div class="barcode-result-subtitle">নিচের Serial Number-টি যাচাই করে OK চাপুন</div>
+    <div class="barcode-result-subtitle">নিচের Serial Number-গুলি যাচাই করে OK চাপুন</div>
     <div class="barcode-result-value" id="barcodeResultValue"></div>
     <div class="scanner-controls" style="margin-top:16px">
       <button type="button" class="secondary" id="barcodeResultCancel">Cancel</button>
-      <button type="button" id="barcodeResultOk">✓ OK, Add Serial</button>
+      <button type="button" id="barcodeResultOk">✓ OK, Add Serial Number(s)</button>
     </div>
   </div>
 </div>
@@ -3302,6 +3302,99 @@ async function decodeUploadedBarcodeImage(file){
     }
 }
 
+
+/* ================= MULTI BARCODE IMAGE SCAN =================
+   One uploaded photo may contain several panel labels. First use the native
+   detector (which can return many boxes), then scan overlapping horizontal
+   strips with ZXing as a fallback for long Code-128 labels. */
+async function decodeUploadedBarcodeImageMulti(file){
+    const imageUrl=URL.createObjectURL(file);
+    try{
+        const image=new Image(); image.decoding='async'; image.src=imageUrl;
+        await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('ছবিটি খোলা যায়নি'));});
+        const foundValues=[];
+        const addValue=value=>{value=String(value||'').trim();if(value && !foundValues.some(v=>v.toUpperCase()===value.toUpperCase())) foundValues.push(value);};
+
+        // BarcodeDetector can identify multiple labels in one photo.
+        if('BarcodeDetector' in window){
+            try{
+                const wanted=['code_128','code_39','code_93','codabar','ean_13','ean_8','itf','upc_a','upc_e','qr_code','data_matrix','pdf417','aztec'];
+                const supported=await BarcodeDetector.getSupportedFormats?.();
+                const formats=Array.isArray(supported)&&supported.length?wanted.filter(f=>supported.includes(f)):wanted;
+                const detector=new BarcodeDetector({formats});
+                const hits=await detector.detect(image);
+                (hits||[]).forEach(hit=>addValue(hit.rawValue));
+            }catch(e){console.debug('Multi native detection unavailable; using ZXing crop scan',e);}
+        }
+
+        const ZX=window.ZXing;
+        if(!ZX?.BrowserMultiFormatReader) throw new Error('Scanner library load হয়নি');
+        const maxSide=2600, scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+        const W=Math.max(1,Math.round(image.naturalWidth*scale)), H=Math.max(1,Math.round(image.naturalHeight*scale));
+        const base=document.createElement('canvas'); base.width=W;base.height=H;
+        const bctx=base.getContext('2d',{willReadFrequently:true}); bctx.imageSmoothingEnabled=true;bctx.imageSmoothingQuality='high';bctx.drawImage(image,0,0,W,H);
+        const hints=new Map();
+        if(ZX.DecodeHintType?.TRY_HARDER) hints.set(ZX.DecodeHintType.TRY_HARDER,true);
+        if(ZX.DecodeHintType?.POSSIBLE_FORMATS&&ZX.BarcodeFormat){
+            hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,ZX.BarcodeFormat.CODE_93,ZX.BarcodeFormat.CODABAR,ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,ZX.BarcodeFormat.ITF,ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,ZX.BarcodeFormat.QR_CODE,ZX.BarcodeFormat.DATA_MATRIX,ZX.BarcodeFormat.PDF_417,ZX.BarcodeFormat.AZTEC].filter(Boolean));
+        }
+        const reader=new ZX.BrowserMultiFormatReader(hints,120);
+        async function scanCanvas(canvas){
+            try{const result=await reader.decodeFromCanvas(canvas);addValue(result?.getText?.());return !!result;}catch(e){return false;}
+        }
+        function makeCrop(y,height,enhance=false){
+            const c=document.createElement('canvas'); c.width=W;c.height=Math.max(1,Math.min(H-y,Math.round(height)));
+            const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+            ctx.drawImage(base,0,y,W,c.height,0,0,W,c.height);
+            if(enhance){try{const d=ctx.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const g=.299*a[i]+.587*a[i+1]+.114*a[i+2],v=Math.max(0,Math.min(255,(g-122)*2.15+128));a[i]=a[i+1]=a[i+2]=v;}ctx.putImageData(d,0,0);}catch(e){}}
+            return c;
+        }
+        // Horizontal overlapping strips suit stacked panel labels; several
+        // divisions are tried so the method is not tied to a fixed panel count.
+        for(const divisions of [1,2,3,4,5,6,7,8,10,12]){
+            const band=H/divisions, overlap=Math.max(12,band*.28);
+            for(let i=0;i<divisions;i++){
+                const y=Math.max(0,Math.floor(i*band-overlap/2));
+                const bottom=Math.min(H,Math.ceil((i+1)*band+overlap/2));
+                const crop=makeCrop(y,bottom-y,false);
+                if(crop.width<700){
+                    const enlarged=document.createElement('canvas');enlarged.width=Math.min(2600,crop.width*2);enlarged.height=Math.round(crop.height*2);
+                    enlarged.getContext('2d').drawImage(crop,0,0,enlarged.width,enlarged.height);
+                    await scanCanvas(enlarged);
+                }else await scanCanvas(crop);
+                if(foundValues.length>=80) break;
+            }
+            if(foundValues.length>=80) break;
+        }
+        // Contrast-enhanced full image and central horizontal region fallback.
+        if(foundValues.length===0){await scanCanvas(makeCrop(0,H,true));}
+        if(!foundValues.length) throw new Error('এই ছবিতে Barcode পাওয়া যায়নি। Barcode-গুলি পরিষ্কার ও সোজা করে ছবি তুলুন।');
+        return foundValues;
+    }finally{URL.revokeObjectURL(imageUrl);}
+}
+
+async function acceptScannedSerials(scannedValues){
+    const values=[...new Set((Array.isArray(scannedValues)?scannedValues:[scannedValues]).map(v=>String(v||'').trim()).filter(Boolean))];
+    if(!values.length) return false;
+    const confirmed=await showBarcodeResultPopup(values.join('\n'));
+    if(!confirmed) return false;
+    const isInverter=activeSerialType==='inverter';
+    const addRow=isInverter?addInverterSerialRow:addPanelSerialRow;
+    const selector=isInverter?'#inverterSerialList .inverter-serial-input':'#panelSerialList .panel-serial-input';
+    const existing=new Set([...document.querySelectorAll(selector)].map(el=>el.value.trim().toUpperCase()).filter(Boolean));
+    let added=0;
+    values.forEach(value=>{
+        if(existing.has(value.toUpperCase())) return;
+        let target=[...document.querySelectorAll(selector)].find(el=>!el.value.trim());
+        if(!target) target=addRow('',false);
+        target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));
+        existing.add(value.toUpperCase());added++;
+    });
+    addRow('',false);
+    toast(added+'টি Serial Number একসঙ্গে যোগ হয়েছে।','success');
+    return true;
+}
+
 async function captureAndDecodeBarcodePhoto(){
     const video = $("serialScannerVideo");
     const image = $("scannerCapturedImage");
@@ -3333,11 +3426,11 @@ async function captureAndDecodeBarcodePhoto(){
         setScannerWorking("ছবি থেকে Barcode পড়া হচ্ছে…");
         const blob = await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("ছবি তৈরি করা যায়নি")), "image/jpeg", 0.96));
         const file = new File([blob], "barcode-camera-photo.jpg", {type:"image/jpeg"});
-        const scanned = await decodeUploadedBarcodeImage(file);
-        setPanelScannerStatus("✓ Barcode পাওয়া গেছে");
+        const scanned = await decodeUploadedBarcodeImageMulti(file);
+        setPanelScannerStatus("✓ "+scanned.length+"টি Barcode পাওয়া গেছে");
         await stopPanelBarcodeScanner();
         $("serialScannerModal").classList.remove("show");
-        await acceptScannedSerial(scanned);
+        await acceptScannedSerials(scanned);
     }catch(error){
         console.warn("Camera photo barcode decode failed", error);
         panelScannerBusy = false;
@@ -3372,10 +3465,10 @@ $("barcodeImageInput").addEventListener("change", async event => {
         const previewUrl = URL.createObjectURL(file);
         showScannerImage(previewUrl);
         setScannerWorking("ছবি থেকে Barcode পড়া হচ্ছে…");
-        const scanned = await decodeUploadedBarcodeImage(file);
-        setPanelScannerStatus("✓ Barcode পাওয়া গেছে");
+        const scanned = await decodeUploadedBarcodeImageMulti(file);
+        setPanelScannerStatus("✓ "+scanned.length+"টি Barcode পাওয়া গেছে");
         modal.classList.remove("show");
-        await acceptScannedSerial(scanned);
+        await acceptScannedSerials(scanned);
         URL.revokeObjectURL(previewUrl);
     }catch(error){
         console.error(error);
