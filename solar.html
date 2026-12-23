@@ -1480,6 +1480,18 @@ function applyPermissions(pagePermissions){
     window.setWorkspacePermissions(allowed);
 }
 
+// Force each embedded workspace to start a fresh document/data load.
+// A harmless query parameter also avoids reusing a cached iframe document.
+function refreshWorkspaceFrames(){
+    document.querySelectorAll(".page-frame").forEach(frame => {
+        const rawSrc = frame.getAttribute("src");
+        if(!rawSrc) return;
+        const url = new URL(rawSrc, window.location.href);
+        url.searchParams.set("_frameRefresh", Date.now().toString());
+        frame.src = url.href;
+    });
+}
+
 onAuthStateChanged(auth, async user => {
     if(!user){
         window.location.href = "index.html";
@@ -1489,6 +1501,7 @@ onAuthStateChanged(auth, async user => {
     try{
         if((user.email || "").toLowerCase() === ADMIN_EMAIL){
             window.setWorkspacePermissions(["payment", "estimate", "invoice"]);
+            refreshWorkspaceFrames();
             return;
         }
 
@@ -1503,6 +1516,9 @@ onAuthStateChanged(auth, async user => {
         const pagePermissions = data.pagePermissions || data.solarPagePermissions || data.page_permissions ||
             (data.permissions && data.permissions.pagePermissions) || {};
         applyPermissions(pagePermissions);
+        // Reload child workspaces only after the signed-in user's permissions
+        // have been resolved, so newly added consumer records are fetched fresh.
+        refreshWorkspaceFrames();
     }catch(error){
         window.setWorkspacePermissions([]);
         console.error("Workspace permission load failed:", error);
