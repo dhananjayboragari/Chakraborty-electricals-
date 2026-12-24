@@ -1068,9 +1068,6 @@ body.menu-open .menu-backdrop{display:block}
 
 
 /* APPCREATOR24 TOUCH TARGET RELIABILITY */
-html, body {
-    overscroll-behavior-y: contain;
-}
 .drop-trigger, .menu-card, .home-btn {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -1086,7 +1083,6 @@ html, body {
     max-height: min(72vh, 620px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
 }
 
 </style>
@@ -1469,85 +1465,6 @@ document.addEventListener("keydown",function(event){
 
 showPage("home");
 
-
-/* APPCREATOR24 WEBVIEW: block only the downward pull gesture at the top.
-   Normal vertical scrolling and manual page refresh remain available. */
-(function installPullToRefreshGuard(){
-    function installOnDocument(doc, win){
-        if(!doc || doc.__solarPullGuardInstalled) return;
-        doc.__solarPullGuardInstalled = true;
-
-        try{
-            const style = doc.createElement("style");
-            style.textContent = `
-                html, body {
-                    overscroll-behavior-y: contain !important;
-                    -webkit-overflow-scrolling: touch !important;
-                }
-            `;
-            (doc.head || doc.documentElement).appendChild(style);
-        }catch(e){}
-
-        let startX = 0;
-        let startY = 0;
-        let startedAtTop = false;
-
-        function getScrollTop(){
-            return Math.max(
-                win.scrollY || 0,
-                doc.documentElement ? doc.documentElement.scrollTop : 0,
-                doc.body ? doc.body.scrollTop : 0
-            );
-        }
-
-        doc.addEventListener("touchstart", function(e){
-            if(!e.touches || e.touches.length !== 1) {
-                startedAtTop = false;
-                return;
-            }
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-            startedAtTop = getScrollTop() <= 1;
-        }, {capture:true, passive:true});
-
-        doc.addEventListener("touchmove", function(e){
-            if(!startedAtTop || !e.touches || e.touches.length !== 1) return;
-            const dx = e.touches[0].clientX - startX;
-            const dy = e.touches[0].clientY - startY;
-
-            // Only stop a clear downward pull that begins at document top.
-            // Upward scrolling, horizontal gestures and pinch zoom are untouched.
-            if(dy > 8 && dy > Math.abs(dx) * 1.15 && getScrollTop() <= 1){
-                if(e.cancelable) e.preventDefault();
-            }
-        }, {capture:true, passive:false});
-
-        doc.addEventListener("touchend", function(){
-            startedAtTop = false;
-        }, {capture:true, passive:true});
-        doc.addEventListener("touchcancel", function(){
-            startedAtTop = false;
-        }, {capture:true, passive:true});
-    }
-
-    installOnDocument(document, window);
-
-    document.querySelectorAll("iframe.page-frame").forEach(frame => {
-        frame.addEventListener("load", function(){
-            try{
-                installOnDocument(frame.contentDocument, frame.contentWindow);
-            }catch(e){
-                // Cross-origin frames cannot be controlled by the parent page.
-            }
-        });
-        // Also handle frames that completed loading before this script runs.
-        try{
-            if(frame.contentDocument && frame.contentDocument.readyState === "complete"){
-                installOnDocument(frame.contentDocument, frame.contentWindow);
-            }
-        }catch(e){}
-    });
-})();
 
 </script>
 
