@@ -1362,6 +1362,109 @@ th{
 #historySection .history-filter-picker select{cursor:pointer}
 @media(max-width:560px){#historySection .history-financial-grid{grid-template-columns:1fr;gap:9px}}
 </style>
+
+<style id="mobile-menu-popup-final">
+@media screen and (max-width:900px){
+  .layout{display:block!important}
+  #sidebar{
+    display:none!important;
+    position:fixed!important;
+    top:64px!important;
+    left:12px!important;
+    right:12px!important;
+    width:auto!important;
+    max-width:390px!important;
+    margin:0 auto!important;
+    padding:0!important;
+    z-index:1501!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  #sidebar.mobile-menu-open{display:block!important}
+  #sidebar .nav{
+    position:static!important;
+    display:flex!important;
+    flex-direction:column!important;
+    gap:3px!important;
+    padding:8px!important;
+    margin:0!important;
+    border:1px solid #dbe4f0!important;
+    border-radius:14px!important;
+    background:#fff!important;
+    box-shadow:0 14px 36px rgba(15,23,42,.24)!important;
+  }
+  #sidebar .nav button{
+    display:flex!important;
+    align-items:center!important;
+    width:100%!important;
+    min-height:38px!important;
+    margin:0!important;
+    padding:8px 11px!important;
+    text-align:left!important;
+    font-size:11px!important;
+    border-radius:9px!important;
+  }
+  body.mobile-menu-visible:after{
+    content:"";
+    position:fixed!important;
+    inset:58px 0 0!important;
+    z-index:1500!important;
+    background:rgba(15,23,42,.28)!important;
+    pointer-events:none!important;
+  }
+}
+</style>
+
+
+<style id="dashboard-kpi-text-compact">
+@media screen and (max-width: 900px) {
+  #dashboard .kpi b {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #dashboard .kpi .muted,
+  #dashboard .kpi span {
+    font-size: 9px !important;
+    line-height: 1.25 !important;
+  }
+  #dashboard .kpi {
+    padding: 7px !important;
+    min-width: 0 !important;
+  }
+}
+@media screen and (max-width: 600px) {
+  #dashboard .kpi b { font-size: 12px !important; }
+  #dashboard .kpi .muted,
+  #dashboard .kpi span { font-size: 8.5px !important; }
+}
+</style>
+
+<style id="dashboard-fy-filter-mobile-style">
+.dashboard-fy-card{margin-top:14px}
+.dashboard-fy-heading h3{margin:0 0 5px;font-size:16px}
+.dashboard-fy-heading p{margin:0 0 12px;font-size:12px}
+.dashboard-fy-filter{max-width:360px}
+.dashboard-fy-filter label{display:block;margin-bottom:5px;font-size:12px;font-weight:600}
+.dashboard-fy-filter select{width:100%;min-height:38px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:13px}
+.dashboard-fy-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.dashboard-fy-result{min-width:0;padding:11px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+.dashboard-fy-result span{display:block;color:#64748b;font-size:11px;line-height:1.3}
+.dashboard-fy-result b{display:block;margin-top:5px;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .dashboard-fy-card{padding:11px!important;margin-top:10px}
+ .dashboard-fy-heading h3{font-size:13px}
+ .dashboard-fy-heading p{font-size:10px;margin-bottom:9px}
+ .dashboard-fy-filter label{font-size:10px}
+ .dashboard-fy-filter select{min-height:34px;padding:6px 8px;font-size:11px}
+ .dashboard-fy-results{gap:7px;margin-top:9px}
+ .dashboard-fy-result{padding:8px}
+ .dashboard-fy-result span{font-size:9px}
+ .dashboard-fy-result b{font-size:13px}
+}
+</style>
+
 </head>
 
 <body>
@@ -1472,7 +1575,7 @@ Products
 <div class="kpi">
 
 <span class="muted">
-This FY Sales
+Total Invoice Amount (Current FY)
 </span>
 
 <b id="kpiSales">
@@ -1494,6 +1597,29 @@ SOLAR/—
 
 </div>
 
+</div>
+
+<div class="card dashboard-fy-card" id="dashboardFYCard">
+  <div class="dashboard-fy-heading">
+    <h3>📊 Financial Year Wise Invoice Summary</h3>
+    <p class="muted">Database-এ যে Financial Year-এর Invoice আছে, শুধু সেগুলিই এখানে দেখাবে।</p>
+  </div>
+  <div class="dashboard-fy-filter">
+    <label for="dashboardFYSelect">Select Financial Year</label>
+    <select id="dashboardFYSelect" onchange="updateDashboardFYSummary()">
+      <option value="">No saved invoice FY</option>
+    </select>
+  </div>
+  <div class="dashboard-fy-results">
+    <div class="dashboard-fy-result">
+      <span>Number of Invoices</span>
+      <b id="dashboardFYCount">0</b>
+    </div>
+    <div class="dashboard-fy-result">
+      <span>Total Invoice Amount</span>
+      <b id="dashboardFYAmount">₹0.00</b>
+    </div>
+  </div>
 </div>
 
 </section>
@@ -3015,6 +3141,9 @@ function showSection(id,btn){
 
     }
 
+    if(window.matchMedia("(max-width:900px)").matches){
+        closeMobileMenu();
+    }
 
     refreshAll();
 
@@ -3022,18 +3151,37 @@ function showSection(id,btn){
 
 
 
-function toggleSidebar(){
-
-    const s =
-        document.getElementById("sidebar");
-
-    s.style.display =
-        s.style.display === "block"
-        ? "none"
-        : "block";
-
+function closeMobileMenu(){
+    const sidebar = document.getElementById("sidebar");
+    if(!sidebar) return;
+    sidebar.classList.remove("mobile-menu-open");
+    sidebar.style.display = "none";
+    document.body.classList.remove("mobile-menu-visible");
 }
 
+function toggleSidebar(){
+    const sidebar = document.getElementById("sidebar");
+    if(!sidebar) return;
+
+    if(window.matchMedia("(max-width:900px)").matches){
+        const open = !sidebar.classList.contains("mobile-menu-open");
+        sidebar.classList.toggle("mobile-menu-open", open);
+        sidebar.style.display = open ? "block" : "none";
+        document.body.classList.toggle("mobile-menu-visible", open);
+    }else{
+        sidebar.style.display = sidebar.style.display === "block" ? "none" : "block";
+    }
+}
+
+// Close the menu popup when tapping outside it on mobile.
+document.addEventListener("click", function(event){
+    if(!window.matchMedia("(max-width:900px)").matches) return;
+    const sidebar = document.getElementById("sidebar");
+    const menuButton = document.querySelector(".menu-btn");
+    if(!sidebar || !sidebar.classList.contains("mobile-menu-open")) return;
+    if(sidebar.contains(event.target) || (menuButton && menuButton.contains(event.target))) return;
+    closeMobileMenu();
+});
 
 
 function updateInvoiceNo(){
@@ -5470,6 +5618,189 @@ body *{
 
 </style>
 
+
+<style>
+/* SOLAR INVOICE - MOBILE UI POLISH (desktop layout and all business logic preserved) */
+@media(max-width:900px){
+  .topbar{
+    height:58px!important;
+    padding:0 12px!important;
+    gap:8px!important;
+    z-index:1200!important;
+  }
+  .brand{gap:8px!important;min-width:0}
+  .brand-icon{width:34px!important;height:34px!important;border-radius:10px!important;font-size:18px!important}
+  .brand h1{font-size:15px!important;line-height:1.2!important}
+  .brand p{font-size:9px!important;line-height:1.2!important}
+  .menu-btn{font-size:11px!important;padding:8px 10px!important;border-radius:9px!important;white-space:nowrap}
+  .layout{display:block!important}
+  .content{width:100%!important;padding:10px!important}
+  .sidebar{
+    display:none;
+    position:fixed!important;
+    top:64px!important;
+    left:10px!important;
+    right:10px!important;
+    width:auto!important;
+    max-width:420px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    padding:0!important;
+    z-index:1300!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  .sidebar.mobile-menu-open{display:block!important;animation:invoiceMenuDrop .18s ease-out}
+  .sidebar .nav{
+    position:relative!important;
+    top:auto!important;
+    padding:7px!important;
+    border-radius:15px!important;
+    background:#fff!important;
+    box-shadow:0 16px 40px rgba(15,23,42,.22)!important;
+    border:1px solid #dbe4f0!important;
+  }
+  .sidebar .nav button{
+    display:flex!important;
+    align-items:center!important;
+    min-height:42px!important;
+    padding:10px 12px!important;
+    margin:2px 0!important;
+    border-radius:10px!important;
+    font-size:12px!important;
+    font-weight:650!important;
+  }
+  body.mobile-menu-visible:after{
+    content:"";
+    position:fixed;
+    inset:58px 0 0;
+    background:rgba(15,23,42,.22);
+    z-index:1100;
+  }
+  @keyframes invoiceMenuDrop{
+    from{opacity:0;transform:translateY(-7px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .card{
+    padding:12px!important;
+    margin-bottom:10px!important;
+    border-radius:14px!important;
+    box-shadow:0 4px 14px rgba(15,23,42,.055)!important;
+  }
+  .card h2{font-size:16px!important;margin-bottom:10px!important}
+  .card h3{font-size:13px!important;margin-bottom:9px!important}
+  .muted{font-size:11px!important;line-height:1.45!important}
+  .kpis{gap:8px!important;margin:8px 0!important}
+  .kpi{padding:10px!important;border-radius:12px!important}
+  .kpi b{font-size:18px!important;margin-top:4px!important;overflow-wrap:anywhere}
+  label{font-size:10.5px!important;margin-bottom:4px!important}
+  input,select,textarea{
+    min-height:35px!important;
+    padding:7px 9px!important;
+    border-radius:8px!important;
+    font-size:12px!important;
+  }
+  textarea{min-height:64px!important}
+  .btn,.actions button{
+    min-height:32px!important;
+    padding:7px 10px!important;
+    border-radius:8px!important;
+    font-size:11px!important;
+  }
+  .grid{gap:9px!important}
+  .actions{gap:7px!important}
+  .table-wrap{border-radius:10px!important}
+  th,td{font-size:10.5px!important;padding:8px 7px!important}
+  .badge{font-size:10px!important;padding:3px 7px!important}
+  .empty{padding:18px!important;font-size:11px!important}
+  .preview{padding:8px!important;border-radius:12px!important;overflow:auto}
+  .invoice-paper{padding:12px!important}
+}
+@media(max-width:600px){
+  .topbar{height:54px!important;padding:0 9px!important}
+  .brand h1{font-size:14px!important}
+  .brand p{font-size:8.5px!important}
+  .brand-icon{width:31px!important;height:31px!important;font-size:16px!important}
+  .menu-btn{font-size:10px!important;padding:7px 9px!important}
+  .content{padding:8px!important}
+  .card{padding:10px!important;margin-bottom:9px!important}
+  .card h2{font-size:15px!important}
+  .kpis{gap:7px!important}
+  .kpi{padding:9px!important;min-width:0}
+  .kpi b{font-size:16px!important}
+  .kpi .muted,.kpi span{font-size:10px!important}
+  .grid{gap:8px!important}
+  .btn,.actions button{font-size:10.5px!important;padding:7px 9px!important}
+  .history-heading h2{font-size:17px!important}
+  .history-filter-panel{padding:10px!important}
+  .history-filter-picker{padding:9px!important}
+}
+</style>
+
+<style id="mobile-compact-controls-fix">
+/* Stronger mobile-only sizing overrides for all real buttons and controls */
+@media screen and (max-width: 900px) {
+  button,
+  button.btn,
+  .btn,
+  .menu-btn,
+  .nav button,
+  .actions button,
+  .card button,
+  input[type="button"],
+  input[type="submit"] {
+    min-height: 29px !important;
+    height: auto !important;
+    padding: 5px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    border-radius: 7px !important;
+    letter-spacing: 0 !important;
+  }
+  .menu-btn {
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+    min-height: 28px !important;
+  }
+  .nav button {
+    min-height: 35px !important;
+    padding: 7px 9px !important;
+    font-size: 11px !important;
+  }
+  .actions {
+    gap: 6px !important;
+  }
+  .billto-selector-grid {
+    gap: 7px !important;
+  }
+  .billto-select-field select,
+  #billToCCC,
+  #billToConsumer {
+    min-height: 32px !important;
+    padding: 6px 8px !important;
+    font-size: 11px !important;
+  }
+  .kpis { gap: 7px !important; }
+  .kpi { padding: 8px !important; }
+  .kpi b { font-size: 15px !important; }
+}
+@media screen and (max-width: 600px) {
+  button,
+  button.btn,
+  .btn,
+  .actions button,
+  .card button,
+  input[type="button"],
+  input[type="submit"] {
+    min-height: 27px !important;
+    padding: 4px 7px !important;
+    font-size: 9.5px !important;
+  }
+  .menu-btn { min-height: 27px !important; padding: 5px 7px !important; }
+  .nav button { min-height: 33px !important; padding: 6px 8px !important; font-size: 10.5px !important; }
+}
+</style>
 </head>
 
 <body>
@@ -7088,6 +7419,37 @@ async function deleteInvoice(no){
     }
 }
 
+function getSavedInvoiceFY(invoice){
+    // Prefer the FY saved on the invoice; use its invoice date only for older records.
+    const savedFY=String(invoice?.fy || "").trim();
+    if(/^\d{4}-\d{4}$/.test(savedFY)) return savedFY;
+    return getInvoiceFinancialYear(invoice?.date);
+}
+
+function updateDashboardFYSummary(){
+    const select=document.getElementById("dashboardFYSelect");
+    if(!select) return;
+    const previous=select.value;
+    const yearSet=new Set((Array.isArray(invoices)?invoices:[])
+        .map(getSavedInvoiceFY).filter(Boolean));
+    const years=[...yearSet].sort((a,b)=>Number(b.split("-")[0])-Number(a.split("-")[0]));
+    select.innerHTML=years.length
+        ? years.map(fy=>`<option value="${esc(fy)}">${esc(fy.replace("-","–"))}</option>`).join("")
+        : '<option value="">No saved invoice FY</option>';
+    if(years.includes(previous)) select.value=previous;
+    else {
+        const currentFY=fyFor(todayISO());
+        select.value=years.includes(currentFY)?currentFY:(years[0] || "");
+    }
+    const selectedFY=select.value;
+    const matching=(Array.isArray(invoices)?invoices:[]).filter(inv=>getSavedInvoiceFY(inv)===selectedFY);
+    const total=matching.reduce((sum,inv)=>sum+Number(inv?.totals?.total || 0),0);
+    const count=document.getElementById("dashboardFYCount");
+    const amount=document.getElementById("dashboardFYAmount");
+    if(count) count.textContent=String(matching.length);
+    if(amount) amount.textContent=money(total);
+}
+
 function updateKPIs(){
 
     document.getElementById(
@@ -7133,6 +7495,8 @@ function updateKPIs(){
         makeInvoiceNo(
             todayISO()
         );
+
+    updateDashboardFYSummary();
 
 }
 
