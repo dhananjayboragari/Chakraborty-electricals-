@@ -580,33 +580,81 @@ function makeProjectData(){
    orientation:$('orientation').value,proposedKva:$('proposedKva').value,includeDtrInfo:$('includeDtrInfo').checked}
  };
 }
-$('saveProject').onclick=()=>{
- try{
-  const data=makeProjectData(),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  const base=($('title').value||'Pole_Drawing').trim().replace(/[^a-z0-9_-]+/gi,'_');
-  a.href=url;a.download=base+'_Editable_Project.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
-   alert('Editable Project সফলভাবে Save হয়েছে।');
- }catch(err){alert('Project Save করা যায়নি: '+err.message)}
+let currentProjectHandle=null;
+function projectBlob(){return new Blob([JSON.stringify(makeProjectData(),null,2)],{type:'application/json'});}
+function downloadProject(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function projectBaseName(){return (($('title').value||'Pole_Drawing').trim().replace(/[^a-z0-9_-]+/gi,'_')||'Pole_Drawing')+'_Editable_Project.json';}
+async function saveCurrentProject(){
+ // Save is strictly an overwrite of the file opened through the file picker.
+ // Never create/download a different file from the Save command.
+ if(!currentProjectHandle){
+  alert('এই Project-এর মূল JSON ফাইলের write permission পাওয়া যায়নি। Open Editable Project দিয়ে File Picker থেকে JSON ফাইলটি খুলুন। Browser যদি File Access সমর্থন না করে, তাহলে একই ফাইলে Save করা সম্ভব নয়; Save As ব্যবহার করুন।');
+  return;
+ }
+ const blob=projectBlob();
+ const w=await currentProjectHandle.createWritable();
+ await w.write(blob);
+ await w.close();
+ alert('সফলভাবে আগের JSON ফাইলেই Save হয়েছে।');
+}
+async function saveProjectAs(){
+ const blob=projectBlob();
+ if(window.showSaveFilePicker){
+  try{
+   const newHandle=await window.showSaveFilePicker({suggestedName:projectBaseName(),types:[{description:'JSON Project',accept:{'application/json':['.json']}}]});
+   const w=await newHandle.createWritable();
+   await w.write(blob);
+   await w.close();
+   currentProjectHandle=newHandle;
+   alert('Save As সফল হয়েছে। এখন Save চাপলে এই নতুন ফাইলটিই Update হবে।');
+   return;
+  }catch(e){if(e.name==='AbortError')return;throw e;}
+ }
+ const name=prompt('নতুন JSON ফাইলের নাম লিখুন:',projectBaseName());if(!name)return;
+ downloadProject(blob,name.toLowerCase().endsWith('.json')?name:name+'.json');
+ currentProjectHandle=null;
+ alert('Save As ফাইল Download হয়েছে। এই Browser-এ File Access সমর্থিত নয়, তাই পরেরবার Save করতে হলে ফাইলটি Open Picker দিয়ে খুলতে হবে।');
+}
+function showProjectSaveMenu(){
+ const old=document.getElementById('projectSaveMenu');if(old)old.remove();
+ const wrap=document.createElement('div');wrap.id='projectSaveMenu';
+ wrap.style.cssText='position:fixed;inset:0;background:#10243b88;z-index:99999;display:grid;place-items:center;padding:18px';
+ wrap.innerHTML='<div style="background:white;color:#17324d;width:min(340px,100%);padding:18px;border-radius:16px;box-shadow:0 15px 50px #0004"><h3 style="margin:0 0 14px">💾 Save Editable Project</h3><button id="projectSaveNow" style="width:100%;margin:5px 0">💾 Save</button><button id="projectSaveAs" style="width:100%;margin:5px 0;background:#287b54">📄 Save As</button><button id="projectSaveCancel" style="width:100%;margin:5px 0;background:#64748b">Cancel</button><p style="font-size:12px;color:#64748b;margin:10px 2px 0">Save: শুধু Open করা একই JSON ফাইল Update করবে। Save As: নতুন JSON ফাইল তৈরি করবে।</p></div>';
+ document.body.appendChild(wrap);
+ wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove();});
+ document.getElementById('projectSaveCancel').onclick=()=>wrap.remove();
+ document.getElementById('projectSaveNow').onclick=async()=>{wrap.remove();try{await saveCurrentProject()}catch(e){alert('Project Save করা যায়নি: '+e.message)}};
+ document.getElementById('projectSaveAs').onclick=async()=>{wrap.remove();try{await saveProjectAs()}catch(e){alert('Save As করা যায়নি: '+e.message)}};
+}
+$('saveProject').onclick=showProjectSaveMenu;
+async function applyProjectFile(file,handle=null){
+ const data=JSON.parse(await file.text());
+ if(data.format!=='pole-drawing-project'||!data.drawing||!Array.isArray(data.drawing.paths)||!Array.isArray(data.drawing.marks))throw new Error('এটি সঠিক Editable Project JSON নয়।');
+ const d=data.drawing,settings=data.settings||{};
+ if(!await showConfirm('বর্তমান Drawing বদলে Upload করা Project খুলব?','Open Project'))return;
+ paths=d.paths.map(saved=>{const pts=(saved.points||[]).map(q=>({x:Number(q.x),y:Number(q.y)}));pts.phase=Number(saved.phase)||1;if(saved.scale)pts.scale=saved.scale;return pts});
+ marks=JSON.parse(JSON.stringify(d.marks));types=JSON.parse(JSON.stringify(d.types||{}));
+ gaps=JSON.parse(JSON.stringify(d.gaps||{}));gapOffsets=JSON.parse(JSON.stringify(d.gapOffsets||{}));hiddenGaps=JSON.parse(JSON.stringify(d.hiddenGaps||{}));hiddenPoles=JSON.parse(JSON.stringify(d.hiddenPoles||{}));
+ poleOverrides=JSON.parse(JSON.stringify(d.poleOverrides||{}));poleSizes=JSON.parse(JSON.stringify(d.poleSizes||{}));globalScale=Number(d.globalScale)||1;
+ ['title','dtr','kva','proposedKva','address','lat','long','spacing','orientation'].forEach(k=>{if(settings[k]!==undefined)$(k).value=settings[k]});
+ if(settings.includeDtrInfo!==undefined)$('includeDtrInfo').checked=!!settings.includeDtrInfo;
+ currentProjectHandle=handle;hist=[];redoHist=[];active=null;moveState=null;rotateState=null;updateInfo();resize();
+ alert('পুরনো Editable Drawing সফলভাবে ফিরে এসেছে। এখন আগের মতো Edit করতে পারবে।');
+}
+$('loadProject').onclick=async()=>{
+ if(window.showOpenFilePicker){
+  try{const [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:'JSON Project',accept:{'application/json':['.json']}}]});if(handle)await applyProjectFile(await handle.getFile(),handle);return;}
+  catch(e){if(e.name==='AbortError')return;alert('Project Open করা যায়নি: '+e.message);return;}
+ }
+ $('projectFile').click();
 };
-$('loadProject').onclick=()=>$('projectFile').click();
 $('projectFile').onchange=async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
- try{
-  const data=JSON.parse(await file.text());
-  if(data.format!=='pole-drawing-project'||!data.drawing||!Array.isArray(data.drawing.paths)||!Array.isArray(data.drawing.marks))throw new Error('এটি সঠিক Editable Project JSON নয়।');
-  const d=data.drawing,settings=data.settings||{};
-  if(!await showConfirm('বর্তমান Drawing বদলে Upload করা Project খুলব?','Open Project'))return;
-  paths=d.paths.map(saved=>{const pts=(saved.points||[]).map(q=>({x:Number(q.x),y:Number(q.y)}));pts.phase=Number(saved.phase)||1;if(saved.scale)pts.scale=saved.scale;return pts});
-  marks=JSON.parse(JSON.stringify(d.marks));types=JSON.parse(JSON.stringify(d.types||{}));
-  gaps=JSON.parse(JSON.stringify(d.gaps||{}));gapOffsets=JSON.parse(JSON.stringify(d.gapOffsets||{}));hiddenGaps=JSON.parse(JSON.stringify(d.hiddenGaps||{}));hiddenPoles=JSON.parse(JSON.stringify(d.hiddenPoles||{}));
-  poleOverrides=JSON.parse(JSON.stringify(d.poleOverrides||{}));poleSizes=JSON.parse(JSON.stringify(d.poleSizes||{}));globalScale=Number(d.globalScale)||1;
-  ['title','dtr','kva','proposedKva','address','lat','long','spacing','orientation'].forEach(k=>{if(settings[k]!==undefined)$(k).value=settings[k]});
-  if(settings.includeDtrInfo!==undefined)$('includeDtrInfo').checked=!!settings.includeDtrInfo;
-  hist=[];redoHist=[];active=null;moveState=null;rotateState=null;updateInfo();resize();
-  alert('পুরনো Editable Drawing সফলভাবে ফিরে এসেছে। এখন আগের মতো Edit করতে পারবে।');
- }catch(err){alert('Project Open করা যায়নি: '+err.message)}
+ try{await applyProjectFile(file,null)}catch(err){alert('Project Open করা যায়নি: '+err.message)}
  finally{e.target.value=''}
 };
 
