@@ -1558,6 +1558,18 @@ const consumerPickerMenu=$('consumerPickerMenu');
 const consumerPickerButton=$('consumerPickerButton');
 function positionConsumerPickerMenu(){
   if(consumerPickerMenu.hidden)return;
+  // Mobile menu stays in normal document flow under the picker; no floating layer.
+  if(window.matchMedia('(max-width:650px)').matches){
+    consumerPickerMenu.style.position='';
+    consumerPickerMenu.style.left='';
+    consumerPickerMenu.style.width='';
+    consumerPickerMenu.style.right='';
+    consumerPickerMenu.style.top='';
+    consumerPickerMenu.style.bottom='';
+    consumerPickerMenu.style.maxHeight='';
+    consumerPickerMenu.style.zIndex='';
+    return;
+  }
   const r=consumerPickerButton.getBoundingClientRect();
   const gap=4, maxH=Math.min(window.innerHeight*.42,300);
   const below=window.innerHeight-r.bottom-gap;
@@ -1577,10 +1589,7 @@ consumerPickerButton.addEventListener('click',()=>{
   const opening=consumerPickerMenu.hidden;
   consumerPickerMenu.hidden=!opening;
   if(opening){
-    // On mobile, move the menu outside overflow-clipping panels.
-    if(window.matchMedia('(max-width:650px)').matches && consumerPickerMenu.parentElement!==document.body){
-      document.body.appendChild(consumerPickerMenu);
-    }
+    // Keep the list inside the Consumer Selection card on mobile.
     positionConsumerPickerMenu();
   }
 });
@@ -2126,14 +2135,24 @@ document.getElementById('appPopup').addEventListener('click', event => {
     padding:7px 9px !important;
     font-size:10px !important;
   }
+  .consumer-picker-field{position:relative!important;overflow:visible!important}
   .consumer-picker-menu {
-    /* The menu is portalled to body on mobile, so fixed avoids every panel overflow clip. */
-    position:fixed !important;
-    max-height: min(42vh,300px) !important;
+    /* Mobile: expand neatly inside Consumer Selection, directly below the field. */
+    position:static !important;
+    display:block;
+    width:100% !important;
+    max-height:260px !important;
+    margin-top:7px !important;
+    padding:7px !important;
     overflow-y:auto !important;
     overflow-x:hidden !important;
-    z-index:1001 !important;
+    border:1px solid #dce6f3 !important;
+    border-radius:13px !important;
+    background:#fff !important;
+    box-shadow:0 5px 16px rgba(24,53,91,.09) !important;
+    z-index:1 !important;
   }
+  .consumer-picker-menu[hidden]{display:none !important}
   .consumer-option-card { padding:8px !important; gap:8px !important; }
   .consumer-option-avatar { width:30px !important; height:30px !important; flex-basis:30px !important; font-size:13px !important; }
   .consumer-option-main strong { font-size:11px !important; }
