@@ -1554,20 +1554,49 @@ async function printEstimate(){
 
  $('consumerSearch').addEventListener('input',()=>{   renderConsumerOptions();    const q=$('consumerSearch').value.trim().toLowerCase();   if(!q) return;    const matches=consumers.filter(c=>{     const name=String(       c.consumerName||c.name||c.customerName||       c.consumer_name||c.customer_name||''     ).trim().toLowerCase();      const id=String(       c.consumerId||c.consumerID||c.customerId||       c.consumerNo||c.consumerNumber||c.consumer_id||       c.customer_id||c.beneficiaryId||''     ).trim().toLowerCase();      return name===q || id===q;   });    if(matches.length===1){     $('consumerSelect').value=matches[0].id;     $('consumerSelect').dispatchEvent(new Event('change'));   } });
 $('consumerSelect').addEventListener('change',chooseConsumer);
-$('consumerPickerButton').addEventListener('click',()=>{
+const consumerPickerMenu=$('consumerPickerMenu');
+const consumerPickerButton=$('consumerPickerButton');
+function positionConsumerPickerMenu(){
+  if(consumerPickerMenu.hidden)return;
+  const r=consumerPickerButton.getBoundingClientRect();
+  const gap=4, maxH=Math.min(window.innerHeight*.42,300);
+  const below=window.innerHeight-r.bottom-gap;
+  const above=r.top-gap;
+  const openAbove=below<Math.min(180,maxH)&&above>below;
+  consumerPickerMenu.style.position='fixed';
+  consumerPickerMenu.style.left=Math.max(8,r.left)+'px';
+  consumerPickerMenu.style.width=Math.min(r.width,window.innerWidth-16)+'px';
+  consumerPickerMenu.style.right='auto';
+  consumerPickerMenu.style.top=openAbove?'auto':(r.bottom+gap)+'px';
+  consumerPickerMenu.style.bottom=openAbove?(window.innerHeight-r.top+gap)+'px':'auto';
+  consumerPickerMenu.style.maxHeight=Math.max(120,Math.min(maxH,openAbove?above:below))+'px';
+  consumerPickerMenu.style.zIndex='100000';
+}
+consumerPickerButton.addEventListener('click',()=>{
   if(newConsumerMode){newConsumerMode=false;renderConsumerOptions();}
-  $('consumerPickerMenu').hidden=!$('consumerPickerMenu').hidden;
+  const opening=consumerPickerMenu.hidden;
+  consumerPickerMenu.hidden=!opening;
+  if(opening){
+    // On mobile, move the menu outside overflow-clipping panels.
+    if(window.matchMedia('(max-width:650px)').matches && consumerPickerMenu.parentElement!==document.body){
+      document.body.appendChild(consumerPickerMenu);
+    }
+    positionConsumerPickerMenu();
+  }
 });
-$('consumerPickerMenu').addEventListener('click',event=>{
+consumerPickerMenu.addEventListener('click',event=>{
   const card=event.target.closest('[data-consumer-id]');if(!card)return;
   $('consumerSelect').value=card.dataset.consumerId;
-  $('consumerPickerMenu').hidden=true;
+  consumerPickerMenu.hidden=true;
   $('consumerSelect').dispatchEvent(new Event('change'));
 });
+// Keep the floating menu aligned if the viewport changes.
+window.addEventListener('resize',positionConsumerPickerMenu);
+window.addEventListener('scroll',positionConsumerPickerMenu,true);
 // Close the custom consumer dropdown whenever the user clicks/taps outside it.
 document.addEventListener('click',event=>{
-  if(!event.target.closest('.consumer-picker-field')){
-    $('consumerPickerMenu').hidden=true;
+  if(!event.target.closest('.consumer-picker-field')&&!event.target.closest('#consumerPickerMenu')){
+    consumerPickerMenu.hidden=true;
   }
 });
 // Escape also closes the open dropdown for keyboard and mobile convenience.
