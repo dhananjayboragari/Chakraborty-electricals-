@@ -2127,7 +2127,8 @@ document.getElementById('appPopup').addEventListener('click', event => {
     font-size:10px !important;
   }
   .consumer-picker-menu {
-    position:absolute !important;
+    /* The menu is portalled to body on mobile, so fixed avoids every panel overflow clip. */
+    position:fixed !important;
     max-height: min(42vh,300px) !important;
     overflow-y:auto !important;
     overflow-x:hidden !important;
