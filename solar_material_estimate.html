@@ -1501,6 +1501,18 @@ function exportStyles(){return `<style>
 .estimate-export-total{display:flex;justify-content:flex-end;gap:16px;align-items:center;margin-top:9px;padding:7px 10px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:6px;font-size:10px;flex-wrap:wrap}
 .estimate-export-total strong{font-size:13px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:10px;right:30px;color:#74849a;font-size:8px}
 </style>`;}
+// Keep export URLs alive so the same download link can be tapped repeatedly.
+const activeExportObjectUrls = new Set();
+function keepExportObjectUrl(blob){
+  const url = URL.createObjectURL(blob);
+  activeExportObjectUrls.add(url);
+  return url;
+}
+window.addEventListener('pagehide',()=>{
+  activeExportObjectUrls.forEach(url=>URL.revokeObjectURL(url));
+  activeExportObjectUrls.clear();
+});
+
 async function exportImage(type){
   if(!window.html2canvas){say('Image library did not load; check internet.','err');return;}
   let wrapper=null;
@@ -1524,7 +1536,7 @@ async function exportImage(type){
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,type==='jpg'?0.9:undefined));
       canvas.width=1;canvas.height=1;
       if(!blob || !blob.size)throw new Error('Image file তৈরি হয়নি। আবার চেষ্টা করুন।');
-      const url=URL.createObjectURL(blob);urls.push(url);
+      const url=keepExportObjectUrl(blob);urls.push(url);
       const filename=`${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`;
       links.push({url,filename,size:blob.size});
       wrapper.remove();wrapper=null;
@@ -1541,7 +1553,7 @@ async function exportImage(type){
       const item=links[Number(a.dataset.index)];a.href=item.url;
     });
     document.getElementById('appPopupBtn').onclick=()=>{
-      overlay.classList.remove('show');urls.forEach(url=>setTimeout(()=>URL.revokeObjectURL(url),60000));
+      overlay.classList.remove('show');
     };
     overlay.classList.add('show');
     if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
@@ -1642,7 +1654,7 @@ async function printEstimate(){
     // Present a real, visible download link so the final save is triggered by the user's tap.
     const pdfBlob=pdf.output('blob');
     if(!pdfBlob || !pdfBlob.size)throw new Error('PDF file তৈরি হয়নি। আবার চেষ্টা করুন।');
-    const pdfUrl=URL.createObjectURL(pdfBlob);
+    const pdfUrl=keepExportObjectUrl(pdfBlob);
     const overlay=document.getElementById('appPopup');
     const actions=document.getElementById('appPopupActions');
     document.getElementById('appPopupTitle').textContent='PDF তৈরি হয়েছে';
@@ -1652,9 +1664,6 @@ async function printEstimate(){
       background:#1769d2;color:#fff;padding:11px 20px;border-radius:9px;font-weight:700;margin:4px">
       ⬇ Download PDF</a><button type="button" id="appPopupBtn">Close</button>`;
     document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
-    document.getElementById('appPopupDownloadPdf').addEventListener('click',()=>{
-      setTimeout(()=>URL.revokeObjectURL(pdfUrl),120000);
-    },{once:true});
     overlay.classList.add('show');
     if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
     say('PDF ready. Tap Download PDF to save it.','');
