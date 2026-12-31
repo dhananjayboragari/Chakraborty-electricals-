@@ -1515,32 +1515,37 @@ async function exportImage(type){
       wrapper.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;padding:0;width:1120px;z-index:-1;';
       wrapper.innerHTML=exportStyles()+pages[i];document.body.appendChild(wrapper);
       const page=wrapper.querySelector('.estimate-export-page');
+      // 2.5x keeps A4 landscape text sharp while avoiding the very large 4x files.
       const canvas=await html2canvas(page,{
-        scale:4,backgroundColor:'#ffffff',useCORS:true,logging:false,
+        scale:2.5,backgroundColor:'#ffffff',useCORS:true,logging:false,
         width:1120,height:790,windowWidth:1120,windowHeight:790
       });
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,type==='jpg'?'image/jpeg':'image/png',type==='jpg'?0.99:1));
+      const mime=type==='jpg'?'image/jpeg':'image/png';
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,type==='jpg'?0.9:undefined));
+      canvas.width=1;canvas.height=1;
       if(!blob || !blob.size)throw new Error('Image file তৈরি হয়নি। আবার চেষ্টা করুন।');
-      const objectUrl=URL.createObjectURL(blob);
+      const url=URL.createObjectURL(blob);urls.push(url);
       const filename=`${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`;
-      links.push({url:objectUrl,filename});
+      links.push({url,filename,size:blob.size});
       wrapper.remove();wrapper=null;
     }
     const overlay=document.getElementById('appPopup');
     const actions=document.getElementById('appPopupActions');
     document.getElementById('appPopupTitle').textContent=`${type.toUpperCase()} তৈরি হয়েছে`;
-    document.getElementById('appPopupMessage').textContent=`${links.length}টি high-resolution ${type.toUpperCase()} ফাইল তৈরি হয়েছে। নিচের Download বোতামে চাপ দিয়ে সেভ করুন।`;
+    const totalBytes=links.reduce((n,x)=>n+x.size,0);
+    const sizeLabel=totalBytes>1048576?(totalBytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(totalBytes/1024))+' KB';
+    document.getElementById('appPopupMessage').textContent=`${links.length}টি ${type.toUpperCase()} ফাইল তৈরি হয়েছে (${sizeLabel})। নিচের Download বোতামে চাপ দিন।`;
     actions.innerHTML=links.map((item,i)=>`<a class="export-download-link" data-index="${i}" download="${item.filename}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#1769d2;color:#fff;padding:10px 14px;border-radius:9px;font-weight:700;margin:4px">⬇ Download ${type.toUpperCase()}${links.length>1?' '+(i+1):''}</a>`).join('')+
       '<button type="button" id="appPopupBtn">Close</button>';
     actions.querySelectorAll('.export-download-link').forEach(a=>{
-      const item=links[Number(a.dataset.index)];
-      a.href=item.url;
-      a.addEventListener('click',()=>setTimeout(()=>URL.revokeObjectURL(item.url),120000),{once:true});
+      const item=links[Number(a.dataset.index)];a.href=item.url;
     });
-    document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
+    document.getElementById('appPopupBtn').onclick=()=>{
+      overlay.classList.remove('show');urls.forEach(url=>setTimeout(()=>URL.revokeObjectURL(url),60000));
+    };
     overlay.classList.add('show');
     if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
-    say(`${type.toUpperCase()} export ready. Tap Download to save the file.`,'');
+    say(`${type.toUpperCase()} ready. Tap Download to save.`,'');
   }catch(e){say('Image export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
 }
@@ -1633,9 +1638,26 @@ async function printEstimate(){
     pdf.setFont('helvetica','normal');pdf.setFontSize(6);pdf.setTextColor(116,132,154);
     pdf.text('Page 1 of 1',pageW-margin,291,{align:'right'});
 
-    // Direct save from the button action; no delayed hidden link or popup confirmation.
-    pdf.save(`${safeName}.pdf`);
-    say(`PDF download started: ${safeName}.pdf (1 page).`,'ok');
+    // Android WebViews may ignore jsPDF's automatic save after async work.
+    // Present a real, visible download link so the final save is triggered by the user's tap.
+    const pdfBlob=pdf.output('blob');
+    if(!pdfBlob || !pdfBlob.size)throw new Error('PDF file তৈরি হয়নি। আবার চেষ্টা করুন।');
+    const pdfUrl=URL.createObjectURL(pdfBlob);
+    const overlay=document.getElementById('appPopup');
+    const actions=document.getElementById('appPopupActions');
+    document.getElementById('appPopupTitle').textContent='PDF তৈরি হয়েছে';
+    document.getElementById('appPopupMessage').textContent=`${safeName}.pdf প্রস্তুত হয়েছে (১ পৃষ্ঠা)। Download PDF বোতামে চাপ দিয়ে সেভ করুন।`;
+    actions.innerHTML=`<a id="appPopupDownloadPdf" href="${pdfUrl}" download="${safeName}.pdf"
+      style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+      background:#1769d2;color:#fff;padding:11px 20px;border-radius:9px;font-weight:700;margin:4px">
+      ⬇ Download PDF</a><button type="button" id="appPopupBtn">Close</button>`;
+    document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
+    document.getElementById('appPopupDownloadPdf').addEventListener('click',()=>{
+      setTimeout(()=>URL.revokeObjectURL(pdfUrl),120000);
+    },{once:true});
+    overlay.classList.add('show');
+    if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
+    say('PDF ready. Tap Download PDF to save it.','');
   }catch(e){say('PDF export failed: '+e.message,'err');}
 }
 
