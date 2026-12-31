@@ -652,7 +652,7 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
           <datalist id="goodsOptions"></datalist><div class="table-wrap"><table><thead><tr><th>Sl No</th><th>Description of Goods</th><th>Per</th><th>Quantity</th><th>Rate</th><th>Amount</th><th>GST %</th><th>Total</th><th class="remove-cell no-print">Edit</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><th colspan="5" style="text-align:right">Total</th><th id="footAmount">₹0.00</th><th></th><th id="footTotal">₹0.00</th><th class="remove-cell no-print"></th></tr></tfoot></table></div>
         </div>
         <div class="table-foot">
-          <div class="actions no-print export-actions"><button class="soft" id="saveDraftBtn" type="button">📝 Save Draft</button><button class="soft" id="loadDraftBtn" type="button">↩ Load Draft</button><button class="primary save-action" id="saveBtn" type="button">💾 Save Estimate</button><button class="green save-action" id="updateBtn" type="button" style="display:none" disabled>✓ Update Estimate</button><button class="soft" id="jpgBtn">⬇ Download JPG</button><button class="soft" id="pngBtn">⬇ Download PNG</button><button class="soft" id="pdfBtn">🖨 Print / Save PDF</button></div>
+          <div class="actions no-print export-actions"><button class="soft" id="saveDraftBtn" type="button">📝 Save Draft</button><button class="soft" id="loadDraftBtn" type="button">↩ Load Draft</button><button class="primary save-action" id="saveBtn" type="button">💾 Save Estimate</button><button class="green save-action" id="updateBtn" type="button" style="display:none" disabled>✓ Update Estimate</button><button class="soft" id="jpgBtn" type="button">⬇ Download JPG</button><button class="soft" id="pngBtn" type="button">⬇ Download PNG</button><button class="soft" id="pdfBtn" type="button">🖨 Print / Save PDF</button></div>
           <div class="totalbox"><div class="sumrow"><span>Material Amount</span><strong id="subTotal">₹0.00</strong></div><div class="sumrow"><span>GST Total</span><strong id="gstTotal">₹0.00</strong></div><div class="sumrow grand"><span>GRAND TOTAL</span><strong id="grandTotal">₹0.00</strong></div></div>
         </div>
       </section>
@@ -1501,12 +1501,24 @@ function exportStyles(){return `<style>
 .estimate-export-total{display:flex;justify-content:flex-end;gap:16px;align-items:center;margin-top:9px;padding:7px 10px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:6px;font-size:10px;flex-wrap:wrap}
 .estimate-export-total strong{font-size:13px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:10px;right:30px;color:#74849a;font-size:8px}
 </style>`;}
-// Keep export URLs alive so the same download link can be tapped repeatedly.
+// Android WebView-safe downloader: create a completely new object URL and
+// anchor for EVERY user tap. Keep each URL alive until the page is closed;
+// some Android WebViews start the download asynchronously after the click.
 const activeExportObjectUrls = new Set();
-function keepExportObjectUrl(blob){
-  const url = URL.createObjectURL(blob);
+function triggerBlobDownload(blob, filename){
+  if(!blob || !blob.size) throw new Error('Download file তৈরি হয়নি। আবার চেষ্টা করুন।');
+  const url = URL.createObjectURL(new Blob([blob], {type: blob.type || 'application/octet-stream'}));
   activeExportObjectUrls.add(url);
-  return url;
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', filename);
+  a.setAttribute('rel', 'noopener');
+  a.style.cssText = 'position:fixed!important;left:-10000px!important;top:-10000px!important;width:1px;height:1px;opacity:0;';
+  document.body.appendChild(a);
+  // Keep the actual click synchronous with the user's tap (required by WebView).
+  a.click();
+  // Remove only the temporary anchor. Do NOT revoke the URL until pagehide.
+  a.remove();
 }
 window.addEventListener('pagehide',()=>{
   activeExportObjectUrls.forEach(url=>URL.revokeObjectURL(url));
@@ -1516,7 +1528,7 @@ window.addEventListener('pagehide',()=>{
 async function exportImage(type){
   if(!window.html2canvas){say('Image library did not load; check internet.','err');return;}
   let wrapper=null;
-  const urls=[];
+  
   try{
     const pages=buildExportPages(),identity=exportIdentity();
     const rawName=(identity.cid&&identity.cid!=='—'?identity.cid:identity.name)||'consumer';
@@ -1536,9 +1548,9 @@ async function exportImage(type){
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,type==='jpg'?0.9:undefined));
       canvas.width=1;canvas.height=1;
       if(!blob || !blob.size)throw new Error('Image file তৈরি হয়নি। আবার চেষ্টা করুন।');
-      const url=keepExportObjectUrl(blob);urls.push(url);
+      
       const filename=`${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`;
-      links.push({url,filename,size:blob.size});
+      links.push({blob,filename,size:blob.size});
       wrapper.remove();wrapper=null;
     }
     const overlay=document.getElementById('appPopup');
@@ -1547,14 +1559,16 @@ async function exportImage(type){
     const totalBytes=links.reduce((n,x)=>n+x.size,0);
     const sizeLabel=totalBytes>1048576?(totalBytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(totalBytes/1024))+' KB';
     document.getElementById('appPopupMessage').textContent=`${links.length}টি ${type.toUpperCase()} ফাইল তৈরি হয়েছে (${sizeLabel})। নিচের Download বোতামে চাপ দিন।`;
-    actions.innerHTML=links.map((item,i)=>`<a class="export-download-link" data-index="${i}" download="${item.filename}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#1769d2;color:#fff;padding:10px 14px;border-radius:9px;font-weight:700;margin:4px">⬇ Download ${type.toUpperCase()}${links.length>1?' '+(i+1):''}</a>`).join('')+
+    actions.innerHTML=links.map((item,i)=>`<button type="button" class="export-download-link" data-index="${i}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#1769d2;color:#fff;padding:10px 14px;border:0;border-radius:9px;font-weight:700;margin:4px">⬇ Download ${type.toUpperCase()}${links.length>1?' '+(i+1):''}</button>`).join('')+
       '<button type="button" id="appPopupBtn">Close</button>';
-    actions.querySelectorAll('.export-download-link').forEach(a=>{
-      const item=links[Number(a.dataset.index)];a.href=item.url;
+    actions.querySelectorAll('.export-download-link').forEach(button=>{
+      button.addEventListener('click',()=>{
+        const item=links[Number(button.dataset.index)];
+        try{triggerBlobDownload(item.blob,item.filename);}
+        catch(e){say('Download failed: '+e.message,'err');}
+      });
     });
-    document.getElementById('appPopupBtn').onclick=()=>{
-      overlay.classList.remove('show');
-    };
+    document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
     overlay.classList.add('show');
     if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
     say(`${type.toUpperCase()} ready. Tap Download to save.`,'');
@@ -1654,15 +1668,18 @@ async function printEstimate(){
     // Present a real, visible download link so the final save is triggered by the user's tap.
     const pdfBlob=pdf.output('blob');
     if(!pdfBlob || !pdfBlob.size)throw new Error('PDF file তৈরি হয়নি। আবার চেষ্টা করুন।');
-    const pdfUrl=keepExportObjectUrl(pdfBlob);
     const overlay=document.getElementById('appPopup');
     const actions=document.getElementById('appPopupActions');
     document.getElementById('appPopupTitle').textContent='PDF তৈরি হয়েছে';
     document.getElementById('appPopupMessage').textContent=`${safeName}.pdf প্রস্তুত হয়েছে (১ পৃষ্ঠা)। Download PDF বোতামে চাপ দিয়ে সেভ করুন।`;
-    actions.innerHTML=`<a id="appPopupDownloadPdf" href="${pdfUrl}" download="${safeName}.pdf"
+    actions.innerHTML=`<button type="button" id="appPopupDownloadPdf"
       style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
-      background:#1769d2;color:#fff;padding:11px 20px;border-radius:9px;font-weight:700;margin:4px">
-      ⬇ Download PDF</a><button type="button" id="appPopupBtn">Close</button>`;
+      background:#1769d2;color:#fff;padding:11px 20px;border:0;border-radius:9px;font-weight:700;margin:4px">
+      ⬇ Download PDF</button><button type="button" id="appPopupBtn">Close</button>`;
+    document.getElementById('appPopupDownloadPdf').addEventListener('click',()=>{
+      try{triggerBlobDownload(pdfBlob,`${safeName}.pdf`);}
+      catch(e){say('PDF download failed: '+e.message,'err');}
+    });
     document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
     overlay.classList.add('show');
     if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
