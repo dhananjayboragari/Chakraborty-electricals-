@@ -1502,12 +1502,14 @@ function exportStyles(){return `<style>
 .estimate-export-total strong{font-size:13px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:10px;right:30px;color:#74849a;font-size:8px}
 </style>`;}
 async function exportImage(type){
-  if(!window.html2canvas)throw new Error('Image library did not load; check internet.');
+  if(!window.html2canvas){say('Image library did not load; check internet.','err');return;}
   let wrapper=null;
+  const urls=[];
   try{
     const pages=buildExportPages(),identity=exportIdentity();
     const rawName=(identity.cid&&identity.cid!=='—'?identity.cid:identity.name)||'consumer';
     const safeName=String(rawName).trim().replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,55)||'consumer';
+    const links=[];
     for(let i=0;i<pages.length;i++){
       wrapper=document.createElement('div');
       wrapper.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;padding:0;width:1120px;z-index:-1;';
@@ -1517,64 +1519,124 @@ async function exportImage(type){
         scale:4,backgroundColor:'#ffffff',useCORS:true,logging:false,
         width:1120,height:790,windowWidth:1120,windowHeight:790
       });
-      const a=document.createElement('a');
-      a.download=`${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`;
-      a.href=canvas.toDataURL(type==='jpg'?'image/jpeg':'image/png',type==='jpg'?0.99:1);
-      document.body.appendChild(a);a.click();a.remove();
-      wrapper.remove();wrapper=null;await new Promise(resolve=>setTimeout(resolve,300));
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,type==='jpg'?'image/jpeg':'image/png',type==='jpg'?0.99:1));
+      if(!blob || !blob.size)throw new Error('Image file তৈরি হয়নি। আবার চেষ্টা করুন।');
+      const objectUrl=URL.createObjectURL(blob);
+      const filename=`${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`;
+      links.push({url:objectUrl,filename});
+      wrapper.remove();wrapper=null;
     }
-    say(`${type.toUpperCase()} high-quality export completed in ${pages.length} page${pages.length===1?'':'s'}.`,'ok');
+    const overlay=document.getElementById('appPopup');
+    const actions=document.getElementById('appPopupActions');
+    document.getElementById('appPopupTitle').textContent=`${type.toUpperCase()} তৈরি হয়েছে`;
+    document.getElementById('appPopupMessage').textContent=`${links.length}টি high-resolution ${type.toUpperCase()} ফাইল তৈরি হয়েছে। নিচের Download বোতামে চাপ দিয়ে সেভ করুন।`;
+    actions.innerHTML=links.map((item,i)=>`<a class="export-download-link" data-index="${i}" download="${item.filename}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#1769d2;color:#fff;padding:10px 14px;border-radius:9px;font-weight:700;margin:4px">⬇ Download ${type.toUpperCase()}${links.length>1?' '+(i+1):''}</a>`).join('')+
+      '<button type="button" id="appPopupBtn">Close</button>';
+    actions.querySelectorAll('.export-download-link').forEach(a=>{
+      const item=links[Number(a.dataset.index)];
+      a.href=item.url;
+      a.addEventListener('click',()=>setTimeout(()=>URL.revokeObjectURL(item.url),120000),{once:true});
+    });
+    document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
+    overlay.classList.add('show');
+    if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
+    say(`${type.toUpperCase()} export ready. Tap Download to save the file.`,'');
   }catch(e){say('Image export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
 }
 async function printEstimate(){
-  if(!window.html2canvas||!window.jspdf?.jsPDF){say('PDF library did not load; check internet and try again.','err');return;}
-  let wrapper=null;
+  if(!window.jspdf?.jsPDF){say('PDF library did not load; check internet and try again.','err');return;}
   try{
-    const pages=buildPdfPages(),identity=exportIdentity();
+    const rows=exportRows(),identity=exportIdentity(),sums=calc();
+    if(rows.length>45){say('PDF-এ এক পৃষ্ঠায় সর্বোচ্চ ৪৫টি Material রাখা যাবে।','err');return;}
     const rawName=(identity.cid&&identity.cid!=='—'?identity.cid:identity.name)||'consumer';
     const safeName=String(rawName).trim().replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,55)||'consumer';
     const {jsPDF}=window.jspdf;
     const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-    for(let i=0;i<pages.length;i++){
-      wrapper=document.createElement('div');
-      wrapper.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;padding:0;width:794px;z-index:-1;';
-      wrapper.innerHTML=pdfExportStyles()+pages[i];document.body.appendChild(wrapper);
-      const page=wrapper.querySelector('.estimate-export-page');
-      const canvas=await html2canvas(page,{scale:4,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794,windowHeight:1123});
-      if(i>0)pdf.addPage('a4','portrait');
-      // Lossless PNG keeps small table text and grid lines much sharper than JPEG.
-      pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'SLOW');
-      wrapper.remove();wrapper=null;
-    }
-    const pdfBlob=pdf.output('blob');
-    if(!pdfBlob || !pdfBlob.size) throw new Error('PDF তৈরি হয়নি। আবার চেষ্টা করুন।');
-    const pdfUrl=URL.createObjectURL(pdfBlob);
+    const pageW=210, margin=8, usable=pageW-margin*2;
+    const navy=[23,54,92], muted=[78,101,130], border=[190,202,218], pale=[235,241,249];
+    const moneyText=v=>money(v).replace(/₹/g,'Rs ');
+    pdf.setFillColor(255,255,255);pdf.rect(0,0,pageW,297,'F');
+    pdf.setTextColor(...navy);pdf.setFont('helvetica','bold');pdf.setFontSize(15);
+    pdf.text('M/S CHAKRABORTY ELECTRICALS',pageW/2,12,{align:'center'});
+    pdf.setFontSize(8);pdf.setTextColor(...muted);
+    pdf.text('SOLAR MATERIAL ESTIMATE',pageW/2,17,{align:'center'});
+    pdf.setDrawColor(36,79,134);pdf.setLineWidth(0.7);pdf.line(margin,20,pageW-margin,20);
 
-    // On Android WebViews, a hidden programmatic download can be silently blocked
-    // after the async canvas rendering. Keep a real, visible user-tap download link.
-    const overlay=document.getElementById('appPopup');
-    const actions=document.getElementById('appPopupActions');
-    const popupMessage=document.getElementById('appPopupMessage');
-    document.getElementById('appPopupTitle').textContent='PDF তৈরি হয়েছে';
-    popupMessage.textContent=`${safeName}.pdf প্রস্তুত (${pages.length} page)। নিচের Download PDF বোতামে চাপ দিয়ে ফাইলটি সেভ করুন।`;
-    actions.innerHTML=`
-      <a id="appPopupDownloadPdf" href="${pdfUrl}" download="${safeName}.pdf"
-         style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
-         background:#1769d2;color:#fff;padding:11px 20px;border-radius:9px;font-weight:700;margin-right:8px">
-         ⬇ Download PDF
-      </a>
-      <button type="button" id="appPopupBtn">Close</button>`;
-    document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
-    const downloadLink=document.getElementById('appPopupDownloadPdf');
-    downloadLink.addEventListener('click',()=>{
-      // Keep the Blob URL alive long enough for Android's download manager.
-      setTimeout(()=>URL.revokeObjectURL(pdfUrl),120000);
-    },{once:true});
-    overlay.classList.add('show');
-    if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
+    // Consumer details block
+    const detailsY=23, detailsH=16;
+    pdf.setFillColor(243,247,252);pdf.setDrawColor(...border);pdf.setLineWidth(0.2);
+    pdf.roundedRect(margin,detailsY,usable,detailsH,1.5,1.5,'FD');
+    pdf.setFont('helvetica','normal');pdf.setFontSize(7.2);pdf.setTextColor(35,48,66);
+    const detail=(label,value,x,y,maxW)=>{
+      const text=`${label}: ${String(value||'—')}`;
+      const lines=pdf.splitTextToSize(text,maxW);
+      pdf.text(lines.slice(0,1),x,y);
+    };
+    detail('Consumer',identity.name,margin+3,detailsY+5,88);
+    detail('Mobile',identity.phone,margin+usable/2,detailsY+5,88);
+    detail('Consumer ID',identity.cid,margin+3,detailsY+10,88);
+    detail('CCC Office',identity.ccc,margin+usable/2,detailsY+10,88);
+    detail('Address',identity.address,margin+3,detailsY+14.3,usable-6);
+
+    // Vector table: crisp selectable text, fixed compact row height to fit all 45 entries.
+    const cols=[
+      {key:'sl',label:'Sl',w:8,align:'center'},
+      {key:'description',label:'Material Description',w:76,align:'left'},
+      {key:'per',label:'Per',w:12,align:'center'},
+      {key:'quantity',label:'Qty',w:14,align:'right'},
+      {key:'rate',label:'Rate',w:18,align:'right'},
+      {key:'amount',label:'Amount',w:22,align:'right'},
+      {key:'gst',label:'GST',w:12,align:'right'},
+      {key:'total',label:'Total',w:32,align:'right'}
+    ];
+    const scale=usable/cols.reduce((a,c)=>a+c.w,0);
+    cols.forEach(c=>c.w*=scale);
+    const tableX=margin, headerY=42, headerH=6, rowH=4.55;
+    let x=tableX;
+    pdf.setFillColor(...pale);pdf.setDrawColor(...border);pdf.setLineWidth(0.15);
+    cols.forEach(c=>{
+      pdf.rect(x,headerY,c.w,headerH,'FD');
+      pdf.setFont('helvetica','bold');pdf.setFontSize(6.8);pdf.setTextColor(...navy);
+      const tx=c.align==='left'?x+1:c.align==='center'?x+c.w/2:x+c.w-1;
+      pdf.text(c.label,tx,headerY+4,{align:c.align==='left'?'left':c.align});
+      x+=c.w;
+    });
+    rows.forEach((r,i)=>{
+      const y=headerY+headerH+i*rowH;
+      x=tableX;
+      if(i%2===1){pdf.setFillColor(248,250,253);pdf.rect(tableX,y,usable,rowH,'F');}
+      cols.forEach(c=>{
+        pdf.setDrawColor(...border);pdf.rect(x,y,c.w,rowH);
+        let value=r[c.key];
+        if(c.key==='rate'||c.key==='amount'||c.key==='total')value=moneyText(value);
+        if(c.key==='gst')value=`${value}%`;
+        value=String(value??'—');
+        pdf.setFont('helvetica','normal');pdf.setFontSize(c.key==='description'?7.1:6.9);pdf.setTextColor(35,43,55);
+        const pad=1, maxW=c.w-pad*2;
+        // Keep one-line rows uniform; clip long descriptions with an ellipsis instead of shrinking all text.
+        while(pdf.getTextWidth(value)>maxW && value.length>2)value=value.slice(0,-2)+'…';
+        const tx=c.align==='left'?x+pad:c.align==='center'?x+c.w/2:x+c.w-pad;
+        pdf.text(value,tx,y+3.05,{align:c.align==='left'?'left':c.align});
+        x+=c.w;
+      });
+    });
+    const tableBottom=headerY+headerH+rows.length*rowH;
+    const totalY=Math.min(tableBottom+5,278);
+    pdf.setFillColor(242,247,255);pdf.setDrawColor(203,217,237);
+    pdf.roundedRect(margin,totalY,usable,10,1.2,1.2,'FD');
+    pdf.setFont('helvetica','normal');pdf.setFontSize(7.2);pdf.setTextColor(35,48,66);
+    pdf.text(`Material Amount: ${moneyText(sums.subtotal)}`,margin+3,totalY+6.3);
+    pdf.text(`GST Total: ${moneyText(sums.gstTotal)}`,margin+75,totalY+6.3);
+    pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(...navy);
+    pdf.text(`GRAND TOTAL: ${moneyText(sums.grandTotal)}`,pageW-margin-3,totalY+6.3,{align:'right'});
+    pdf.setFont('helvetica','normal');pdf.setFontSize(6);pdf.setTextColor(116,132,154);
+    pdf.text('Page 1 of 1',pageW-margin,291,{align:'right'});
+
+    // Direct save from the button action; no delayed hidden link or popup confirmation.
+    pdf.save(`${safeName}.pdf`);
+    say(`PDF download started: ${safeName}.pdf (1 page).`,'ok');
   }catch(e){say('PDF export failed: '+e.message,'err');}
-  finally{if(wrapper?.parentNode)wrapper.remove();}
 }
 
  $('consumerSearch').addEventListener('input',()=>{   renderConsumerOptions();    const q=$('consumerSearch').value.trim().toLowerCase();   if(!q) return;    const matches=consumers.filter(c=>{     const name=String(       c.consumerName||c.name||c.customerName||       c.consumer_name||c.customer_name||''     ).trim().toLowerCase();      const id=String(       c.consumerId||c.consumerID||c.customerId||       c.consumerNo||c.consumerNumber||c.consumer_id||       c.customer_id||c.beneficiaryId||''     ).trim().toLowerCase();      return name===q || id===q;   });    if(matches.length===1){     $('consumerSelect').value=matches[0].id;     $('consumerSelect').dispatchEvent(new Event('change'));   } });
