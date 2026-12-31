@@ -1547,16 +1547,31 @@ async function printEstimate(){
       wrapper.remove();wrapper=null;
     }
     const pdfBlob=pdf.output('blob');
+    if(!pdfBlob || !pdfBlob.size) throw new Error('PDF তৈরি হয়নি। আবার চেষ্টা করুন।');
     const pdfUrl=URL.createObjectURL(pdfBlob);
-    const link=document.createElement('a');
-    link.href=pdfUrl;
-    link.download=`${safeName}.pdf`;
-    link.style.display='none';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(pdfUrl),15000);
-    say(`PDF saved as ${safeName}.pdf (${pages.length} page${pages.length===1?'':'s'}).`,'ok');
+
+    // On Android WebViews, a hidden programmatic download can be silently blocked
+    // after the async canvas rendering. Keep a real, visible user-tap download link.
+    const overlay=document.getElementById('appPopup');
+    const actions=document.getElementById('appPopupActions');
+    const popupMessage=document.getElementById('appPopupMessage');
+    document.getElementById('appPopupTitle').textContent='PDF তৈরি হয়েছে';
+    popupMessage.textContent=`${safeName}.pdf প্রস্তুত (${pages.length} page)। নিচের Download PDF বোতামে চাপ দিয়ে ফাইলটি সেভ করুন।`;
+    actions.innerHTML=`
+      <a id="appPopupDownloadPdf" href="${pdfUrl}" download="${safeName}.pdf"
+         style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+         background:#1769d2;color:#fff;padding:11px 20px;border-radius:9px;font-weight:700;margin-right:8px">
+         ⬇ Download PDF
+      </a>
+      <button type="button" id="appPopupBtn">Close</button>`;
+    document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
+    const downloadLink=document.getElementById('appPopupDownloadPdf');
+    downloadLink.addEventListener('click',()=>{
+      // Keep the Blob URL alive long enough for Android's download manager.
+      setTimeout(()=>URL.revokeObjectURL(pdfUrl),120000);
+    },{once:true});
+    overlay.classList.add('show');
+    if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
   }catch(e){say('PDF export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
 }
