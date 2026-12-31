@@ -1471,14 +1471,14 @@ html,body{margin:0!important;padding:0!important;background:#fff!important}
 .estimate-export-page{width:794px;height:1123px;padding:18px 22px;background:#fff;color:#17263d;font:11px/1.12 Arial,sans-serif;box-sizing:border-box;position:relative;margin:0 auto;overflow:hidden;page-break-after:always;break-after:page}
 .estimate-export-page:last-child{page-break-after:auto;break-after:auto}
 .estimate-export-head{text-align:center;border-bottom:2px solid #244f86;padding:0 0 5px;margin-bottom:7px}
-.estimate-export-company{font-size:19px;font-weight:800;letter-spacing:.3px;color:#17365c}
+.estimate-export-company{font-size:17px;font-weight:800;letter-spacing:.3px;color:#17365c}
 .estimate-export-subtitle{font-size:8px;font-weight:700;letter-spacing:1.3px;color:#54708f;margin-top:2px}
-.estimate-export-details{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:6px 8px;margin-bottom:7px;background:#f3f7fc;border:1px solid #d9e3ef;border-radius:5px;font-size:8px;line-height:1.1;overflow-wrap:anywhere}
+.estimate-export-details{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:4px 6px;margin-bottom:5px;background:#f3f7fc;border:1px solid #d9e3ef;border-radius:5px;font-size:8px;line-height:1.1;overflow-wrap:anywhere}
 .estimate-export-address{grid-column:1/-1}
 .pdf-single-table{display:table;width:100%;height:auto;max-width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;box-sizing:border-box;font-size:7.2px}
-.pdf-single-table th{background:#eaf0f8;color:#263f60;font-size:7.2px;font-weight:700;padding:3px 2px;border:1px solid #b9c8da;text-align:left;line-height:1.12;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
-.pdf-single-table td{padding:2px 2px;border:1px solid #d3dce7;font-size:7px;line-height:1.05;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
-.pdf-single-table tbody tr{height:16px}
+.pdf-single-table th{background:#eaf0f8;color:#263f60;font-size:6.2px;font-weight:700;padding:1px 1px;border:1px solid #b9c8da;text-align:left;line-height:1.12;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
+.pdf-single-table td{padding:1px 1px;border:1px solid #d3dce7;font-size:6px;line-height:1.0;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
+.pdf-single-table tbody tr{height:12px;max-height:12px}
 .pdf-single-table tbody tr:nth-child(even){background:#f6f9fd}
 .estimate-export-total{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:7px;padding:5px 7px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:5px;font-size:8px;flex-wrap:wrap}
 .estimate-export-total strong{font-size:10px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:8px;right:22px;color:#74849a;font-size:7px}
@@ -1493,10 +1493,10 @@ function exportStyles(){return `<style>
 .estimate-export-address{grid-column:1/-1}
 .export-two-tables{display:flex;flex-flow:row nowrap;justify-content:space-between;align-items:flex-start;gap:1%;width:100%;min-width:0;box-sizing:border-box}
 .export-half{flex:0 0 49.5%;width:49.5%;min-width:0;max-width:49.5%;overflow:hidden;box-sizing:border-box}
-.export-grid-table{display:table;border-collapse:collapse;width:100%;max-width:100%;min-width:0;table-layout:fixed;box-sizing:border-box;font-size:7px}
-.export-grid-table th{background:#eaf0f8;color:#263f60;font-size:6.7px;font-weight:700;padding:3px 2px;border:1px solid #b9c8da;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.05;box-sizing:border-box}
-.export-grid-table td{padding:2px 2px;border:1px solid #d3dce7;font-size:6.6px;line-height:1.08;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0;box-sizing:border-box}
-.export-grid-table tbody tr:nth-child(even){background:#f6f9fd}
+.export-grid-table{display:table;border-collapse:collapse;width:100%;max-width:100%;min-width:0;table-layout:fixed;box-sizing:border-box;font-size:5.8px}
+.export-grid-table th{background:#eaf0f8;color:#263f60;font-size:5.8px;font-weight:700;padding:1px 1px;border:1px solid #b9c8da;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.05;box-sizing:border-box}
+.export-grid-table td{padding:1px 1px;border:1px solid #d3dce7;font-size:5.7px;line-height:1.0;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0;box-sizing:border-box}
+.export-grid-table tbody tr:nth-child(even){background:#f6f9fd}\n.export-grid-table td{height:12px;max-height:12px;overflow:hidden}\n.export-grid-table td.export-desc{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .export-empty-table{flex:0 0 49.5%;width:49.5%}
 .estimate-export-total{display:flex;justify-content:flex-end;gap:16px;align-items:center;margin-top:9px;padding:7px 10px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:6px;font-size:10px;flex-wrap:wrap}
 .estimate-export-total strong{font-size:13px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:10px;right:30px;color:#74849a;font-size:8px}
@@ -1546,7 +1546,16 @@ async function printEstimate(){
       pdf.addImage(canvas.toDataURL('image/jpeg',0.98),'JPEG',0,0,210,297,undefined,'FAST');
       wrapper.remove();wrapper=null;
     }
-    pdf.save(`${safeName}.pdf`);
+    const pdfBlob=pdf.output('blob');
+    const pdfUrl=URL.createObjectURL(pdfBlob);
+    const link=document.createElement('a');
+    link.href=pdfUrl;
+    link.download=`${safeName}.pdf`;
+    link.style.display='none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(pdfUrl),15000);
     say(`PDF saved as ${safeName}.pdf (${pages.length} page${pages.length===1?'':'s'}).`,'ok');
   }catch(e){say('PDF export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
