@@ -655,7 +655,7 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
           <div class="actions no-print export-actions"><button class="soft" id="saveDraftBtn" type="button">📝 Save Draft</button><button class="soft" id="loadDraftBtn" type="button">↩ Load Draft</button><button class="primary save-action" id="saveBtn" type="button">💾 Save Estimate</button><button class="green save-action" id="updateBtn" type="button" style="display:none" disabled>✓ Update Estimate</button><button class="soft" id="jpgBtn" type="button">⬇ Download JPG</button><button class="soft" id="pngBtn" type="button">⬇ Download PNG</button><button class="soft" id="pdfBtn" type="button">🖨 Print / Save PDF</button></div>
           <div class="totalbox"><div class="sumrow"><span>Material Amount</span><strong id="subTotal">₹0.00</strong></div><div class="sumrow"><span>GST Total</span><strong id="gstTotal">₹0.00</strong></div><div class="sumrow grand"><span>GRAND TOTAL</span><strong id="grandTotal">₹0.00</strong></div></div>
         </div>
-        <div id="downloadLinks" class="no-print" style="display:none;margin-top:12px;padding:12px;border:1px solid #cbd8e9;border-radius:12px;background:#f7faff"></div>
+        <div id="downloadLinks" class="no-print" hidden></div>
       </section>
     </div>
     <aside class="side-grid">
@@ -1424,7 +1424,7 @@ function exportTable(items){
   }</tbody></table>`;
 }
 function buildExportPages(){
-  const rows=exportRows(),identity=exportIdentity(),sums=calc(),pageSize=24;
+  const rows=exportRows(),identity=exportIdentity(),sums=calc(),pageSize=45;
   const pageCount=Math.max(1,Math.ceil(rows.length/pageSize)),pages=[];
   for(let p=0;p<pageCount;p++){
     const chunk=rows.slice(p*pageSize,(p+1)*pageSize);
@@ -1483,37 +1483,29 @@ html,body{margin:0!important;padding:0!important;background:#fff!important}
 .estimate-export-total strong{font-size:10px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:8px;right:22px;color:#74849a;font-size:7px}
 </style>`;}
 function exportStyles(){return `<style>
-.estimate-export-page{width:1400px;height:990px;padding:38px 44px;background:#fff;color:#17263d;font:16px/1.35 Arial,sans-serif;box-sizing:border-box;position:relative;margin:0 auto 18px;overflow:hidden;page-break-after:always;break-after:page}
+.estimate-export-page{width:794px;height:1123px;padding:18px 22px;background:#fff;color:#17263d;font:11px/1.12 Arial,sans-serif;box-sizing:border-box;position:relative;margin:0 auto;overflow:hidden;page-break-after:always;break-after:page}
 .estimate-export-page:last-child{page-break-after:auto;break-after:auto}
-.estimate-export-head{text-align:center;border-bottom:4px solid #244f86;padding:0 0 13px;margin-bottom:16px}
-.estimate-export-company{font-size:30px;font-weight:800;letter-spacing:.4px;color:#17365c}
-.estimate-export-subtitle{font-size:15px;font-weight:700;letter-spacing:2px;color:#54708f;margin-top:5px}
-.estimate-export-details{display:grid;grid-template-columns:1fr 1fr;gap:9px 20px;padding:14px 17px;margin-bottom:17px;background:#f3f7fc;border:1px solid #d9e3ef;border-radius:8px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.estimate-export-head{text-align:center;border-bottom:2px solid #244f86;padding:0 0 5px;margin-bottom:7px}
+.estimate-export-company{font-size:17px;font-weight:800;letter-spacing:.3px;color:#17365c}
+.estimate-export-subtitle{font-size:8px;font-weight:700;letter-spacing:1.3px;color:#54708f;margin-top:2px}
+.estimate-export-details{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:4px 6px;margin-bottom:5px;background:#f3f7fc;border:1px solid #d9e3ef;border-radius:5px;font-size:8px;line-height:1.1;overflow-wrap:anywhere}
 .estimate-export-address{grid-column:1/-1}
-.export-grid-table{display:table;width:100%;max-width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;box-sizing:border-box;font-size:14px}
-.export-grid-table th{background:#eaf0f8;color:#263f60;font-size:13px;font-weight:700;padding:10px 8px;border:1.5px solid #9eafc4;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-.export-grid-table td{padding:9px 8px;border:1px solid #b8c5d5;font-size:13px;line-height:1.25;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;word-break:normal;box-sizing:border-box}
+.export-grid-table{display:table;width:100%;max-width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;box-sizing:border-box;font-size:8px}
+.export-grid-table th{background:#eaf0f8;color:#263f60;font-size:7.5px;font-weight:700;padding:3px 3px;border:1px solid #aebed2;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.1}
+.export-grid-table td{padding:2.5px 3px;border:1px solid #c5d0dd;font-size:7.2px;line-height:1.08;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
+.export-grid-table tbody tr{height:15px}
 .export-grid-table tbody tr:nth-child(even){background:#f6f9fd}
-.estimate-export-total{display:flex;justify-content:flex-end;gap:24px;align-items:center;margin-top:18px;padding:13px 16px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:8px;font-size:14px;flex-wrap:wrap}
-.estimate-export-total strong{font-size:18px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:15px;right:44px;color:#74849a;font-size:11px}
+.estimate-export-total{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:7px;padding:5px 7px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:5px;font-size:8px;flex-wrap:wrap}
+.estimate-export-total strong{font-size:10px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:8px;right:22px;color:#74849a;font-size:7px}
 </style>`;}
-function showDownloadLinks(items, title){
-  const box=$('downloadLinks');
-  box.replaceChildren();
-  box.style.display='block';
-  const heading=document.createElement('div');
-  heading.textContent=title;
-  heading.style.cssText='font-weight:800;color:#17365c;margin-bottom:9px;font-size:13px';
-  box.appendChild(heading);
-  items.forEach(item=>{
-    const link=document.createElement('a');
-    link.href=item.url;
-    link.download=item.name;
-    link.textContent='⬇ Download '+item.name;
-    link.style.cssText='display:inline-block;margin:4px 7px 4px 0;padding:11px 15px;border-radius:9px;background:#2457e6;color:#fff;text-decoration:none;font-weight:800;font-size:12px';
-    box.appendChild(link);
-  });
-  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+function triggerFileDownload(blob, filename){
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download=filename;link.style.display='none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 async function exportImage(type){
   if(!window.html2canvas){say('Image library did not load; check internet.','err');return;}
@@ -1525,18 +1517,17 @@ async function exportImage(type){
     const safeName=String(rawName).trim().replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,55)||'consumer';
     for(let i=0;i<pages.length;i++){
       wrapper=document.createElement('div');
-      wrapper.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;padding:0;width:1120px;z-index:-1;';
+      wrapper.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;padding:0;width:794px;z-index:-1;';
       wrapper.innerHTML=exportStyles()+pages[i];document.body.appendChild(wrapper);
       const page=wrapper.querySelector('.estimate-export-page');
-      const canvas=await html2canvas(page,{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false,width:1400,height:990,windowWidth:1400,windowHeight:990});
+      const canvas=await html2canvas(page,{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794,windowHeight:1123});
       const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create image file')),type==='jpg'?'image/jpeg':'image/png',type==='jpg'?0.99:1));
-      const url=URL.createObjectURL(blob);createdUrls.push(url);
-      downloads.push({url,name:`${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`});
+      const filename=`${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`;
+      triggerFileDownload(blob,filename);
       canvas.width=1;canvas.height=1;
       wrapper.remove();wrapper=null;
     }
-    showDownloadLinks(downloads,`${type.toUpperCase()} file ready — tap the link below to download.`);
-    say(`${type.toUpperCase()} download link ready.`,'ok');
+    say(`${type.toUpperCase()} downloaded.`,'ok');
   }catch(e){say('Image export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
 }
@@ -1551,7 +1542,7 @@ async function printEstimate(){
     const pageW=210, margin=8, usable=pageW-margin*2;
     const navy=[23,54,92], muted=[78,101,130], border=[170,186,205], pale=[235,241,249];
     const moneyText=v=>money(v).replace(/₹/g,'Rs ');
-    const pageSize=35, pageCount=Math.max(1,Math.ceil(rows.length/pageSize));
+    const pageSize=45, pageCount=Math.max(1,Math.ceil(rows.length/pageSize));
     const cols=[{key:'sl',label:'Sl',w:8,align:'center'},{key:'description',label:'Material Description',w:66,align:'left'},{key:'per',label:'Per',w:12,align:'center'},{key:'quantity',label:'Qty',w:13,align:'right'},{key:'rate',label:'Rate',w:19,align:'right'},{key:'amount',label:'Amount',w:24,align:'right'},{key:'gst',label:'GST',w:13,align:'right'},{key:'total',label:'Total',w:32,align:'right'}];
     const scale=usable/cols.reduce((a,c)=>a+c.w,0);cols.forEach(c=>c.w*=scale);
     for(let page=0;page<pageCount;page++){
@@ -1573,10 +1564,10 @@ async function printEstimate(){
       detail('CCC Office',identity.ccc,margin+usable/2,detailsY+12,88);
       detail('Address',identity.address,margin+3,detailsY+18,usable-6);
       const chunk=rows.slice(page*pageSize,(page+1)*pageSize);
-      const headerY=55,headerH=8,rowH=5.9;let x=margin;
+      const headerY=53,headerH=7,rowH=4.45;let x=margin;
       pdf.setFillColor(...pale);pdf.setDrawColor(...border);pdf.setLineWidth(0.2);
       cols.forEach(c=>{pdf.rect(x,headerY,c.w,headerH,'FD');pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(...navy);const tx=c.align==='left'?x+1:c.align==='center'?x+c.w/2:x+c.w-1;pdf.text(c.label,tx,headerY+5.3,{align:c.align==='left'?'left':c.align});x+=c.w;});
-      chunk.forEach((r,i)=>{const y=headerY+headerH+i*rowH;x=margin;if(i%2===1){pdf.setFillColor(248,250,253);pdf.rect(margin,y,usable,rowH,'F');}cols.forEach(c=>{pdf.setDrawColor(...border);pdf.rect(x,y,c.w,rowH);let value=r[c.key];if(c.key==='rate'||c.key==='amount'||c.key==='total')value=moneyText(value);if(c.key==='gst')value=`${value}%`;value=String(value??'—');pdf.setFont('helvetica','normal');pdf.setFontSize(c.key==='description'?8.1:7.8);pdf.setTextColor(35,43,55);const pad=1.2,maxW=c.w-pad*2;while(pdf.getTextWidth(value)>maxW&&value.length>2)value=value.slice(0,-2)+'…';const tx=c.align==='left'?x+pad:c.align==='center'?x+c.w/2:x+c.w-pad;pdf.text(value,tx,y+3.9,{align:c.align==='left'?'left':c.align});x+=c.w;});});
+      chunk.forEach((r,i)=>{const y=headerY+headerH+i*rowH;x=margin;if(i%2===1){pdf.setFillColor(248,250,253);pdf.rect(margin,y,usable,rowH,'F');}cols.forEach(c=>{pdf.setDrawColor(...border);pdf.rect(x,y,c.w,rowH);let value=r[c.key];if(c.key==='rate'||c.key==='amount'||c.key==='total')value=moneyText(value);if(c.key==='gst')value=`${value}%`;value=String(value??'—');pdf.setFont('helvetica','normal');pdf.setFontSize(c.key==='description'?6.7:6.5);pdf.setTextColor(35,43,55);const pad=1.2,maxW=c.w-pad*2;while(pdf.getTextWidth(value)>maxW&&value.length>2)value=value.slice(0,-2)+'…';const tx=c.align==='left'?x+pad:c.align==='center'?x+c.w/2:x+c.w-pad;pdf.text(value,tx,y+3.9,{align:c.align==='left'?'left':c.align});x+=c.w;});});
       if(page===pageCount-1){
         const totalY=Math.min(headerY+headerH+chunk.length*rowH+7,278);
         pdf.setFillColor(242,247,255);pdf.setDrawColor(203,217,237);pdf.roundedRect(margin,totalY,usable,12,1.2,1.2,'FD');
@@ -1586,9 +1577,8 @@ async function printEstimate(){
       pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.setTextColor(116,132,154);pdf.text(`Page ${page+1} of ${pageCount}`,pageW-margin,291,{align:'right'});
     }
     const blob=pdf.output('blob');
-    const url=URL.createObjectURL(blob);
-    showDownloadLinks([{url,name:`${safeName}.pdf`}],'PDF file ready — tap the link below to download.');
-    say('PDF download link ready.','ok');
+    triggerFileDownload(blob,`${safeName}.pdf`);
+    say('PDF downloaded.','ok');
   }catch(e){say('PDF export failed: '+e.message,'err');}
 }
 
