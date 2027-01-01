@@ -1501,92 +1501,32 @@ function exportStyles(){return `<style>
 .estimate-export-total{display:flex;justify-content:flex-end;gap:16px;align-items:center;margin-top:9px;padding:7px 10px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:6px;font-size:10px;flex-wrap:wrap}
 .estimate-export-total strong{font-size:13px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:10px;right:30px;color:#74849a;font-size:8px}
 </style>`;}
-// Android WebView-safe downloader: create a completely new object URL and
-// anchor for EVERY user tap. Keep each URL alive until the page is closed;
-// some Android WebViews start the download asynchronously after the click.
-const activeExportObjectUrls = new Set();
-let pendingExportDownloads = [];
-function triggerBlobDownload(blob, filename){
-  if(!blob || !blob.size) throw new Error('Download file তৈরি হয়নি। আবার চেষ্টা করুন।');
-  const url = URL.createObjectURL(blob);
-  activeExportObjectUrls.add(url);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.rel = 'noopener';
-  a.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;';
-  document.body.appendChild(a);
-  // This is called directly inside the user's popup-button click handler.
-  a.click();
-  a.remove();
-}
-function showExportDownloadPopup(type, items, message){
-  const overlay = document.getElementById('appPopup');
-  const actions = document.getElementById('appPopupActions');
-  pendingExportDownloads = items.slice();
-  document.getElementById('appPopupTitle').textContent = `${type.toUpperCase()} তৈরি হয়েছে`;
-  document.getElementById('appPopupMessage').textContent = message;
-  actions.innerHTML = items.map((item, index) =>
-    `<button type="button" class="export-download-button" data-export-index="${index}">⬇ Download ${type.toUpperCase()}${items.length>1?' '+(index+1):''}</button>`
-  ).join('') + '<button type="button" id="appPopupBtn">Close</button>';
-  overlay.classList.add('show');
-  if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
-}
-// Delegate from the persistent actions container: innerHTML changes in other
-// popups cannot detach the download handler.
-document.getElementById('appPopupActions').addEventListener('click', event => {
-  const downloadButton = event.target.closest('[data-export-index]');
-  if(downloadButton){
-    const item = pendingExportDownloads[Number(downloadButton.getAttribute('data-export-index'))];
-    if(!item) return;
-    try { triggerBlobDownload(item.blob, item.filename); }
-    catch(error) { say('Download failed: '+error.message, 'err'); }
-    return;
-  }
-  if(event.target.closest('#appPopupBtn')){
-    document.getElementById('appPopup').classList.remove('show');
-  }
-});
-window.addEventListener('pagehide',()=>{
-  activeExportObjectUrls.forEach(url=>URL.revokeObjectURL(url));
-  activeExportObjectUrls.clear();
-  pendingExportDownloads = [];
-});
-
 async function exportImage(type){
   if(!window.html2canvas){say('Image library did not load; check internet.','err');return;}
   let wrapper=null;
-  
   try{
     const pages=buildExportPages(),identity=exportIdentity();
     const rawName=(identity.cid&&identity.cid!=='—'?identity.cid:identity.name)||'consumer';
     const safeName=String(rawName).trim().replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,55)||'consumer';
-    const links=[];
     for(let i=0;i<pages.length;i++){
       wrapper=document.createElement('div');
       wrapper.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;padding:0;width:1120px;z-index:-1;';
       wrapper.innerHTML=exportStyles()+pages[i];document.body.appendChild(wrapper);
       const page=wrapper.querySelector('.estimate-export-page');
-      // 2.5x keeps A4 landscape text sharp while avoiding the very large 4x files.
       const canvas=await html2canvas(page,{
         scale:2.5,backgroundColor:'#ffffff',useCORS:true,logging:false,
         width:1120,height:790,windowWidth:1120,windowHeight:790
       });
-      const mime=type==='jpg'?'image/jpeg':'image/png';
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,type==='jpg'?0.9:undefined));
+      const a=document.createElement('a');
+      a.download=`${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`;
+      a.href=canvas.toDataURL(type==='jpg'?'image/jpeg':'image/png',type==='jpg'?0.99:1);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       canvas.width=1;canvas.height=1;
-      if(!blob || !blob.size)throw new Error('Image file তৈরি হয়নি। আবার চেষ্টা করুন।');
-      
-      const filename=`${safeName}${pages.length>1?'-Page-'+(i+1):''}.${type}`;
-      links.push({blob,filename,size:blob.size});
       wrapper.remove();wrapper=null;
+      await new Promise(resolve=>setTimeout(resolve,300));
     }
-    const totalBytes=links.reduce((n,x)=>n+x.size,0);
-    const sizeLabel=totalBytes>1048576?(totalBytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(totalBytes/1024))+' KB';
-    // Start the download directly after the file has been generated.
-    // A fresh Blob URL and anchor are created for every click, so the same
-    // JPG/PNG button can be used repeatedly without a popup.
-    links.forEach(item => triggerBlobDownload(item.blob, item.filename));
     say(`${type.toUpperCase()} download started.`,'');
   }catch(e){say('Image export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
@@ -1680,11 +1620,8 @@ async function printEstimate(){
     pdf.setFont('helvetica','normal');pdf.setFontSize(6);pdf.setTextColor(116,132,154);
     pdf.text('Page 1 of 1',pageW-margin,291,{align:'right'});
 
-    // Generate a fresh PDF Blob and start its download directly.
-    // Each press of the PDF button creates a new object URL and download.
-    const pdfBlob=pdf.output('blob');
-    if(!pdfBlob || !pdfBlob.size)throw new Error('PDF file তৈরি হয়নি। আবার চেষ্টা করুন।');
-    triggerBlobDownload(pdfBlob, `${safeName}.pdf`);
+    // Native jsPDF save: a fresh file is generated on every button press.
+    pdf.save(`${safeName}.pdf`);
     say('PDF download started.','');
   }catch(e){say('PDF export failed: '+e.message,'err');}
 }
