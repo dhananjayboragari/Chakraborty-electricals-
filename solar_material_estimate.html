@@ -655,7 +655,6 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
           <div class="actions no-print export-actions"><button class="soft" id="saveDraftBtn" type="button">📝 Save Draft</button><button class="soft" id="loadDraftBtn" type="button">↩ Load Draft</button><button class="primary save-action" id="saveBtn" type="button">💾 Save Estimate</button><button class="green save-action" id="updateBtn" type="button" style="display:none" disabled>✓ Update Estimate</button><button class="soft" id="jpgBtn" type="button">⬇ Download JPG</button><button class="soft" id="pngBtn" type="button">⬇ Download PNG</button><button class="soft" id="pdfBtn" type="button">🖨 Print / Save PDF</button></div>
           <div class="totalbox"><div class="sumrow"><span>Material Amount</span><strong id="subTotal">₹0.00</strong></div><div class="sumrow"><span>GST Total</span><strong id="gstTotal">₹0.00</strong></div><div class="sumrow grand"><span>GRAND TOTAL</span><strong id="grandTotal">₹0.00</strong></div></div>
         </div>
-        <div id="downloadLinks" class="no-print" hidden></div>
       </section>
     </div>
     <aside class="side-grid">
@@ -1498,14 +1497,27 @@ function exportStyles(){return `<style>
 .estimate-export-total{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:7px;padding:5px 7px;background:#f2f7ff;border:1px solid #cbd9ed;border-radius:5px;font-size:8px;flex-wrap:wrap}
 .estimate-export-total strong{font-size:10px;color:#17365c}.estimate-export-page-no{position:absolute;bottom:8px;right:22px;color:#74849a;font-size:7px}
 </style>`;}
+let downloadSequence = 0;
+function uniqueDownloadName(filename){
+  const dot=filename.lastIndexOf('.');
+  const base=dot>=0?filename.slice(0,dot):filename;
+  const ext=dot>=0?filename.slice(dot):'';
+  downloadSequence=(downloadSequence+1)%100000;
+  // A different filename on every click prevents Android/Chrome's
+  // "File name already exists" overwrite prompt from blocking later exports.
+  return `${base}-${Date.now()}-${downloadSequence}${ext}`;
+}
 function triggerFileDownload(blob, filename){
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
-  link.href=url;link.download=filename;link.style.display='none';
+  link.href=url;
+  link.download=uniqueDownloadName(filename);
+  link.style.display='none';
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  // Keep the object URL alive long enough for mobile browsers to start the download.
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 async function exportImage(type){
   if(!window.html2canvas){say('Image library did not load; check internet.','err');return;}
@@ -1527,7 +1539,7 @@ async function exportImage(type){
       canvas.width=1;canvas.height=1;
       wrapper.remove();wrapper=null;
     }
-    say(`${type.toUpperCase()} downloaded.`,'ok');
+
   }catch(e){say('Image export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
 }
@@ -1578,7 +1590,7 @@ async function printEstimate(){
     }
     const blob=pdf.output('blob');
     triggerFileDownload(blob,`${safeName}.pdf`);
-    say('PDF downloaded.','ok');
+
   }catch(e){say('PDF export failed: '+e.message,'err');}
 }
 
