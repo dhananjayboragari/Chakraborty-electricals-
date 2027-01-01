@@ -1505,24 +1505,52 @@ function exportStyles(){return `<style>
 // anchor for EVERY user tap. Keep each URL alive until the page is closed;
 // some Android WebViews start the download asynchronously after the click.
 const activeExportObjectUrls = new Set();
+let pendingExportDownloads = [];
 function triggerBlobDownload(blob, filename){
   if(!blob || !blob.size) throw new Error('Download file তৈরি হয়নি। আবার চেষ্টা করুন।');
-  const url = URL.createObjectURL(new Blob([blob], {type: blob.type || 'application/octet-stream'}));
+  const url = URL.createObjectURL(blob);
   activeExportObjectUrls.add(url);
   const a = document.createElement('a');
-  a.setAttribute('href', url);
-  a.setAttribute('download', filename);
-  a.setAttribute('rel', 'noopener');
-  a.style.cssText = 'position:fixed!important;left:-10000px!important;top:-10000px!important;width:1px;height:1px;opacity:0;';
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  a.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;';
   document.body.appendChild(a);
-  // Keep the actual click synchronous with the user's tap (required by WebView).
+  // This is called directly inside the user's popup-button click handler.
   a.click();
-  // Remove only the temporary anchor. Do NOT revoke the URL until pagehide.
   a.remove();
 }
+function showExportDownloadPopup(type, items, message){
+  const overlay = document.getElementById('appPopup');
+  const actions = document.getElementById('appPopupActions');
+  pendingExportDownloads = items.slice();
+  document.getElementById('appPopupTitle').textContent = `${type.toUpperCase()} তৈরি হয়েছে`;
+  document.getElementById('appPopupMessage').textContent = message;
+  actions.innerHTML = items.map((item, index) =>
+    `<button type="button" class="export-download-button" data-export-index="${index}">⬇ Download ${type.toUpperCase()}${items.length>1?' '+(index+1):''}</button>`
+  ).join('') + '<button type="button" id="appPopupBtn">Close</button>';
+  overlay.classList.add('show');
+  if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
+}
+// Delegate from the persistent actions container: innerHTML changes in other
+// popups cannot detach the download handler.
+document.getElementById('appPopupActions').addEventListener('click', event => {
+  const downloadButton = event.target.closest('[data-export-index]');
+  if(downloadButton){
+    const item = pendingExportDownloads[Number(downloadButton.getAttribute('data-export-index'))];
+    if(!item) return;
+    try { triggerBlobDownload(item.blob, item.filename); }
+    catch(error) { say('Download failed: '+error.message, 'err'); }
+    return;
+  }
+  if(event.target.closest('#appPopupBtn')){
+    document.getElementById('appPopup').classList.remove('show');
+  }
+});
 window.addEventListener('pagehide',()=>{
   activeExportObjectUrls.forEach(url=>URL.revokeObjectURL(url));
   activeExportObjectUrls.clear();
+  pendingExportDownloads = [];
 });
 
 async function exportImage(type){
@@ -1553,23 +1581,9 @@ async function exportImage(type){
       links.push({blob,filename,size:blob.size});
       wrapper.remove();wrapper=null;
     }
-    const overlay=document.getElementById('appPopup');
-    const actions=document.getElementById('appPopupActions');
-    document.getElementById('appPopupTitle').textContent=`${type.toUpperCase()} তৈরি হয়েছে`;
     const totalBytes=links.reduce((n,x)=>n+x.size,0);
     const sizeLabel=totalBytes>1048576?(totalBytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(totalBytes/1024))+' KB';
-    document.getElementById('appPopupMessage').textContent=`${links.length}টি ${type.toUpperCase()} ফাইল তৈরি হয়েছে (${sizeLabel})। নিচের Download বোতামে চাপ দিন।`;
-    // A real anchor is the download action. Android WebView can block a
-    // synthetic anchor.click() after asynchronous canvas rendering; a visible
-    // anchor tapped directly by the user can be tapped repeatedly.
-    actions.innerHTML=links.map((item,i)=>{
-      const url=URL.createObjectURL(item.blob);
-      activeExportObjectUrls.add(url);
-      return `<a class="export-download-link" href="${url}" download="${item.filename}" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#1769d2;color:#fff;padding:10px 14px;border:0;border-radius:9px;font-weight:700;margin:4px">⬇ Download ${type.toUpperCase()}${links.length>1?' '+(i+1):''}</a>`;
-    }).join('')+'<button type="button" id="appPopupBtn">Close</button>';
-    document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
-    overlay.classList.add('show');
-    if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
+    showExportDownloadPopup(type, links, `${links.length}টি ${type.toUpperCase()} ফাইল তৈরি হয়েছে (${sizeLabel})। নিচের Download বোতামে চাপ দিন।`);
     say(`${type.toUpperCase()} ready. Tap Download to save.`,'');
   }catch(e){say('Image export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
@@ -1667,21 +1681,7 @@ async function printEstimate(){
     // Present a real, visible download link so the final save is triggered by the user's tap.
     const pdfBlob=pdf.output('blob');
     if(!pdfBlob || !pdfBlob.size)throw new Error('PDF file তৈরি হয়নি। আবার চেষ্টা করুন।');
-    const overlay=document.getElementById('appPopup');
-    const actions=document.getElementById('appPopupActions');
-    document.getElementById('appPopupTitle').textContent='PDF তৈরি হয়েছে';
-    document.getElementById('appPopupMessage').textContent=`${safeName}.pdf প্রস্তুত হয়েছে (১ পৃষ্ঠা)। Download PDF বোতামে চাপ দিয়ে সেভ করুন।`;
-    // Keep the actual download link visible and user-activated. Repeated taps
-    // on this same link must each start a fresh browser download.
-    const pdfDownloadUrl=URL.createObjectURL(pdfBlob);
-    activeExportObjectUrls.add(pdfDownloadUrl);
-    actions.innerHTML=`<a id="appPopupDownloadPdf" href="${pdfDownloadUrl}" download="${safeName}.pdf" rel="noopener"
-      style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
-      background:#1769d2;color:#fff;padding:11px 20px;border:0;border-radius:9px;font-weight:700;margin:4px">
-      ⬇ Download PDF</a><button type="button" id="appPopupBtn">Close</button>`;
-    document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
-    overlay.classList.add('show');
-    if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
+    showExportDownloadPopup('PDF', [{blob:pdfBlob, filename:`${safeName}.pdf`}], `${safeName}.pdf প্রস্তুত হয়েছে (১ পৃষ্ঠা)। Download PDF বোতামে চাপ দিয়ে সেভ করুন।`);
     say('PDF ready. Tap Download PDF to save it.','');
   }catch(e){say('PDF export failed: '+e.message,'err');}
 }
