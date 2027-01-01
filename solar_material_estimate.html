@@ -1559,15 +1559,14 @@ async function exportImage(type){
     const totalBytes=links.reduce((n,x)=>n+x.size,0);
     const sizeLabel=totalBytes>1048576?(totalBytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(totalBytes/1024))+' KB';
     document.getElementById('appPopupMessage').textContent=`${links.length}টি ${type.toUpperCase()} ফাইল তৈরি হয়েছে (${sizeLabel})। নিচের Download বোতামে চাপ দিন।`;
-    actions.innerHTML=links.map((item,i)=>`<button type="button" class="export-download-link" data-index="${i}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#1769d2;color:#fff;padding:10px 14px;border:0;border-radius:9px;font-weight:700;margin:4px">⬇ Download ${type.toUpperCase()}${links.length>1?' '+(i+1):''}</button>`).join('')+
-      '<button type="button" id="appPopupBtn">Close</button>';
-    actions.querySelectorAll('.export-download-link').forEach(button=>{
-      button.addEventListener('click',()=>{
-        const item=links[Number(button.dataset.index)];
-        try{triggerBlobDownload(item.blob,item.filename);}
-        catch(e){say('Download failed: '+e.message,'err');}
-      });
-    });
+    // A real anchor is the download action. Android WebView can block a
+    // synthetic anchor.click() after asynchronous canvas rendering; a visible
+    // anchor tapped directly by the user can be tapped repeatedly.
+    actions.innerHTML=links.map((item,i)=>{
+      const url=URL.createObjectURL(item.blob);
+      activeExportObjectUrls.add(url);
+      return `<a class="export-download-link" href="${url}" download="${item.filename}" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#1769d2;color:#fff;padding:10px 14px;border:0;border-radius:9px;font-weight:700;margin:4px">⬇ Download ${type.toUpperCase()}${links.length>1?' '+(i+1):''}</a>`;
+    }).join('')+'<button type="button" id="appPopupBtn">Close</button>';
     document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
     overlay.classList.add('show');
     if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
@@ -1672,14 +1671,14 @@ async function printEstimate(){
     const actions=document.getElementById('appPopupActions');
     document.getElementById('appPopupTitle').textContent='PDF তৈরি হয়েছে';
     document.getElementById('appPopupMessage').textContent=`${safeName}.pdf প্রস্তুত হয়েছে (১ পৃষ্ঠা)। Download PDF বোতামে চাপ দিয়ে সেভ করুন।`;
-    actions.innerHTML=`<button type="button" id="appPopupDownloadPdf"
+    // Keep the actual download link visible and user-activated. Repeated taps
+    // on this same link must each start a fresh browser download.
+    const pdfDownloadUrl=URL.createObjectURL(pdfBlob);
+    activeExportObjectUrls.add(pdfDownloadUrl);
+    actions.innerHTML=`<a id="appPopupDownloadPdf" href="${pdfDownloadUrl}" download="${safeName}.pdf" rel="noopener"
       style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
       background:#1769d2;color:#fff;padding:11px 20px;border:0;border-radius:9px;font-weight:700;margin:4px">
-      ⬇ Download PDF</button><button type="button" id="appPopupBtn">Close</button>`;
-    document.getElementById('appPopupDownloadPdf').addEventListener('click',()=>{
-      try{triggerBlobDownload(pdfBlob,`${safeName}.pdf`);}
-      catch(e){say('PDF download failed: '+e.message,'err');}
-    });
+      ⬇ Download PDF</a><button type="button" id="appPopupBtn">Close</button>`;
     document.getElementById('appPopupBtn').onclick=()=>overlay.classList.remove('show');
     overlay.classList.add('show');
     if(appPopupAutoCloseTimer){clearTimeout(appPopupAutoCloseTimer);appPopupAutoCloseTimer=null;}
