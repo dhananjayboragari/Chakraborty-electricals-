@@ -1583,8 +1583,11 @@ async function exportImage(type){
     }
     const totalBytes=links.reduce((n,x)=>n+x.size,0);
     const sizeLabel=totalBytes>1048576?(totalBytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(totalBytes/1024))+' KB';
-    showExportDownloadPopup(type, links, `${links.length}টি ${type.toUpperCase()} ফাইল তৈরি হয়েছে (${sizeLabel})। নিচের Download বোতামে চাপ দিন।`);
-    say(`${type.toUpperCase()} ready. Tap Download to save.`,'');
+    // Start the download directly after the file has been generated.
+    // A fresh Blob URL and anchor are created for every click, so the same
+    // JPG/PNG button can be used repeatedly without a popup.
+    links.forEach(item => triggerBlobDownload(item.blob, item.filename));
+    say(`${type.toUpperCase()} download started.`,'');
   }catch(e){say('Image export failed: '+e.message,'err');}
   finally{if(wrapper?.parentNode)wrapper.remove();}
 }
@@ -1677,12 +1680,12 @@ async function printEstimate(){
     pdf.setFont('helvetica','normal');pdf.setFontSize(6);pdf.setTextColor(116,132,154);
     pdf.text('Page 1 of 1',pageW-margin,291,{align:'right'});
 
-    // Android WebViews may ignore jsPDF's automatic save after async work.
-    // Present a real, visible download link so the final save is triggered by the user's tap.
+    // Generate a fresh PDF Blob and start its download directly.
+    // Each press of the PDF button creates a new object URL and download.
     const pdfBlob=pdf.output('blob');
     if(!pdfBlob || !pdfBlob.size)throw new Error('PDF file তৈরি হয়নি। আবার চেষ্টা করুন।');
-    showExportDownloadPopup('PDF', [{blob:pdfBlob, filename:`${safeName}.pdf`}], `${safeName}.pdf প্রস্তুত হয়েছে (১ পৃষ্ঠা)। Download PDF বোতামে চাপ দিয়ে সেভ করুন।`);
-    say('PDF ready. Tap Download PDF to save it.','');
+    triggerBlobDownload(pdfBlob, `${safeName}.pdf`);
+    say('PDF download started.','');
   }catch(e){say('PDF export failed: '+e.message,'err');}
 }
 
