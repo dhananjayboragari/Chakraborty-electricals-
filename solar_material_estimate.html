@@ -201,8 +201,8 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
 .goods-sl small{font-size:8px;letter-spacing:.5px;color:#7083a3;margin-top:2px}
 .consumer-picker-field{position:relative}
 .consumer-picker-field>select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important}
-.consumer-picker-button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid #cbd8e9;border-radius:12px;background:linear-gradient(135deg,#fff,#f4f7ff);color:#1d3557;font:inherit;font-size:13px;font-weight:750;text-align:left;box-shadow:0 3px 10px #193b680b}
-.picker-chevron{font-size:20px;color:#315c9b}
+.consumer-picker-button{width:100%;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border:2px solid #7da5e8;border-radius:16px;background:linear-gradient(135deg,#ffffff 0%,#edf4ff 55%,#e5efff 100%);color:#173b70;font:inherit;font-size:16px;font-weight:850;text-align:left;box-shadow:0 6px 18px #285ca51c, inset 0 1px 0 #fff;cursor:pointer}
+.consumer-picker-button::before{content:'👥';display:inline-grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#dce9ff;font-size:21px;box-shadow:inset 0 1px 0 #fff}\n.consumer-picker-button #consumerPickerLabel{flex:1;line-height:1.35}\n.picker-chevron{font-size:27px;font-weight:900;color:#244f91}
 .consumer-picker-menu{position:absolute;z-index:1000;top:calc(100% - 1px);left:0;right:0;max-height:330px;overflow:auto;padding:8px;background:#fff;border:1px solid #d9e3f1;border-radius:14px;box-shadow:0 16px 38px #10274626}
 .consumer-picker-menu[hidden]{display:none}
 .consumer-option-card{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;margin:0 0 7px;border:1px solid #e3eaf4;border-radius:12px;background:linear-gradient(135deg,#fff,#f7faff);color:#172b49;text-align:left;cursor:pointer}
@@ -214,7 +214,7 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
 .consumer-option-main small{font-size:10px;color:#65758d;overflow-wrap:anywhere}
 .consumer-option-arrow{font-size:23px;color:#8ba0bd}
 .consumer-picker-empty{padding:18px 12px;text-align:center;color:#718096;font-size:12px}
-@media(max-width:650px){.consumer-picker-menu{max-height:290px}.goods-row{grid-template-columns:48px 1fr 1fr}.goods-row .goods-sl{grid-column:1;grid-row:1}.goods-row .goods-name{grid-column:2/-1;grid-row:1}.goods-row .actions{grid-column:1/-1}}
+@media(max-width:650px){.consumer-picker-button{min-height:70px;padding:16px 15px;font-size:15px;border-radius:15px}.consumer-picker-button::before{width:36px;height:36px;flex-basis:36px;font-size:20px}.consumer-picker-menu{max-height:290px}.goods-row{grid-template-columns:48px 1fr 1fr}.goods-row .goods-sl{grid-column:1;grid-row:1}.goods-row .goods-name{grid-column:2/-1;grid-row:1}.goods-row .actions{grid-column:1/-1}}
 </style>
 <style>
 /* High-visibility action styling */
@@ -604,6 +604,15 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
 }
 </style>
 
+
+<style id="material-list-visibility-and-picker-size">
+.consumer-picker-button{min-height:60px!important;padding:15px 16px!important;font-size:14px!important}
+.material-hidden{display:none!important}
+.material-toggle{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #cbd8e9;border-radius:11px;background:#f5f8ff;color:#243b70;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.material-toggle input{width:19px;height:19px;accent-color:#2457e6;margin:0}
+@media(max-width:650px){.consumer-picker-button{min-height:62px!important;font-size:14px!important}.material-toggle{margin-top:8px}}
+</style>
+
 </head>
 <body>
 <header>
@@ -634,7 +643,7 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
           <div class="field"><label>🏢 CCC / Office Filter</label><select id="cccFilter"><option value="">All CCC Offices</option></select></div>
           <div class="field"><label>🔎 Search consumer</label><input id="consumerSearch" placeholder="Name, phone, ID or address"></div>
           <div class="field consumer-picker-field"><label>👤 Consumer * <span id="availableConsumerCount" class="available-consumer-count">0 available</span></label><select id="consumerSelect"><option value="">Loading consumers…</option></select><button type="button" id="consumerPickerButton" class="consumer-picker-button"><span id="consumerPickerLabel">Choose existing consumer…</span><span class="picker-chevron">⌄</span></button><div id="consumerPickerMenu" class="consumer-picker-menu" hidden></div></div>
-          <div class="field"><label>Saved estimate</label><select id="estimateSelect"><option value="">New estimate</option></select></div>
+          <select id="estimateSelect" aria-hidden="true" tabindex="-1" style="display:none"><option value="">New estimate</option></select>
         </div>
         <div class="consumer-detail-boxes" id="consumerDetailBoxes">
           <label>✍️ Consumer Name<input id="consumerNameBox" placeholder="Consumer name"></label>
@@ -644,8 +653,8 @@ table{min-width:930px}thead th{position:sticky;top:0;z-index:3;background:#eaf0f
         </div>
         <div class="status" id="status"></div>
       </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>📦 2. Material List</h2><p>Quantity × Rate = Amount. GST and total calculate automatically.</p></div><div class="actions no-print"><button class="soft" id="addRowBtn">＋ Add Material</button><button class="soft" id="saveTemplateBtn">Save as My Default</button><button class="darksoft" id="restoreBtn">Restore Sample</button></div></div>
+      <section class="panel material-panel material-hidden" id="materialPanel">
+        <div class="panel-head"><div><h2>📦 2. Material List</h2><p>Quantity × Rate = Amount. GST and total calculate automatically.</p></div><label class="material-toggle no-print"><input type="checkbox" id="materialToggle"> <span>Show Material List</span></label><div class="actions no-print"><button class="soft" id="addRowBtn">＋ Add Material</button><button class="soft" id="saveTemplateBtn">Save as My Default</button><button class="darksoft" id="restoreBtn">Restore Sample</button></div></div>
         <div id="exportArea">
           <div class="export-head">M/S CHAKRABORTY ELECTRICALS<small>SOLAR MATERIAL ESTIMATE</small></div>
           <div class="export-consumer" id="exportConsumer">Consumer: —<br>Mobile: —<br>Consumer ID: —<br>Address: —</div>
@@ -1103,6 +1112,14 @@ async function dashboardEstimateTotal(){
 
   
 
+function setMaterialListVisible(visible, keepCheckboxUnticked=false){
+  const panel=$('materialPanel');
+  const toggle=$('materialToggle');
+  if(!panel||!toggle)return;
+  panel.classList.toggle('material-hidden',!visible);
+  if(keepCheckboxUnticked) toggle.checked=false;
+}
+
 async function chooseConsumer(){
   const c=consumers.find(x=>x.id===$('consumerSelect').value)||null;
   $('consumerPickerLabel').textContent=c?(consumerFields(c).name||'Unnamed Consumer'):'Choose existing consumer…';
@@ -1110,6 +1127,7 @@ async function chooseConsumer(){
   displayConsumer(c);
   activeId=null;
   if(c){
+    setMaterialListVisible(true,true);
     await loadEstimates();
     if(estimates.length){
       $('estimateSelect').value=estimates[0].id;
@@ -1120,6 +1138,7 @@ async function chooseConsumer(){
       $('estimateSelect').innerHTML='<option value="">No saved estimate yet</option>';
     }
   }else{
+    setMaterialListVisible(false,true);
     estimates=[];
     $('estimateSelect').innerHTML='<option value="">Select a consumer first</option>';
     displayConsumer(null);
@@ -1236,6 +1255,7 @@ if(isAdmin){el.querySelector('.delete-estimate').addEventListener('click', () =>
 function openEstimate(id){
   const e=estimates.find(x=>x.id===id);
   if(!e)return;
+  setMaterialListVisible(true,true);
   activeId=id;
   $('consumerNameBox').value=e.consumerName||consumerFields(activeConsumer||{}).name;
   $('consumerPhoneBox').value=e.mobile||consumerFields(activeConsumer||{}).phone;
@@ -1502,13 +1522,10 @@ function uniqueDownloadName(filename){
   const dot=filename.lastIndexOf('.');
   const base=dot>=0?filename.slice(0,dot):filename;
   const ext=dot>=0?filename.slice(dot):'';
-  downloadSequence=(downloadSequence+1)%1000000;
-  const randomPart=(globalThis.crypto && typeof crypto.randomUUID==='function')
-    ? crypto.randomUUID().replace(/-/g,'').slice(0,10)
-    : Math.random().toString(36).slice(2,12);
-  // Always use a fresh filename so Android Chrome never asks to overwrite
-  // the previous JPG/PNG/PDF export.
-  return `${base}-${Date.now()}-${downloadSequence}-${randomPart}${ext}`;
+  downloadSequence=(downloadSequence+1)%100000;
+  // A different filename on every click prevents Android/Chrome's
+  // "File name already exists" overwrite prompt from blocking later exports.
+  return `${base}-${Date.now()}-${downloadSequence}${ext}`;
 }
 function triggerFileDownload(blob, filename){
   const url=URL.createObjectURL(blob);
@@ -1599,6 +1616,7 @@ async function printEstimate(){
 
  $('consumerSearch').addEventListener('input',()=>{   renderConsumerOptions();    const q=$('consumerSearch').value.trim().toLowerCase();   if(!q) return;    const matches=consumers.filter(c=>{     const name=String(       c.consumerName||c.name||c.customerName||       c.consumer_name||c.customer_name||''     ).trim().toLowerCase();      const id=String(       c.consumerId||c.consumerID||c.customerId||       c.consumerNo||c.consumerNumber||c.consumer_id||       c.customer_id||c.beneficiaryId||''     ).trim().toLowerCase();      return name===q || id===q;   });    if(matches.length===1){     $('consumerSelect').value=matches[0].id;     $('consumerSelect').dispatchEvent(new Event('change'));   } });
 $('consumerSelect').addEventListener('change',chooseConsumer);
+$('materialToggle').addEventListener('change',e=>setMaterialListVisible(e.target.checked));
 const consumerPickerMenu=$('consumerPickerMenu');
 const consumerPickerButton=$('consumerPickerButton');
 function positionConsumerPickerMenu(){
