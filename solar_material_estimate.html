@@ -1502,10 +1502,13 @@ function uniqueDownloadName(filename){
   const dot=filename.lastIndexOf('.');
   const base=dot>=0?filename.slice(0,dot):filename;
   const ext=dot>=0?filename.slice(dot):'';
-  downloadSequence=(downloadSequence+1)%100000;
-  // A different filename on every click prevents Android/Chrome's
-  // "File name already exists" overwrite prompt from blocking later exports.
-  return `${base}-${Date.now()}-${downloadSequence}${ext}`;
+  downloadSequence=(downloadSequence+1)%1000000;
+  const randomPart=(globalThis.crypto && typeof crypto.randomUUID==='function')
+    ? crypto.randomUUID().replace(/-/g,'').slice(0,10)
+    : Math.random().toString(36).slice(2,12);
+  // Always use a fresh filename so Android Chrome never asks to overwrite
+  // the previous JPG/PNG/PDF export.
+  return `${base}-${Date.now()}-${downloadSequence}-${randomPart}${ext}`;
 }
 function triggerFileDownload(blob, filename){
   const url=URL.createObjectURL(blob);
