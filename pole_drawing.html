@@ -4,19 +4,27 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}header{background:#123d68;color:white;padding:14px;font-weight:bold}main{max-width:1100px;margin:auto;padding:10px}.card{background:white;border:1px solid #d8e1ec;border-radius:12px;padding:12px;margin:10px 0}h3{font-size:16px;margin:0 0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{font-size:13px;font-weight:bold}input,select{width:100%;padding:10px;margin-top:5px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}button{padding:11px 13px;border:1px solid transparent;border-radius:11px;margin:2px;background:linear-gradient(135deg,#1976c9,#12558f);color:#fff;font-weight:700;font-size:13px;letter-spacing:.1px;box-shadow:0 2px 5px rgba(15,45,75,.12);transition:transform .12s,box-shadow .12s,background .12s}button:active{transform:translateY(1px);box-shadow:0 1px 2px rgba(15,45,75,.14)}button.alt{background:#f1f5f9;color:#1e3a56;border-color:#d8e2ed;box-shadow:none}button.red{background:linear-gradient(135deg,#dc4545,#a91f27);color:#fff}button.active{outline:2px solid #f3bd36;outline-offset:1px;background:linear-gradient(135deg,#0e5a96,#0b3f70);color:#fff;box-shadow:0 3px 9px rgba(13,79,134,.2)}.tools{display:flex;flex-wrap:wrap;gap:6px}.tools button{flex:1 1 125px;min-height:42px}.historyTools button{flex:1 1 90px}.hint{font-size:12px;line-height:1.5;color:#536277}canvas{width:100%;height:820px;display:block;border:1px solid #aebdce;border-radius:8px;touch-action:none;background:white}.legend{font-size:16px;font-weight:bold;display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{display:inline-block;width:18px;height:5px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid transparent}#printTitle{display:none}.info{line-height:1.7;font-size:14px}
 
-#appModal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.58);align-items:center;justify-content:center;padding:18px}
-#appModal.show{display:flex}
-#appModal .modalBox{width:min(100%,420px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.28)}
-#appModal .modalTitle{font-size:19px;font-weight:700;color:#172033;margin:0 0 14px}
-#appModal .modalInput{width:100%;padding:13px 12px;margin:0;border:1.5px solid #cbd5e1;border-radius:10px;font-size:17px;outline:none}
-#appModal .modalInput:focus{border-color:#1769aa;box-shadow:0 0 0 3px rgba(23,105,170,.13)}
-#appModal .modalActions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
-#appModal .modalActions button{min-width:82px;padding:11px 16px;margin:0}
-#appModal .modalCancel{background:#e8eef5;color:#17324d}
+#appModal{display:none;position:fixed;inset:0;z-index:99999;background:rgba(7,20,36,.64);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .18s ease}
+#appModal.show{display:flex;opacity:1}
+#appModal .modalBox{width:min(100%,440px);max-height:min(88vh,680px);overflow:auto;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%);border:1px solid #d9e6f1;border-radius:23px;padding:24px;box-shadow:0 28px 85px rgba(3,20,38,.34);transform:translateY(8px) scale(.98);transition:transform .2s ease}
+#appModal.show .modalBox{transform:translateY(0) scale(1)}
+#appModal .modalHead{display:flex;align-items:center;gap:13px;margin-bottom:15px}
+#appModal .modalIcon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#e5f4ff,#dceeff);font-size:25px;box-shadow:inset 0 1px 0 #fff}
+#appModal .modalTitle{font-size:19px;font-weight:800;letter-spacing:-.25px;color:#143b5d;margin:0;line-height:1.3}
+#appModal .modalInput{width:100%;padding:14px 14px;margin:0;border:1.5px solid #cfdeeb;border-radius:13px;background:#fafdff;font-size:16px;color:#17324d;outline:none;resize:vertical;transition:border-color .15s,box-shadow .15s}
+#appModal .modalInput:focus{border-color:#2388c8;box-shadow:0 0 0 4px rgba(35,136,200,.12);background:#fff}
+#appModal .modalActions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:20px}
+#appModal .modalActions button{min-width:100px;min-height:43px;padding:11px 17px;margin:0;border-radius:12px;font-size:13px}
+#appModal .modalCancel{background:#edf3f8;color:#24445f;border:1px solid #dce6ef;box-shadow:none}
+#appModal .modalExtra{background:linear-gradient(135deg,#16805a,#116a4b);color:#fff}
 #appModal .modalError{display:none;color:#b42318;font-size:12px;margin-top:8px}
-#appModal .noticeMessage{display:none;font-size:15px;line-height:1.55;color:#334155;white-space:pre-wrap;margin:4px 0 14px}
-#appModal.notice .modalInput,#appModal.notice .modalError,#appModal.notice #appModalCancel{display:none!important}
+#appModal .noticeMessage{display:none;font-size:14px;line-height:1.65;color:#42566b;white-space:pre-wrap;margin:3px 0 5px}
+#appModal.notice .modalInput,#appModal.notice .modalError{display:none!important}
 #appModal.notice .noticeMessage{display:block}
+#appModal.notice:not(.confirm) #appModalCancel{display:none!important}
+#appModal.choices .modalActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#appModal.choices #appModalCancel{display:block!important;grid-column:1/-1;width:100%}
+@media(max-width:480px){#appModal{padding:13px}#appModal .modalBox{padding:19px;border-radius:20px;width:100%}#appModal .modalTitle{font-size:17px}#appModal .modalActions{gap:8px}#appModal .modalActions button{flex:1;min-width:0;padding:12px 10px}}
 
 @media(max-width:600px){.grid{grid-template-columns:1fr}canvas{height:760px}.tools{gap:7px}.tools button{flex:1 1 calc(50% - 7px);min-height:44px;padding:10px 8px;font-size:12px}.historyTools button{flex:1 1 28%}}
 @page{size:A4 portrait;margin:5mm}
@@ -62,9 +70,9 @@ canvas{background-color:#fff;border:1px solid #cbd8e5;border-radius:12px;box-sha
 #drawingCard canvas{border-radius:10px}
 #infoCard .info{background:linear-gradient(135deg,#f7fbff,#eef6fc);border:1px solid #e0ebf4;border-radius:11px;padding:12px;color:#29445d;font-size:13px;overflow-wrap:anywhere}
 #legend{padding:9px 5px 2px;color:#28445e;font-size:12px;gap:10px 16px}
-#appModal .modalBox{border:1px solid #d9e5ef;border-radius:19px;box-shadow:0 22px 70px rgba(8,35,60,.32)}
+#appModal .modalBox{border-color:#d5e4f0}
 #appModal .modalTitle{color:#173c5d}
-#appModal .modalActions button{border-radius:10px}
+#appModal .modalActions button{border-radius:12px}
 #pdf,#png,#saveProject,#loadProject{min-height:46px;margin:4px 3px;border-radius:12px}
 #pdf{background:linear-gradient(135deg,#0c6eb2,#124b82)}
 @media(max-width:600px){
@@ -84,7 +92,7 @@ canvas{background-color:#fff;border:1px solid #cbd8e5;border-radius:12px;box-sha
 </style>
 
 </head><body><header>⚡ Electrical Pole Line Drawing Maker</header><main>
-<div id="appModal" aria-hidden="true"><div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="appModalTitle"><div id="appModalTitle" class="modalTitle">Enter value</div><textarea id="appModalInput" class="modalInput" rows="5" autocomplete="off" style="resize:vertical;line-height:1.5"></textarea><div id="appModalMessage" class="noticeMessage"></div><div id="appModalError" class="modalError"></div><div class="modalActions"><button type="button" id="appModalCancel" class="modalCancel">Cancel</button><button type="button" id="appModalOK">OK</button></div></div></div>
+<div id="appModal" aria-hidden="true"><div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="appModalTitle"><div class="modalHead"><div class="modalIcon" id="appModalIcon" aria-hidden="true">✦</div><div id="appModalTitle" class="modalTitle">Enter value</div></div><textarea id="appModalInput" class="modalInput" rows="4" autocomplete="off" style="line-height:1.5"></textarea><div id="appModalMessage" class="noticeMessage"></div><div id="appModalError" class="modalError"></div><div class="modalActions"><button type="button" id="appModalCancel" class="modalCancel">Cancel</button><button type="button" id="appModalOK">OK</button><button type="button" id="appModalExtra" class="modalExtra" style="display:none">Save As</button></div></div></div>
 <section class="card noPrint"><h3>📝 Drawing Title</h3><input id="title" placeholder="Type drawing title"></section>
 <section class="card noPrint"><h3>⚡ DTR Information</h3><label style="display:flex;align-items:center;gap:8px;margin:0 0 10px"><input id="includeDtrInfo" type="checkbox" checked aria-label="Include DTR information in PDF and Image" style="width:auto;margin:0"> Include DTR Information in PDF / Image</label><div class="grid">
 <label>DTR Code<input id="dtr" placeholder="DTR Code"></label><label>DTR KVA<input id="kva" placeholder="DTR KVA"></label><label style="grid-column:1/-1">Proposed DTR Rating<input id="proposedKva" placeholder="Example: 100 KVA"></label>
@@ -112,7 +120,7 @@ let paths=[],marks=[],types={},gaps={},gapOffsets={},hiddenGaps={},hiddenPoles={
 const colors={1:'#1769aa',2:'#e07818',3:'#15803d'},toolIds=['draw','sc','newService','stay','ref','incl','new','dtrmark','proposedDtr','newHtOh','existingHtOh','editText','select','textTool','eraser','symL','symR','symLine','symParenR','symParenL','rotateSelected','resizeAll'];
 function showInputModal(title,value,placeholder,onOK,validator){
  const modal=$('appModal'),input=$('appModalInput'),error=$('appModalError');
- $('appModalTitle').textContent=title;input.style.display='';$('appModalMessage').style.display='none';$('appModalCancel').style.display='';$('appModalCancel').textContent='Cancel';$('appModalOK').textContent='OK';input.value=value??'';input.placeholder=placeholder||'';error.textContent='';error.style.display='none';
+ $('appModalTitle').textContent=title;$('appModalIcon').textContent='✏️';$('appModalExtra').style.display='none';modal.classList.remove('choices','confirm');input.style.display='';$('appModalMessage').style.display='none';$('appModalCancel').style.display='';$('appModalCancel').textContent='Cancel';$('appModalOK').textContent='OK';input.value=value??'';input.placeholder=placeholder||'';error.textContent='';error.style.display='none';
  modal.classList.add('show');modal.setAttribute('aria-hidden','false');
  const close=()=>{modal.classList.remove('show');modal.setAttribute('aria-hidden','true');cleanup()};
  const cleanup=()=>{$('appModalOK').onclick=null;$('appModalCancel').onclick=null;input.onkeydown=null;modal.onclick=null};
@@ -123,10 +131,10 @@ function showInputModal(title,value,placeholder,onOK,validator){
  setTimeout(()=>{input.focus();input.select()},40);
 }
 function showNotice(message,title='Information'){
- const modal=$('appModal');$('appModalTitle').textContent=title;$('appModalMessage').textContent=String(message);
+ const modal=$('appModal');$('appModalTitle').textContent=title;$('appModalIcon').textContent='ℹ️';$('appModalExtra').style.display='none';modal.classList.remove('choices','confirm');$('appModalMessage').textContent=String(message);
  $('appModalInput').value='';$('appModalInput').style.display='none';$('appModalMessage').style.display='block';$('appModalCancel').style.display='none';$('appModalOK').textContent='OK';$('appModalError').style.display='none';
  modal.classList.add('notice','show');modal.setAttribute('aria-hidden','false');
- const close=()=>{modal.classList.remove('show','notice');modal.setAttribute('aria-hidden','true');$('appModalOK').onclick=null};
+ const close=()=>{modal.classList.remove('show','notice','confirm','choices');modal.setAttribute('aria-hidden','true');$('appModalOK').onclick=null};
  $('appModalOK').onclick=close;$('appModalCancel').onclick=close;
 }
 window.alert=message=>showNotice(message);
@@ -135,6 +143,7 @@ function showConfirm(message,title='Please Confirm'){
  return new Promise(resolve=>{
   const modal=$('appModal');
   $('appModalTitle').textContent=title;
+  $('appModalIcon').textContent='❔';$('appModalExtra').style.display='none';
   $('appModalMessage').textContent=String(message);
   $('appModalInput').style.display='none';
   $('appModalMessage').style.display='block';
@@ -142,7 +151,7 @@ function showConfirm(message,title='Please Confirm'){
   $('appModalCancel').style.display='inline-flex';
   $('appModalCancel').textContent='Cancel';
   $('appModalOK').textContent='Continue';
-  modal.classList.add('notice','show');modal.setAttribute('aria-hidden','false');
+  modal.classList.add('notice','confirm','show');modal.setAttribute('aria-hidden','false');
   let done=false;
   const finish=value=>{
    if(done)return;done=true;
@@ -614,21 +623,38 @@ async function saveProjectAs(){
    return;
   }catch(e){if(e.name==='AbortError')return;throw e;}
  }
- const name=prompt('নতুন JSON ফাইলের নাম লিখুন:',projectBaseName());if(!name)return;
+ const name=await askPrompt('নতুন JSON ফাইলের নাম লিখুন',projectBaseName(),'Project file name');if(name===null||!name.trim())return;
  downloadProject(blob,name.toLowerCase().endsWith('.json')?name:name+'.json');
  currentProjectHandle=null;
  alert('Save As ফাইল Download হয়েছে। এই Browser-এ File Access সমর্থিত নয়, তাই পরেরবার Save করতে হলে ফাইলটি Open Picker দিয়ে খুলতে হবে।');
 }
 function showProjectSaveMenu(){
- const old=document.getElementById('projectSaveMenu');if(old)old.remove();
- const wrap=document.createElement('div');wrap.id='projectSaveMenu';
- wrap.style.cssText='position:fixed;inset:0;background:#10243b88;z-index:99999;display:grid;place-items:center;padding:18px';
- wrap.innerHTML='<div style="background:white;color:#17324d;width:min(340px,100%);padding:18px;border-radius:16px;box-shadow:0 15px 50px #0004"><h3 style="margin:0 0 14px">💾 Save Editable Project</h3><button id="projectSaveNow" style="width:100%;margin:5px 0">💾 Save</button><button id="projectSaveAs" style="width:100%;margin:5px 0;background:#287b54">📄 Save As</button><button id="projectSaveCancel" style="width:100%;margin:5px 0;background:#64748b">Cancel</button><p style="font-size:12px;color:#64748b;margin:10px 2px 0">Save: শুধু Open করা একই JSON ফাইল Update করবে। Save As: নতুন JSON ফাইল তৈরি করবে।</p></div>';
- document.body.appendChild(wrap);
- wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove();});
- document.getElementById('projectSaveCancel').onclick=()=>wrap.remove();
- document.getElementById('projectSaveNow').onclick=async()=>{wrap.remove();try{await saveCurrentProject()}catch(e){alert('Project Save করা যায়নি: '+e.message)}};
- document.getElementById('projectSaveAs').onclick=async()=>{wrap.remove();try{await saveProjectAs()}catch(e){alert('Save As করা যায়নি: '+e.message)}};
+ const modal=$('appModal');
+ $('appModalTitle').textContent='Save Editable Project';
+ $('appModalIcon').textContent='💾';
+ $('appModalMessage').textContent='তোমার Drawing-এর Editable JSON Project কোথায় Save করবে তা বেছে নাও।';
+ $('appModalInput').style.display='none';
+ $('appModalMessage').style.display='block';
+ $('appModalError').style.display='none';
+ $('appModalCancel').style.display='block';
+ $('appModalCancel').textContent='Cancel';
+ $('appModalOK').textContent='💾 Save';
+ $('appModalExtra').textContent='📄 Save As';
+ $('appModalExtra').style.display='block';
+ modal.classList.add('notice','choices','show');
+ modal.setAttribute('aria-hidden','false');
+ const close=()=>{
+  modal.classList.remove('notice','choices','show');
+  modal.setAttribute('aria-hidden','true');
+  $('appModalOK').onclick=null;$('appModalExtra').onclick=null;$('appModalCancel').onclick=null;modal.onclick=null;
+  $('appModalInput').style.display='';
+  $('appModalMessage').style.display='none';
+  $('appModalExtra').style.display='none';
+ };
+ $('appModalOK').onclick=async()=>{close();try{await saveCurrentProject()}catch(e){showNotice('Project Save করা যায়নি: '+e.message,'Save Failed')}};
+ $('appModalExtra').onclick=async()=>{close();try{await saveProjectAs()}catch(e){showNotice('Save As করা যায়নি: '+e.message,'Save As Failed')}};
+ $('appModalCancel').onclick=close;
+ modal.onclick=e=>{if(e.target===modal)close()};
 }
 $('saveProject').onclick=showProjectSaveMenu;
 async function applyProjectFile(file,handle=null){
