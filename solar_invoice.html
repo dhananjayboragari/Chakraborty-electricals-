@@ -3473,51 +3473,41 @@ async function loadBillToDirectory(){
 }
 
 function filterBillToConsumers(){
-    const cccId = document.getElementById("billToCCC").value;
+    const cccSelect = document.getElementById("billToCCC");
+    const cccId = cccSelect.value;
     if(!isAdmin && cccId && !allowedCCCIds.includes(cccId)){
-        document.getElementById("billToCCC").value = allowedCCCIds[0] || "";
+        cccSelect.value = allowedCCCIds[0] || "";
     }
+    const activeCCC = cccSelect.value;
     const select = document.getElementById("billToConsumer");
     const previous = select.value;
 
-    // Invoice History-তে যাদের Consumer Name অথবা Consumer ID আগে থেকেই আছে,
-    // তাদের আর Existing Consumer dropdown-এ দেখানো হবে না।
-    const normalizeBillToValue = value => String(value || "")
-        .trim()
-        .replace(/\s+/g, " ")
-        .toLocaleLowerCase();
-
-    const invoicedNames = new Set();
-    const invoicedIds = new Set();
-
-    (invoices || []).forEach(inv => {
-        const customer = inv.customer || {};
-        const name = normalizeBillToValue(customer.name || customer.consumerName);
-        const consumerId = normalizeBillToValue(customer.consumerId || customer.id);
-        if(name) invoicedNames.add(name);
-        if(consumerId) invoicedIds.add(consumerId);
-    });
-
+    // Keep the original rule: only show saved consumers that do not already
+    // have an invoice. Match by the linked record ID first, then Consumer ID,
+    // and finally the saved name + mobile for older invoice records.
+    const normText = v => String(v || "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+    const normPhone = v => String(v || "").replace(/\D/g, "");
     const list = billToConsumers.filter(c => {
-        if(cccId && c.cccId !== cccId) return false;
-
-        const name = normalizeBillToValue(c.consumerName || c.name);
-        const consumerId = normalizeBillToValue(c.consumerId);
-
-        // নাম অথবা Consumer ID—যেকোনো একটি Invoice History-তে থাকলেই বাদ।
-        if((name && invoicedNames.has(name)) ||
-           (consumerId && invoicedIds.has(consumerId))) return false;
-
-        return true;
+        const belongsToCCC = !activeCCC || String(c.cccId || "") === String(activeCCC);
+        if (!belongsToCCC) return false;
+        const cid = normText(c.consumerId);
+        const name = normText(c.consumerName || c.name);
+        const mobile = normPhone(c.mobile);
+        const alreadyInvoiced = (invoices || []).some(inv => {
+            const customer = inv.customer || {};
+            if (customer.consumerRecordId && String(customer.consumerRecordId) === String(c.id)) return true;
+            if (cid && normText(customer.consumerId) === cid) return true;
+            return !!(name && mobile && normText(customer.name) === name && normPhone(customer.mobile) === mobile);
+        });
+        return !alreadyInvoiced;
     });
 
-    // Dropdown order: prompt first, saved consumers next, manual option last.
     select.innerHTML = '<option value="">-- Select Consumer --</option>';
-    list.sort((a,b)=>(a.consumerName||"").localeCompare(b.consumerName||""));
+    list.sort((a,b)=>(a.consumerName||a.name||"").localeCompare(b.consumerName||b.name||""));
     list.forEach(c => {
         const option = document.createElement("option");
         option.value = c.id;
-        option.textContent = (c.consumerName || "Unnamed") + (c.consumerId ? " — " + c.consumerId : "") + (c.mobile ? " · " + c.mobile : "");
+        option.textContent = (c.consumerName || c.name || "Unnamed") + (c.consumerId ? " — " + c.consumerId : "") + (c.mobile ? " · " + c.mobile : "");
         select.appendChild(option);
     });
     select.add(new Option("＋ New / Manual Consumer", "__manual__"));
@@ -3693,7 +3683,31 @@ function selectBillToConsumer(){
     if(id === "__manual__"){ setManualBillTo(); return; }
     const c = billToConsumers.find(x=>x.id===id);
     if(!c){ setManualBillTo(); return; }
-    document.getElementById("customerName").value = c.consumerName || "";
+
+    // Automatically select the CCC linked to this database consumer.
+    // Support both the current cccId field and legacy CCC name/code fields.
+    const cccSelect = document.getElementById("billToCCC");
+    const normCCC = value => String(value || "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+    const cccValues = [c.cccId, c.cccName, c.cccCode,
+        (typeof c.ccc === "string" ? c.ccc : ""),
+        (c.ccc && typeof c.ccc === "object" ? c.ccc.id : ""),
+        (c.ccc && typeof c.ccc === "object" ? c.ccc.name : "")]
+        .map(v => String(v || "").trim()).filter(Boolean);
+    let linkedCCC = null;
+    for (const value of cccValues) {
+        linkedCCC = billToCCCs.find(item => String(item.id || "") === value);
+        if (linkedCCC) break;
+    }
+    if (!linkedCCC) {
+        const keys = new Set(cccValues.map(normCCC));
+        linkedCCC = billToCCCs.find(item => [item.name, item.code, item.cccName, item.cccCode, item.id]
+            .some(value => keys.has(normCCC(value))));
+    }
+    if (linkedCCC && [...cccSelect.options].some(o => o.value === String(linkedCCC.id))) {
+        cccSelect.value = String(linkedCCC.id);
+    }
+
+    document.getElementById("customerName").value = c.consumerName || c.name || "";
     document.getElementById("customerMobile").value = c.mobile || "";
     document.getElementById("customerConsumerId").value = c.consumerId || "";
     document.getElementById("customerAddress").value = c.address || "";
