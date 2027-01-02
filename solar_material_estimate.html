@@ -1133,7 +1133,16 @@ function setMaterialListVisible(visible, keepCheckboxUnticked=false){
   if(keepCheckboxUnticked) toggle.checked=false;
 }
 
+function resetExportButtons(){
+  ['jpgBtn','pngBtn','pdfBtn'].forEach(id=>{
+    const button=$(id);
+    if(button) button.style.display='';
+  });
+}
+
 async function chooseConsumer(){
+  // A consumer change starts a fresh export choice: show all three buttons again.
+  resetExportButtons();
   const c=consumers.find(x=>x.id===$('consumerSelect').value)||null;
   $('consumerPickerLabel').textContent=c?(consumerFields(c).name||'Unnamed Consumer'):'Choose existing consumer…';
   newConsumerMode=false;
@@ -1162,6 +1171,7 @@ async function chooseConsumer(){
 
 function startNewConsumerEstimate(){
   if(!requirePermission('add'))return;
+  resetExportButtons();
   const keepCCC=getCCCId(activeConsumer||{})||$('cccFilter').value;
   if(keepCCC)$('cccFilter').value=keepCCC;
   newConsumerMode=true;
@@ -1548,12 +1558,13 @@ function triggerFileDownload(blob, filename){
   link.style.display='none';
   document.body.appendChild(link);
   link.click();
-  link.remove();
+  // Remove the temporary anchor after the browser has handled the click.
+  setTimeout(()=>link.remove(),1000);
   // Keep the object URL alive long enough for mobile browsers to start the download.
   setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 async function exportImage(type){
-  if(!window.html2canvas){say('Image library did not load; check internet.','err');return;}
+  if(!window.html2canvas){say('Image library did not load; check internet.','err');resetExportButtons();return;}
   let wrapper=null;
   const createdUrls=[];
   try{
@@ -1574,10 +1585,14 @@ async function exportImage(type){
     }
 
   }catch(e){say('Image export failed: '+e.message,'err');}
-  finally{if(wrapper?.parentNode)wrapper.remove();}
+  finally{
+    if(wrapper?.parentNode)wrapper.remove();
+    // Restore JPG, PNG and PDF buttons after this export attempt finishes.
+    resetExportButtons();
+  }
 }
 async function printEstimate(){
-  if(!window.jspdf?.jsPDF){say('PDF library did not load; check internet and try again.','err');return;}
+  if(!window.jspdf?.jsPDF){say('PDF library did not load; check internet and try again.','err');resetExportButtons();return;}
   try{
     const rows=exportRows(),identity=exportIdentity(),sums=calc();
     const rawName=(identity.cid&&identity.cid!=='—'?identity.cid:identity.name)||'consumer';
@@ -1625,6 +1640,10 @@ async function printEstimate(){
     triggerFileDownload(blob,`${safeName}.pdf`);
 
   }catch(e){say('PDF export failed: '+e.message,'err');}
+  finally{
+    // Restore all export choices so the next click works without a page refresh.
+    resetExportButtons();
+  }
 }
 
  $('consumerSearch').addEventListener('input',()=>{   renderConsumerOptions();    const q=$('consumerSearch').value.trim().toLowerCase();   if(!q) return;    const matches=consumers.filter(c=>{     const name=String(       c.consumerName||c.name||c.customerName||       c.consumer_name||c.customer_name||''     ).trim().toLowerCase();      const id=String(       c.consumerId||c.consumerID||c.customerId||       c.consumerNo||c.consumerNumber||c.consumer_id||       c.customer_id||c.beneficiaryId||''     ).trim().toLowerCase();      return name===q || id===q;   });    if(matches.length===1){     $('consumerSelect').value=matches[0].id;     $('consumerSelect').dispatchEvent(new Event('change'));   } });
@@ -1711,15 +1730,21 @@ $('saveTemplateBtn').addEventListener('click',()=>{if(requirePermission(activeId
 $('restoreBtn').addEventListener('click',()=>{if(requirePermission(activeId?'edit':'add'))restore();});
 $('estimateSearch').addEventListener('input',renderSaved);
 $('savedCCCFilter').addEventListener('change',renderSaved);
-function keepSelectedExportButton(selectedId){
-  ['jpgBtn','pngBtn','pdfBtn'].forEach(id=>{
-    const button=$(id);
-    if(button) button.style.display = id===selectedId ? '' : 'none';
-  });
-}
-$('jpgBtn').addEventListener('click',()=>{keepSelectedExportButton('jpgBtn');exportImage('jpg');});
-$('pngBtn').addEventListener('click',()=>{keepSelectedExportButton('pngBtn');exportImage('png');});
-$('pdfBtn').addEventListener('click',()=>{keepSelectedExportButton('pdfBtn');printEstimate();});
+// Each export button has its own independent handler.
+// Keep all three visible so JPG, PNG and PDF can be used one after another
+// without refreshing the page or waiting for another consumer selection.
+$('jpgBtn').addEventListener('click',()=>{
+  resetExportButtons();
+  exportImage('jpg');
+});
+$('pngBtn').addEventListener('click',()=>{
+  resetExportButtons();
+  exportImage('png');
+});
+$('pdfBtn').addEventListener('click',()=>{
+  resetExportButtons();
+  printEstimate();
+});
 $('logoutBtn').addEventListener('click',async()=>{
   await signOut(auth);
   location.href='index.html';
